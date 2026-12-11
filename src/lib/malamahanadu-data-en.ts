@@ -645,12 +645,14 @@ export const DIGITAL_MOVEMENT_CHARTER_EN: DigitalMovementCharter = {
     "Instead of waiting for someone else to give us our community's data, we have taken a resolute decision to collect our own data—reliably, honestly, and systematically.",
     "For families in rural villages who cannot travel to Hyderabad to raise their concerns, we are launching a new digital portal that serves every village directly.",
   ],
+  faqHeading: "Frequently Asked Questions & Answers (8 Key Questions)",
+  faqHint: "Click any question below to view the answer",
   cards: [
     {
       id: "why-website",
-      badge: "01 • Why This Portal?",
-      title: "Why This Website?",
-      subtitle: "How does this platform directly serve us? The facts:",
+      badge: "Q01 • Need",
+      title: "1. Why This Website? How Does It Directly Benefit Our Community?",
+      subtitle: "The facts:",
       points: [
         "Across sub-classification efforts so far, no committee has disclosed our community's actual population—yet classification is being implemented. That is the hard reality we all know.",
         "Voices from rural villages are not reaching decision centers—this digital platform is built to bridge that exact gap.",
@@ -659,8 +661,8 @@ export const DIGITAL_MOVEMENT_CHARTER_EN: DigitalMovementCharter = {
     },
     {
       id: "core-objectives",
-      badge: "02 • Objectives",
-      title: "Core Platform Objectives",
+      badge: "Q02 • Objectives",
+      title: "2. What Are the Core Objectives of This Website?",
       points: [
         "Aadhaar-based, duplicate-free community data collection",
         "Registration of every family and every village",
@@ -672,8 +674,8 @@ export const DIGITAL_MOVEMENT_CHARTER_EN: DigitalMovementCharter = {
     },
     {
       id: "registration-method",
-      badge: "03 • Aadhaar Only",
-      title: "Registration Process",
+      badge: "Q03 • Aadhaar Only",
+      title: "3. How Does Registration Work and Why Is Aadhaar Required?",
       subtitle: "Why registration requires an Aadhaar card:",
       points: [
         "Government-recognized official identity",
@@ -686,8 +688,8 @@ export const DIGITAL_MOVEMENT_CHARTER_EN: DigitalMovementCharter = {
     },
     {
       id: "support-24x7",
-      badge: "04 • Round-the-Clock",
-      title: "24/7 Monitoring & Support Team",
+      badge: "Q04 • 24/7 Support",
+      title: "4. How Does the 24/7 Monitoring & Support Team Help Families?",
       subtitle: "A dedicated support team operates 24 hours a day:",
       points: [
         "Recording issues faced by community members",
@@ -699,8 +701,8 @@ export const DIGITAL_MOVEMENT_CHARTER_EN: DigitalMovementCharter = {
     },
     {
       id: "tg-ap-target",
-      badge: "05 • 3-Month Mission",
-      title: "TG & AP Registration Target",
+      badge: "Q05 • 3-Month Mission",
+      title: "5. What Is the TG & AP Registration Target and Timeline?",
       subtitle: "Every Mala household in Telangana & Andhra Pradesh — Timeline: 3 Months",
       points: [
         "Village-by-village enrollment planning",
@@ -713,8 +715,8 @@ export const DIGITAL_MOVEMENT_CHARTER_EN: DigitalMovementCharter = {
     },
     {
       id: "free-insurance",
-      badge: "06 • Family Shield",
-      title: "Free Insurance Policy",
+      badge: "Q06 • Family Shield",
+      title: "6. How Will the Free Insurance Policy Protect Registered Families?",
       subtitle: "For every registered household:",
       points: [
         "Aiming for a free insurance policy for each registered family",
@@ -724,8 +726,8 @@ export const DIGITAL_MOVEMENT_CHARTER_EN: DigitalMovementCharter = {
     },
     {
       id: "education-cell",
-      badge: "07 • Education Cell",
-      title: "Education Cell for Students",
+      badge: "Q07 • Education Cell",
+      title: "7. What Support Does the Education Cell Offer to Students?",
       points: [
         "Higher education counseling & admissions guidance",
         "Comprehensive scholarship updates",
@@ -736,8 +738,8 @@ export const DIGITAL_MOVEMENT_CHARTER_EN: DigitalMovementCharter = {
     },
     {
       id: "modern-tech",
-      badge: "08 • Technology",
-      title: "Modern, Secure Web Platform",
+      badge: "Q08 • Technology",
+      title: "8. How Secure and Accessible Is This Modern Platform?",
       points: [
         "Engineered with modern web architecture",
         "Strong data security & member privacy safeguards",

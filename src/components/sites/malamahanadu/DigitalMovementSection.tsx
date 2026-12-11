@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   Database,
   Flame,
   GraduationCap,
@@ -38,22 +39,22 @@ const TONE_STYLES: Record<
   { border: string; badgeBg: string; iconBg: string }
 > = {
   blue: {
-    border: "border-t-[#0747a6]",
+    border: "border-l-[#0747a6]",
     badgeBg: "bg-[#e5f0ff] text-[#0747a6]",
     iconBg: "bg-[#0747a6] text-white",
   },
   gold: {
-    border: "border-t-[#f59e0b]",
+    border: "border-l-[#f59e0b]",
     badgeBg: "bg-[#ffcb05]/30 text-[#1a232c]",
     iconBg: "bg-[#ffcb05] text-[#1a232c]",
   },
   green: {
-    border: "border-t-[#018141]",
+    border: "border-l-[#018141]",
     badgeBg: "bg-emerald-50 text-[#018141]",
     iconBg: "bg-[#018141] text-white",
   },
   red: {
-    border: "border-t-[#d71920]",
+    border: "border-l-[#d71920]",
     badgeBg: "bg-red-50 text-[#d71920]",
     iconBg: "bg-[#d71920] text-white",
   },
@@ -62,6 +63,11 @@ const TONE_STYLES: Record<
 export function DigitalMovementSection() {
   const locale = useLocale();
   const charter = getPortalContent(locale).digitalMovement;
+  const [openQuestionId, setOpenQuestionId] = useState<string | null>(null);
+
+  const toggleQuestion = (id: string) => {
+    setOpenQuestionId((prev) => (prev === id ? null : id));
+  };
 
   return (
     <section
@@ -110,73 +116,6 @@ export function DigitalMovementSection() {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* 8 Structured Platform & Support Pillars */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {charter.cards.map((card) => {
-          const Icon =
-            CARD_ICON_MAP[card.id as keyof typeof CARD_ICON_MAP] ?? Target;
-          const style = TONE_STYLES[card.tone];
-          return (
-            <article
-              key={card.id}
-              className={cn(
-                "rounded-xl border border-slate-200 border-t-4 bg-white p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between space-y-3",
-                style.border,
-              )}
-            >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={cn(
-                      "inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-extrabold leading-none",
-                      style.badgeBg,
-                    )}
-                  >
-                    {card.badge}
-                  </span>
-                  <span
-                    className={cn(
-                      "size-8 rounded-lg inline-flex items-center justify-center shrink-0",
-                      style.iconBg,
-                    )}
-                  >
-                    <Icon className="size-4" />
-                  </span>
-                </div>
-
-                <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#0747a6] leading-snug">
-                  {card.title}
-                </h3>
-
-                {card.subtitle && (
-                  <p className="text-xs font-semibold text-slate-700 leading-snug">
-                    {card.subtitle}
-                  </p>
-                )}
-
-                <ul className="space-y-1.5 pt-1">
-                  {card.points.map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-start gap-2 text-xs text-slate-700 leading-relaxed"
-                    >
-                      <CheckCircle2 className="size-3.5 text-[#018141] shrink-0 mt-0.5" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {card.highlightNote && (
-                <div className="rounded-lg bg-[#fffdf6] border border-amber-200 px-3 py-2 text-[11px] font-bold text-[#1a232c] leading-snug">
-                  {card.highlightNote}
-                </div>
-              )}
-            </article>
-          );
-        })}
       </div>
 
       {/* Vision + Movement Declaration & Action Bar */}
@@ -262,6 +201,122 @@ export function DigitalMovementSection() {
               </Link>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Bottom Interactive Q&A Accordion for the 8 Questions */}
+      <div
+        id="digital-movement-faq"
+        className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"
+      >
+        <div className="bg-[#f4f6f9] border-b border-slate-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[#0747a6]">
+              {charter.faqHeading ??
+                (locale === "en"
+                  ? "Frequently Asked Questions & Answers (8 Key Questions)"
+                  : "ప్రశ్నలు & సమాధానాలు (8 ముఖ్య ప్రశ్నలు)")}
+            </h3>
+            <p className="text-xs text-slate-600 mt-0.5">
+              {charter.faqHint ??
+                (locale === "en"
+                  ? "Click any question below to view the answer"
+                  : "సమాధానం చూడటానికి క్రింది ప్రశ్నపై క్లిక్ చేయండి")}
+            </p>
+          </div>
+          <span className="inline-flex items-center self-start sm:self-auto rounded-full bg-[#0747a6] px-3 py-1 text-xs font-bold text-white">
+            {locale === "en"
+              ? `${charter.cards.length} Questions`
+              : `${charter.cards.length} ప్రశ్నలు`}
+          </span>
+        </div>
+
+        <div className="divide-y divide-slate-200">
+          {charter.cards.map((card) => {
+            const Icon =
+              CARD_ICON_MAP[card.id as keyof typeof CARD_ICON_MAP] ?? Target;
+            const style = TONE_STYLES[card.tone];
+            const isOpen = openQuestionId === card.id;
+
+            return (
+              <div
+                key={card.id}
+                className={cn("border-l-4 transition-colors", style.border)}
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  data-testid={`faq-question-${card.id}`}
+                  onClick={() => toggleQuestion(card.id)}
+                  className={cn(
+                    "w-full text-left px-4 sm:px-6 py-4 flex items-center justify-between gap-3 transition-colors cursor-pointer",
+                    isOpen ? "bg-[#e5f0ff]/60" : "hover:bg-slate-50",
+                  )}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={cn(
+                        "size-8 rounded-lg inline-flex items-center justify-center shrink-0",
+                        style.iconBg,
+                      )}
+                    >
+                      <Icon className="size-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <span
+                        className={cn(
+                          "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-none mb-1",
+                          style.badgeBg,
+                        )}
+                      >
+                        {card.badge}
+                      </span>
+                      <h4 className="font-[family-name:var(--font-display)] text-sm sm:text-base font-bold text-[#0747a6] leading-snug">
+                        {card.title}
+                      </h4>
+                    </div>
+                  </div>
+                  <ChevronDown
+                    className={cn(
+                      "size-5 text-[#0747a6] shrink-0 transition-transform duration-200",
+                      isOpen && "rotate-180",
+                    )}
+                  />
+                </button>
+
+                {isOpen && (
+                  <div
+                    data-testid={`faq-answer-${card.id}`}
+                    className="px-4 sm:px-6 pb-5 pt-2 bg-[#fffdf6] border-t border-slate-100 space-y-2.5"
+                  >
+                    {card.subtitle && (
+                      <p className="text-xs sm:text-sm font-bold text-[#1a232c] leading-snug">
+                        {card.subtitle}
+                      </p>
+                    )}
+
+                    <ul className="space-y-2">
+                      {card.points.map((point) => (
+                        <li
+                          key={point}
+                          className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed"
+                        >
+                          <CheckCircle2 className="size-4 text-[#018141] shrink-0 mt-0.5" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {card.highlightNote && (
+                      <div className="rounded-lg bg-white border border-amber-200 px-3.5 py-2.5 text-xs font-bold text-[#1a232c] leading-snug shadow-2xs">
+                        {card.highlightNote}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

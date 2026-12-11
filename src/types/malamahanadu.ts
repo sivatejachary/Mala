@@ -265,6 +265,8 @@ export interface DigitalMovementCharter {
   badge: string;
   heading: string;
   leadQuotes: string[];
+  faqHeading?: string;
+  faqHint?: string;
   cards: DigitalMovementSectionCard[];
   visionHeading: string;
   visionItems: string[];
