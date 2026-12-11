@@ -1,0 +1,166 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { Building2, Mail, MapPin, Phone, Search, User } from "lucide-react";
+import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
+import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
+import { useLocale } from "@/lib/malamahanadu-store";
+import { getPortalContent, getUiCopy } from "@/lib/malamahanadu-i18n";
+
+export default function DistrictPersonsPage() {
+  const locale = useLocale();
+  const t = getUiCopy(locale).districtPersons;
+  const content = getPortalContent(locale);
+
+  const [query, setQuery] = useState("");
+  const [selectedDistrictId, setSelectedDistrictId] = useState<string>("__ALL__");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return content.districtPresidents.filter((item) => {
+      const matchesDistrict =
+        selectedDistrictId === "__ALL__" || item.id === selectedDistrictId;
+      const matchesQuery =
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.district.toLowerCase().includes(q) ||
+        item.location.toLowerCase().includes(q);
+      return matchesDistrict && matchesQuery;
+    });
+  }, [content.districtPresidents, query, selectedDistrictId]);
+
+  const cardIcons = [Building2, Phone, Mail];
+
+  return (
+    <SiteShell>
+      <PageBanner
+        title={t.bannerTitle}
+        subtitle={t.bannerSub}
+        breadcrumb={t.breadcrumb}
+        badge={t.badge}
+      />
+
+      <div className="mx-auto max-w-[1240px] px-4 py-10 space-y-10">
+        <section className="rounded-2xl bg-[#fffdf6] border border-amber-200 p-6 space-y-4">
+          <div className="max-w-3xl">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0747a6]">
+              {t.introTitle}
+            </h2>
+            <p className="text-sm text-slate-700 mt-1.5 leading-relaxed">
+              {t.introDesc}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2">
+            <div className="sm:col-span-7 relative">
+              <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t.searchPlaceholder}
+                className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
+              />
+            </div>
+            <div className="sm:col-span-5">
+              <select
+                value={selectedDistrictId}
+                onChange={(e) => setSelectedDistrictId(e.target.value)}
+                aria-label={t.filterAria}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
+              >
+                <option value="__ALL__">{t.allDistrictsLabel}</option>
+                {content.districtPresidents.map((person) => (
+                  <option key={person.id} value={person.id}>
+                    {person.district}
+                    {t.districtSuffix}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {filtered.map((person) => (
+            <article
+              key={person.id}
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-[#0747a6] transition-colors flex flex-col justify-between space-y-4"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="size-12 rounded-full bg-gradient-to-br from-[#0747a6] to-[#018141] text-[#ffcb05] flex items-center justify-center font-bold text-base shrink-0">
+                    <User className="size-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-base font-bold text-[#0747a6] truncate">
+                      {person.name}
+                    </h3>
+                    <span className="inline-block rounded bg-[#ffcb05]/40 px-2 py-0.5 text-[11px] font-bold text-[#1a232c]">
+                      {person.role}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 text-xs text-slate-600 pt-1">
+                  <p className="flex items-start gap-2">
+                    <MapPin className="size-3.5 text-[#0747a6] shrink-0 mt-0.5" />
+                    <span>{person.location}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Phone className="size-3.5 text-[#018141] shrink-0" />
+                    <span>{person.phone}</span>
+                  </p>
+                  <p className="flex items-center gap-2 truncate">
+                    <Mail className="size-3.5 text-[#d71920] shrink-0" />
+                    <span className="truncate">{person.email}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                <a
+                  href={`tel:${person.phone}`}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#018141] hover:bg-[#00a651] py-2 px-2 text-xs font-bold text-white transition-colors"
+                >
+                  <Phone className="size-3.5" />
+                  {t.callNow}
+                </a>
+                <a
+                  href={`mailto:${person.email}`}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0747a6] hover:bg-[#0b4fa2] py-2 px-2 text-xs font-bold text-white transition-colors"
+                >
+                  <Mail className="size-3.5" />
+                  {t.sendEmail}
+                </a>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0747a6]">
+            {t.howToHeading}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {t.howCards.map((card, idx) => {
+              const Icon = cardIcons[idx] ?? Building2;
+              return (
+                <div
+                  key={card.title}
+                  className="rounded-xl border border-slate-200 bg-[#f4f6f9] p-5 space-y-2"
+                >
+                  <Icon className="size-6 text-[#0747a6]" />
+                  <h3 className="text-base font-bold text-[#1a232c]">
+                    {card.title}
+                  </h3>
+                  <p className="text-sm text-slate-600">{card.description}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </SiteShell>
+  );
+}

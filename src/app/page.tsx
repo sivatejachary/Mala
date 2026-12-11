@@ -1,9 +1,10 @@
-export default function Home() {
+import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
+import { HomePortal } from "@/components/sites/malamahanadu/HomePortal";
+
+export default function HomePage() {
   return (
-    <main className="flex min-h-screen items-center justify-center">
-      <p className="text-muted-foreground">
-        Clone target not yet built. Run <code className="font-mono text-foreground">/clone-website</code> to start.
-      </p>
-    </main>
+    <SiteShell>
+      <HomePortal />
+    </SiteShell>
   );
 }

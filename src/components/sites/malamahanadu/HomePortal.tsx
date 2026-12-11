@@ -1,0 +1,1244 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  FileText,
+  Images,
+  Play,
+  Quote,
+  Star,
+  Users,
+  Vote,
+  X,
+} from "lucide-react";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  XTwitterIcon,
+  YoutubeIcon,
+} from "@/components/sites/malamahanadu/SocialIcons";
+import { SITE_ASSETS } from "@/lib/malamahanadu-data";
+import {
+  getMembershipDraft,
+  saveMembershipDraft,
+  useGalleryItems,
+  useLocale,
+  usePollOptions,
+  usePollVotedOption,
+  voteInPoll,
+} from "@/lib/malamahanadu-store";
+import {
+  getPortalContent,
+  getUiCopy,
+  localizeGalleryItem,
+} from "@/lib/malamahanadu-i18n";
+import { cn } from "@/lib/utils";
+
+const SOCIAL_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  facebook: FacebookIcon,
+  twitter: XTwitterIcon,
+  instagram: InstagramIcon,
+  youtube: YoutubeIcon,
+};
+
+export function HomePortal() {
+  const router = useRouter();
+  const locale = useLocale();
+  const t = getUiCopy(locale).home;
+  const content = getPortalContent(locale);
+
+  const [heroIdx, setHeroIdx] = useState(0);
+
+  const featuredNews = content.newsArticles.filter((n) => n.featured);
+  const [featuredIdx, setFeaturedIdx] = useState(0);
+  const [leaderIdx, setLeaderIdx] = useState(0);
+
+  const pollOptions = usePollOptions();
+  const votedOption = usePollVotedOption();
+  const [selectedPollOption, setSelectedPollOption] = useState<string>("edu");
+
+  const rawGalleryItems = useGalleryItems();
+  const galleryItems = rawGalleryItems.map((item) => localizeGalleryItem(item, locale));
+  const [galleryOffset, setGalleryOffset] = useState(0);
+  const [lightboxItemId, setLightboxItemId] = useState<string | null>(null);
+
+  const [activeVideoIdx, setActiveVideoIdx] = useState(0);
+  const [activeArticleId, setActiveArticleId] = useState<string | null>(null);
+  const [activeSocialTab, setActiveSocialTab] = useState<string>("facebook");
+
+  const [quickTitleIdx, setQuickTitleIdx] = useState(0);
+  const [quickName, setQuickName] = useState("");
+  const [quickPhone, setQuickPhone] = useState("");
+  const [quickEmail, setQuickEmail] = useState("");
+  const [quickAccepted, setQuickAccepted] = useState(false);
+  const [quickErrorKey, setQuickErrorKey] = useState<"" | "name" | "phone" | "accept">("");
+
+  const quickTitle = t.titleOptions[quickTitleIdx]?.value ?? t.titleOptions[0].value;
+  const quickError =
+    quickErrorKey === "name"
+      ? t.quickErrName
+      : quickErrorKey === "phone"
+        ? t.quickErrPhone
+        : quickErrorKey === "accept"
+          ? t.quickErrAccept
+          : "";
+
+  const slideCount = content.heroSlides.length;
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % slideCount);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [heroIdx, slideCount]);
+
+  const handlePollSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (votedOption) return;
+    voteInPoll(selectedPollOption);
+  };
+
+  const totalVotes = pollOptions.reduce((sum, opt) => sum + opt.votes, 0);
+
+  const handleQuickJoinSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickName.trim()) {
+      setQuickErrorKey("name");
+      return;
+    }
+    if (!/^\d{10}$/.test(quickPhone.trim())) {
+      setQuickErrorKey("phone");
+      return;
+    }
+    if (!quickAccepted) {
+      setQuickErrorKey("accept");
+      return;
+    }
+    setQuickErrorKey("");
+    const currentDraft = getMembershipDraft<Record<string, string>>({});
+    saveMembershipDraft({
+      ...currentDraft,
+      fullName: `${quickTitle} ${quickName.trim()}`,
+      phoneNumber: quickPhone.trim(),
+      emailAddress: quickEmail.trim(),
+    });
+    router.push("/membership");
+  };
+
+  const activeLeader = content.keyLeaders[leaderIdx];
+  const currentFeatured = featuredNews[featuredIdx] ?? content.newsArticles[0];
+  const topBulletins = content.newsArticles.slice(3, 7);
+  const telanganaNews = content.newsArticles
+    .filter((n) =>
+      ["తెలంగాణ", "ముఖ్య వార్తలు", "Telangana", "Top News"].includes(n.category),
+    )
+    .slice(0, 3);
+  const nationalNews = content.newsArticles
+    .filter((n) =>
+      ["ఆంధ్రప్రదేశ్", "అత్యధికంగా వీక్షించినవి", "Andhra Pradesh", "Most Viewed"].includes(
+        n.category,
+      ),
+    )
+    .slice(0, 3);
+  const welfareNews = content.newsArticles
+    .filter((n) =>
+      [
+        "యువత & విద్య",
+        "ఆరోగ్యం & సంక్షేమం",
+        "తాజా సంఘటనలు",
+        "Youth & Education",
+        "Health & Welfare",
+        "Recent Events",
+      ].includes(n.category),
+    )
+    .slice(0, 3);
+
+  const videoItems = galleryItems.filter((g) => g.type === "video");
+  const currentVideo = videoItems[activeVideoIdx] ?? galleryItems[0];
+  const activeSocial =
+    content.socialChannels.find((s) => s.id === activeSocialTab) ??
+    content.socialChannels[0];
+  const lightboxItem = lightboxItemId
+    ? galleryItems.find((item) => item.id === lightboxItemId) ?? null
+    : null;
+  const activeArticle = activeArticleId
+    ? content.newsArticles.find((article) => article.id === activeArticleId) ?? null
+    : null;
+
+  const visibleGallery =
+    galleryItems.length > 0
+      ? Array.from({ length: Math.min(4, galleryItems.length) }).map(
+          (_, offset) => galleryItems[(galleryOffset + offset) % galleryItems.length],
+        )
+      : [];
+
+  return (
+    <div className="bg-white">
+      {/* 1. YSRCP Breaking News Ticker */}
+      <section aria-label={t.breakingLabel} className="bg-[#f4f6f9] border-b border-slate-200 py-2">
+        <div className="mx-auto max-w-[1240px] px-4 flex items-center gap-3">
+          <span className="shrink-0 rounded bg-[#ed1c24] px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-white">
+            {t.breakingLabel}
+          </span>
+          <div className="ticker-wrapper flex-1 overflow-hidden rounded-md bg-white border border-slate-200 px-3 py-1">
+            <div className="animate-ticker items-center gap-8 text-xs sm:text-sm font-medium text-[#1a232c]">
+              {[...content.tickerHeadlines, ...content.tickerHeadlines].map((item, idx) => (
+                <Link
+                  key={`${item.id}-${idx}`}
+                  href={item.href}
+                  className="inline-flex items-center gap-2.5 whitespace-nowrap hover:text-[#0747a6] transition-colors"
+                >
+                  <img
+                    src={SITE_ASSETS.logo}
+                    alt=""
+                    className="size-4 rounded-full object-contain shrink-0"
+                  />
+                  <span>{item.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. TDP-Style Full-Width Auto-Sliding Campaign Banner Images */}
+      <section aria-label={t.heroAria} className="w-full bg-[#111827] border-b border-slate-200">
+        <div className="relative w-full overflow-hidden">
+          <div
+            className="flex transition-transform duration-700 ease-in-out will-change-transform"
+            style={{ transform: `translateX(-${heroIdx * 100}%)` }}
+          >
+            {content.heroSlides.map((slide) => (
+              <Link
+                key={slide.id}
+                href={slide.href}
+                className="w-full shrink-0 block focus:outline-none"
+                aria-label={slide.title}
+              >
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  className="w-full h-auto block select-none"
+                />
+              </Link>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              setHeroIdx((prev) => (prev - 1 + slideCount) % slideCount)
+            }
+            aria-label={t.prevBannerAria}
+            className="inline-flex absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 size-8 sm:size-10 rounded-full bg-black/45 text-white border border-white/40 items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
+          >
+            <ChevronLeft className="size-4 sm:size-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setHeroIdx((prev) => (prev + 1) % slideCount)}
+            aria-label={t.nextBannerAria}
+            className="inline-flex absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 size-8 sm:size-10 rounded-full bg-black/45 text-white border border-white/40 items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
+          >
+            <ChevronRight className="size-4 sm:size-5" />
+          </button>
+        </div>
+
+        <div className="bg-[#f4f6f9] border-t border-slate-200 py-2 flex items-center justify-center gap-2">
+          {content.heroSlides.map((s, idx) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setHeroIdx(idx)}
+              aria-label={`${t.slideAriaPrefix} ${idx + 1}`}
+              className={cn(
+                "h-2.5 rounded-full transition-all cursor-pointer",
+                idx === heroIdx
+                  ? "w-7 bg-[#0747a6]"
+                  : "w-2.5 bg-slate-300 hover:bg-slate-400",
+              )}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* 3. YSRCP + TDP 3-Column Row: Featured Carousel + 4 Stacked Bulletins + Circular Leader Carousel */}
+      <section id="news-bulletins" className="mx-auto max-w-[1240px] px-4 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Left Column */}
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+            <div className="bg-[#00a651] text-white px-4 py-2.5 flex items-center justify-between">
+              <h2 className="text-base font-bold tracking-wide">{t.topNewsHeading}</h2>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFeaturedIdx(
+                      (i) => (i - 1 + featuredNews.length) % featuredNews.length,
+                    )
+                  }
+                  aria-label={t.prevBannerAria}
+                  className="size-6 rounded bg-white/20 inline-flex items-center justify-center hover:bg-white/35 cursor-pointer"
+                >
+                  <ChevronLeft className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFeaturedIdx((i) => (i + 1) % featuredNews.length)
+                  }
+                  aria-label={t.nextBannerAria}
+                  className="size-6 rounded bg-white/20 inline-flex items-center justify-center hover:bg-white/35 cursor-pointer"
+                >
+                  <ChevronRight className="size-4" />
+                </button>
+              </div>
+            </div>
+            <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div className="relative h-52 rounded-lg overflow-hidden bg-slate-100 mb-3">
+                  <img
+                    src={currentFeatured.image}
+                    alt={currentFeatured.title}
+                    className="size-full object-cover"
+                  />
+                  <span className="absolute top-2.5 left-2.5 rounded bg-[#0747a6] px-2 py-0.5 text-[11px] font-bold text-white">
+                    {currentFeatured.category}
+                  </span>
+                </div>
+                <p className="inline-flex items-center gap-1 text-xs text-slate-500 mb-1">
+                  <Clock className="size-3.5" />
+                  {currentFeatured.date}
+                </p>
+                <h3 className="text-base font-bold text-[#0747a6] leading-snug mb-2">
+                  {currentFeatured.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 line-clamp-3">
+                  {currentFeatured.excerpt}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveArticleId(currentFeatured.id)}
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#d71920] hover:underline self-start cursor-pointer"
+              >
+                {t.readMoreBtn}
+                <ArrowRight className="size-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Center Column: TDP Gold-framed Stacked News Cards */}
+          <div className="lg:col-span-4 rounded-xl border border-[#ffcb05] bg-[#ffcb05]/25 shadow-sm overflow-hidden flex flex-col">
+            <div className="bg-[#ed1c24] text-white px-4 py-2.5 flex items-center justify-between">
+              <h2 className="text-base font-bold tracking-wide">{t.recentHeading}</h2>
+              <span className="rounded bg-[#ffcb05] px-2 py-0.5 text-[10px] font-extrabold text-[#1a232c]">
+                {t.liveBadge}
+              </span>
+            </div>
+            <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
+              <div className="space-y-2.5">
+                {topBulletins.map((article) => (
+                  <button
+                    key={article.id}
+                    type="button"
+                    onClick={() => setActiveArticleId(article.id)}
+                    className="w-full text-left flex items-center gap-3 rounded-lg bg-white p-2.5 border border-slate-200/80 hover:border-[#0747a6] hover:bg-[#e5f0ff]/40 transition-colors cursor-pointer"
+                  >
+                    <img
+                      src={article.image}
+                      alt={article.title}
+                      className="w-20 h-16 rounded object-cover shrink-0 bg-slate-100"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-xs sm:text-[13px] font-bold text-[#1a232c] leading-snug line-clamp-2">
+                        {article.title}
+                      </h3>
+                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-500">
+                        <Clock className="size-3" />
+                        {article.date}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              <div className="text-right pt-1">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-1 text-sm font-bold text-[#d71920] hover:underline"
+                >
+                  {t.moreNews}
+                  <ArrowRight className="size-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: YSRCP Circular Portrait Leadership Carousel */}
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-gradient-to-b from-[#fffdf6] to-white shadow-sm overflow-hidden flex flex-col">
+            <div className="bg-[#0747a6] text-white px-4 py-2.5 flex items-center justify-between">
+              <h2 className="text-base font-bold tracking-wide">{t.leadershipHeading}</h2>
+              <span className="text-xs text-[#ffcb05] font-semibold">
+                {leaderIdx + 1} / {content.keyLeaders.length}
+              </span>
+            </div>
+            <div className="relative p-5 flex-1 flex flex-col items-center justify-between text-center">
+              <button
+                type="button"
+                onClick={() =>
+                  setLeaderIdx((i) => (i - 1 + content.keyLeaders.length) % content.keyLeaders.length)
+                }
+                aria-label={t.prevLeaderAria}
+                className="absolute left-3 top-24 size-8 rounded-full bg-[#0747a6] text-white shadow inline-flex items-center justify-center hover:bg-[#018141] transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLeaderIdx((i) => (i + 1) % content.keyLeaders.length)}
+                aria-label={t.nextLeaderAria}
+                className="absolute right-3 top-24 size-8 rounded-full bg-[#0747a6] text-white shadow inline-flex items-center justify-center hover:bg-[#018141] transition-colors cursor-pointer"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+
+              <div className="space-y-3">
+                <div className="mx-auto size-36 rounded-full border-4 border-white ring-4 ring-[#0747a6]/25 overflow-hidden shadow-lg bg-slate-100">
+                  <img
+                    src={activeLeader.image}
+                    alt={activeLeader.name}
+                    className="size-full object-cover object-top"
+                  />
+                </div>
+                <div>
+                  <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0747a6]">
+                    {activeLeader.name}
+                  </h3>
+                  <p className="text-xs font-bold text-[#d71920] mt-0.5">
+                    {activeLeader.shortRole}
+                  </p>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                  {activeLeader.snippet}
+                </p>
+              </div>
+
+              <Link
+                href="/key-persons"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#0747a6] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#018141] transition-colors"
+              >
+                {t.leadersDetailBtn}
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. TDP Row 2: Regional & Welfare 3-Column Sand Surface (#D7D0B6) */}
+      <section className="mx-auto max-w-[1240px] px-4 py-4">
+        <div className="rounded-xl bg-[#d7d0b6]/65 border border-[#d7d0b6] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-5">
+          {[
+            {
+              title: t.telanganaCol,
+              barColor: "bg-[#00a651]",
+              items: telanganaNews,
+              moreHref: "/district-persons",
+              moreLabel: t.moreCol,
+            },
+            {
+              title: t.nationalCol,
+              barColor: "bg-[#ed1c24]",
+              items: nationalNews,
+              moreHref: "/about",
+              moreLabel: t.moreCol,
+            },
+            {
+              title: t.welfareCol,
+              barColor: "bg-[#0747a6]",
+              items: welfareNews,
+              moreHref: "/complaints",
+              moreLabel: t.moreCol,
+            },
+          ].map((col) => (
+            <div key={col.title} className="flex flex-col justify-between space-y-3">
+              <div>
+                <div className={cn("rounded-t-md px-3.5 py-2 text-white font-bold text-sm", col.barColor)}>
+                  {col.title}
+                </div>
+                <div className="bg-white/95 rounded-b-md divide-y divide-slate-200 border border-t-0 border-slate-200">
+                  {col.items.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveArticleId(item.id)}
+                      className="w-full text-left p-3 flex items-center gap-3 hover:bg-[#e5f0ff]/45 transition-colors cursor-pointer"
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-16 h-12 rounded object-cover shrink-0 bg-slate-100"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-bold text-[#1a232c] line-clamp-2 leading-snug">
+                          {item.title}
+                        </h4>
+                        <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-500">
+                          <Clock className="size-3" />
+                          {item.date}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="text-right">
+                <Link
+                  href={col.moreHref}
+                  className="text-xs font-bold text-[#d71920] hover:underline"
+                >
+                  {col.moreLabel} &raquo;
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. YSRCP Vision/Mission + Radial-Blue Poll + Broadcast Spotlight */}
+      <section className="mx-auto max-w-[1240px] px-4 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 space-y-4">
+            <div className="rounded-xl bg-[#fffdf6] border border-amber-200 p-5 shadow-sm">
+              <span className="inline-block rounded bg-[#0747a6] px-2.5 py-0.5 text-[11px] font-bold text-white mb-2">
+                {content.visionMission.vision.title}
+              </span>
+              <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#1e3a8a] mb-2">
+                {t.visionSubtitle}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {content.visionMission.vision.description}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[#fffdf6] border border-amber-200 p-5 shadow-sm">
+              <span className="inline-block rounded bg-[#018141] px-2.5 py-0.5 text-[11px] font-bold text-white mb-2">
+                {content.visionMission.mission.title}
+              </span>
+              <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#1e3a8a] mb-2">
+                {t.missionSubtitle}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3">
+                {content.visionMission.mission.description}
+              </p>
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0747a6] hover:underline"
+              >
+                {t.learnMoreInfo}
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div
+            className="lg:col-span-4 rounded-xl p-5 text-white shadow-lg flex flex-col justify-between"
+            style={{
+              background: "radial-gradient(circle at top right, #0065b3, #004276)",
+            }}
+          >
+            <div>
+              <div className="flex items-center gap-2 text-[#ffcb05] text-xs font-bold tracking-wider mb-2">
+                <Vote className="size-4" />
+                <span>{t.pollBadge}</span>
+              </div>
+              <h3 className="text-base sm:text-lg font-bold leading-snug mb-1.5">
+                {content.poll.question}
+              </h3>
+              <p className="text-xs text-blue-100 mb-4">
+                {content.poll.questionTe}
+              </p>
+
+              <form onSubmit={handlePollSubmit} className="space-y-3">
+                {pollOptions.map((option) => {
+                  const pct =
+                    totalVotes > 0
+                      ? Math.round((option.votes / totalVotes) * 100)
+                      : 0;
+                  const isChosen = votedOption === option.id;
+                  const localizedLabel =
+                    content.poll.options.find((o) => o.id === option.id)?.label ??
+                    option.label;
+                  return (
+                    <label
+                      key={option.id}
+                      className={cn(
+                        "block rounded-lg border p-3 transition-colors cursor-pointer",
+                        isChosen || selectedPollOption === option.id
+                          ? "border-[#ffcb05] bg-white/15"
+                          : "border-white/25 bg-white/5 hover:bg-white/10",
+                      )}
+                    >
+                      <div className="flex items-start gap-2.5 text-xs sm:text-sm font-medium">
+                        <input
+                          type="radio"
+                          name="community-poll"
+                          value={option.id}
+                          checked={(votedOption ?? selectedPollOption) === option.id}
+                          disabled={Boolean(votedOption)}
+                          onChange={() => setSelectedPollOption(option.id)}
+                          className="mt-0.5 accent-[#ffcb05]"
+                        />
+                        <span className="flex-1">{localizedLabel}</span>
+                      </div>
+                      {votedOption && (
+                        <div className="mt-2">
+                          <div className="flex justify-between text-[11px] text-[#ffcb05] font-semibold mb-1">
+                            <span>{option.votes} {t.votesUnit}</span>
+                            <span>{pct}%</span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
+                            <div
+                              className="h-full bg-[#ffcb05] rounded-full transition-all duration-500"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </label>
+                  );
+                })}
+
+                <div className="pt-2 flex items-center justify-between gap-2">
+                  <button
+                    type="submit"
+                    disabled={Boolean(votedOption)}
+                    className="rounded-md bg-[#2caaa6] hover:bg-[#238f8b] disabled:bg-white/20 px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+                  >
+                    {votedOption ? t.votedBtn : t.voteSubmitBtn}
+                  </button>
+                  <span className="text-xs text-blue-100">
+                    {t.totalResponsesPrefix} {totalVotes} {t.totalResponsesSuffix}
+                  </span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+            <div className="bg-gradient-to-r from-[#0747a6] to-[#018141] text-white px-4 py-2.5 flex items-center justify-between">
+              <h2 className="text-base font-bold">{t.broadcastHeading}</h2>
+              <Link href="/gallery" className="text-xs font-semibold text-[#ffcb05] hover:underline">
+                {t.viewAll}
+              </Link>
+            </div>
+            <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+              {currentVideo && (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setLightboxItemId(currentVideo.id)}
+                    className="group relative w-full aspect-video rounded-lg overflow-hidden bg-slate-900 cursor-pointer"
+                  >
+                    <img
+                      src={currentVideo.thumbnail}
+                      alt={currentVideo.title}
+                      className="size-full object-cover opacity-85 group-hover:scale-105 transition-transform"
+                    />
+                    <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                      <span className="size-12 rounded-full bg-[#ed1c24] text-white inline-flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                        <Play className="size-5 ml-0.5" />
+                      </span>
+                    </div>
+                  </button>
+                  <h4 className="text-sm font-bold text-[#1a232c]">
+                    {currentVideo.title}
+                  </h4>
+                  <p className="text-xs text-slate-600 line-clamp-2">
+                    {currentVideo.description}
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
+                {videoItems.map((vid, idx) => (
+                  <button
+                    key={vid.id}
+                    type="button"
+                    onClick={() => setActiveVideoIdx(idx)}
+                    className={cn(
+                      "w-full text-left rounded-md px-2.5 py-2 text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer",
+                      activeVideoIdx === idx
+                        ? "bg-[#e5f0ff] text-[#0747a6]"
+                        : "hover:bg-slate-50 text-slate-700",
+                    )}
+                  >
+                    <span className="truncate pr-2">{vid.title}</span>
+                    <Play className="size-3.5 shrink-0 text-[#ed1c24]" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. TDP #1e0881d Archival Monochrome Founder & Inspiration Tribute Banner */}
+      <section className="mx-auto max-w-[1240px] px-4 py-8">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm space-y-6">
+          <div className="max-w-3xl space-y-2">
+            <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-[#1a232c]">
+              {t.founderHeading}
+            </h2>
+            <p className="text-xl sm:text-2xl italic font-medium text-[#0747a6]">
+              {t.founderSubheading}
+            </p>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              {content.visionMission.aboutDescription}
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/about#historical-background"
+                className="inline-flex items-center gap-2 rounded bg-[#d4d4d8] hover:bg-[#ffcb05] px-4 py-2 text-sm font-bold text-[#1a232c] transition-colors"
+              >
+                {t.learnMoreInfo}
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div className="md:col-span-8 rounded-xl overflow-hidden border border-slate-200 shadow-md h-64 sm:h-80 relative">
+              <img
+                src={SITE_ASSETS.bannerFounderTribute}
+                alt={locale === "en" ? "Tribute at Babasaheb Dr. B.R. Ambedkar Statue" : "బాబాసాహెబ్ అంబేద్కర్ విగ్రహానికి నివాళి"}
+                className="size-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-5">
+                <p className="text-sm sm:text-base font-bold text-white">
+                  {t.founderCaption}
+                </p>
+              </div>
+            </div>
+            <div className="md:col-span-4 rounded-xl bg-[#fffdf6] border border-amber-200 p-5 shadow-md flex flex-col items-center text-center space-y-3 h-64 sm:h-80 justify-center">
+              <img
+                src={SITE_ASSETS.pvRao}
+                alt={t.pvRaoName}
+                className="size-32 rounded-full object-cover border-4 border-[#0747a6] shadow"
+              />
+              <div>
+                <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#0747a6]">
+                  {t.pvRaoName}
+                </h3>
+                <p className="text-xs font-bold text-[#018141]">
+                  {t.pvRaoRole}
+                </p>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {t.pvRaoBio}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. TDP 4-Column Portrait Showcase (Original Natural Photography + Clean Bottom Scrim) */}
+      <section className="mx-auto max-w-[1240px] px-4 py-6">
+        <div className="mb-5">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-[#1a232c]">
+            {t.pillarsHeading}
+          </h2>
+          <p className="text-lg sm:text-2xl italic text-slate-600 mt-1">
+            {t.pillarsSubtitle}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {content.pillarShowcase.map((pillar) => (
+            <Link
+              key={pillar.id}
+              href={pillar.href}
+              className="group relative h-[380px] sm:h-[430px] rounded-xl overflow-hidden border-2 border-[#ed1c24] shadow-md block bg-slate-900"
+            >
+              <img
+                src={pillar.image}
+                alt={pillar.title}
+                className="size-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 via-40% to-transparent p-4 sm:p-5 flex flex-col justify-between text-white">
+                <div>
+                  <span
+                    className={cn(
+                      "inline-block rounded-md px-2.5 py-1 text-[11px] font-bold tracking-wide text-white shadow-sm",
+                      pillar.overlayClass,
+                    )}
+                  >
+                    {pillar.subtitle}
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold leading-snug drop-shadow">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs text-white/95 leading-relaxed line-clamp-2 drop-shadow-sm">
+                    {pillar.description}
+                  </p>
+                  <span className="inline-flex items-center gap-1 pt-1 text-sm sm:text-base font-bold text-[#ffcb05] group-hover:translate-x-1 transition-transform">
+                    {pillar.ctaLabel} &raquo;
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 8. YSRCP Horizontal Photo & Video Gallery Carousel */}
+      <section className="mx-auto max-w-[1240px] px-4 py-6">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="bg-gradient-to-r from-[#0747a6] to-[#018141] text-white px-5 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Images className="size-5 text-[#ffcb05]" />
+              <h2 className="text-base sm:text-lg font-bold">
+                {t.galleryHeading}
+              </h2>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setGalleryOffset(
+                    (o) => (o - 1 + Math.max(galleryItems.length, 1)) % Math.max(galleryItems.length, 1),
+                  )
+                }
+                aria-label={t.prevBannerAria}
+                className="size-7 rounded bg-white/20 inline-flex items-center justify-center hover:bg-white/30 cursor-pointer"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setGalleryOffset((o) => (o + 1) % Math.max(galleryItems.length, 1))
+                }
+                aria-label={t.nextBannerAria}
+                className="size-7 rounded bg-white/20 inline-flex items-center justify-center hover:bg-white/30 cursor-pointer"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+              <Link
+                href="/gallery"
+                className="ml-2 rounded bg-[#ffcb05] px-3 py-1 text-xs font-bold text-[#1a232c]"
+              >
+                {t.moreGalleryBtn}
+              </Link>
+            </div>
+          </div>
+
+          <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {visibleGallery.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setLightboxItemId(item.id)}
+                className="group text-left rounded-lg border border-slate-200 overflow-hidden bg-slate-50 hover:border-[#0747a6] transition-colors cursor-pointer"
+              >
+                <div className="relative h-44 bg-slate-200 overflow-hidden">
+                  <img
+                    src={item.thumbnail}
+                    alt={item.title}
+                    className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <span className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white">
+                    {item.category}
+                  </span>
+                </div>
+                <div className="p-3">
+                  <h3 className="text-xs sm:text-sm font-bold text-[#1a232c] line-clamp-1">
+                    {item.title}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{item.date}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. TDP #71fbe328: 33% Social Media Tabs + 67% Quick Membership Gateway */}
+      <section className="mx-auto max-w-[1240px] px-4 py-6">
+        <div className="rounded-xl bg-[#d7d0b6]/65 border border-[#d7d0b6] border-b-4 border-b-[#ffcb05] p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+            <div className="grid grid-cols-4 border-b border-slate-200 bg-slate-50" role="tablist">
+              {content.socialChannels.map((tab) => {
+                const Icon = SOCIAL_ICON_MAP[tab.id] ?? FacebookIcon;
+                const isSelected = activeSocialTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    aria-label={tab.label}
+                    onClick={() => setActiveSocialTab(tab.id)}
+                    className={cn(
+                      "py-3 flex items-center justify-center transition-colors cursor-pointer",
+                      isSelected
+                        ? "bg-[#0747a6] text-white"
+                        : "text-slate-600 hover:bg-slate-100",
+                    )}
+                  >
+                    <Icon className="size-4" />
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={SITE_ASSETS.logo}
+                    alt={content.brand.shortName}
+                    className="size-12 rounded-full border border-slate-200 p-1 object-contain"
+                  />
+                  <div>
+                    <p className="text-sm font-bold text-[#0747a6]">
+                      {activeSocial.label} {t.socialPlatformSuffix}
+                    </p>
+                    <p className="text-xs text-slate-500">{activeSocial.handle}</p>
+                  </div>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  {activeSocial.summary}
+                </p>
+                <div className="rounded-lg overflow-hidden border border-slate-200 h-36">
+                  <img
+                    src={SITE_ASSETS.gathering1}
+                    alt={activeSocial.label}
+                    className="size-full object-cover"
+                  />
+                </div>
+              </div>
+
+              <a
+                href={activeSocial.href}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
+                style={{ backgroundColor: activeSocial.color }}
+              >
+                {locale === "en"
+                  ? `${t.socialFollowPrefix} ${activeSocial.label}`
+                  : `${activeSocial.label} ${t.socialFollowPrefix}`}
+                <ArrowRight className="size-3.5" />
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+            <div className="bg-[#ed1c24] text-white px-5 py-3 flex items-center justify-between">
+              <h2 className="text-base sm:text-lg font-bold">
+                {t.quickJoinHeading}
+              </h2>
+              <span className="rounded bg-[#ffcb05] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1a232c]">
+                {t.quickJoinBadge}
+              </span>
+            </div>
+
+            <form onSubmit={handleQuickJoinSubmit} className="p-5 space-y-4">
+              <p className="text-sm font-bold text-[#1a232c]">
+                {t.quickJoinStep}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                <div className="sm:col-span-3">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {t.titleLabel}
+                  </label>
+                  <select
+                    value={quickTitleIdx}
+                    onChange={(e) => setQuickTitleIdx(Number(e.target.value))}
+                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
+                  >
+                    {t.titleOptions.map((opt, idx) => (
+                      <option key={opt.value} value={idx}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="sm:col-span-9">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {t.fullNameLabel}
+                  </label>
+                  <input
+                    type="text"
+                    value={quickName}
+                    onChange={(e) => setQuickName(e.target.value)}
+                    placeholder={t.fullNamePlaceholder}
+                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {t.phoneLabel}
+                  </label>
+                  <input
+                    type="tel"
+                    maxLength={10}
+                    value={quickPhone}
+                    onChange={(e) => setQuickPhone(e.target.value)}
+                    placeholder={t.phonePlaceholder}
+                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {t.emailLabel}
+                  </label>
+                  <input
+                    type="email"
+                    value={quickEmail}
+                    onChange={(e) => setQuickEmail(e.target.value)}
+                    placeholder="your.email@example.com"
+                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={quickAccepted}
+                  onChange={(e) => setQuickAccepted(e.target.checked)}
+                  className="mt-0.5 accent-[#0747a6]"
+                />
+                <span>{t.quickConfirmText}</span>
+              </label>
+
+              {quickError && (
+                <p className="text-xs font-semibold text-[#d71920]">{quickError}</p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <div className="flex items-center gap-2 text-xs text-slate-600">
+                  <FileText className="size-4 text-[#bf2420]" />
+                  <Link href="/donations" className="font-semibold hover:text-[#0747a6] hover:underline">
+                    {t.quickBankHint}
+                  </Link>
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#bf2420] hover:bg-[#fccd05] hover:text-[#1a232c] px-5 py-2 text-sm font-bold text-white transition-colors cursor-pointer"
+                >
+                  {t.quickNextBtn}
+                  <ArrowRight className="size-4" />
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. Testimonials + About Mala Mahanadu */}
+      <section id="testimonials" className="mx-auto max-w-[1240px] px-4 py-8 space-y-8">
+        <div>
+          <div className="text-center max-w-2xl mx-auto mb-6">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[#0747a6]">
+              {t.testimonialsHeading}
+            </h2>
+            <p className="text-sm text-slate-600 mt-1">
+              {t.testimonialsSubheading}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {content.testimonials.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-xl border border-slate-200 bg-[#fffdf6] p-5 shadow-sm flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-1 text-[#f59e0b]">
+                      {Array.from({ length: item.rating }).map((_, idx) => (
+                        <Star key={idx} className="size-4 fill-current" />
+                      ))}
+                    </div>
+                    <Quote className="size-5 text-[#0747a6]/30" />
+                  </div>
+                  <p className="text-sm text-slate-700 leading-relaxed italic">
+                    &ldquo;{item.quote}&rdquo;
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-amber-200/70 flex items-center gap-3">
+                  <span className="size-9 rounded-full bg-[#0747a6] text-[#ffcb05] font-bold text-sm inline-flex items-center justify-center">
+                    {item.initial}
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-[#1a232c]">{item.name}</p>
+                    <p className="text-xs text-slate-500">{item.role}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-[#1a1f37] text-white p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-6 space-y-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3 py-1 text-xs font-bold text-[#1a232c]">
+              <Users className="size-3.5" />
+              {content.visionMission.orgHeading}
+            </span>
+            <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold">
+              {t.orgHeading}
+            </h2>
+            <p className="text-sm text-slate-200 leading-relaxed">
+              {content.visionMission.orgDescription}
+            </p>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#ffcb05] px-4 py-2 text-sm font-bold text-[#1a232c] hover:bg-[#f5b800] transition-colors"
+              >
+                {t.orgLearnMore}
+                <ArrowRight className="size-4" />
+              </Link>
+              <Link
+                href="/district-persons"
+                className="inline-flex items-center gap-1.5 rounded-md border border-white/30 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+              >
+                {t.orgDistrictList}
+              </Link>
+            </div>
+          </div>
+          <div className="lg:col-span-6 grid grid-cols-2 gap-3">
+            <img
+              src={SITE_ASSETS.gathering1}
+              alt={locale === "en" ? "Mala Mahanadu Solidarity Sabha" : "మాల మహానాడు సభ"}
+              className="w-full h-48 sm:h-56 object-cover rounded-xl border-2 border-[#ffcb05]/60"
+            />
+            <img
+              src={SITE_ASSETS.gathering2}
+              alt={locale === "en" ? "Ambedkar Statue Tribute" : "అంబేద్కర్ నివాళి కార్యక్రమం"}
+              className="w-full h-48 sm:h-56 object-cover rounded-xl border-2 border-[#ffcb05]/60"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Lightbox Modal */}
+      {lightboxItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
+          <div className="w-full max-w-3xl rounded-xl bg-white overflow-hidden shadow-2xl">
+            <div className="flex items-center justify-between px-4 py-3 bg-[#0747a6] text-white">
+              <h3 className="text-sm sm:text-base font-bold truncate pr-4">
+                {lightboxItem.title}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setLightboxItemId(null)}
+                aria-label={t.closeLabel}
+                className="rounded-full p-1 hover:bg-white/20 cursor-pointer"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+            <div className="bg-black flex items-center justify-center">
+              {lightboxItem.type === "video" ? (
+                <div className="w-full aspect-video">
+                  <iframe
+                    src={lightboxItem.src}
+                    title={lightboxItem.title}
+                    className="size-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <img
+                  src={lightboxItem.src}
+                  alt={lightboxItem.title}
+                  className="max-h-[70vh] w-auto object-contain"
+                />
+              )}
+            </div>
+            <div className="p-4 text-sm text-slate-700 flex items-center justify-between gap-4">
+              <p>{lightboxItem.description}</p>
+              <span className="shrink-0 text-xs font-semibold text-[#0747a6]">
+                {lightboxItem.date}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Article Reader Modal */}
+      {activeArticle && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+          <div className="w-full max-w-2xl rounded-xl bg-white overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0747a6] text-white">
+              <span className="rounded bg-[#ffcb05] px-2.5 py-0.5 text-xs font-bold text-[#1a232c]">
+                {activeArticle.category}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveArticleId(null)}
+                aria-label={t.closeLabel}
+                className="rounded-full p-1 hover:bg-white/20 cursor-pointer"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto space-y-4">
+              <img
+                src={activeArticle.image}
+                alt={activeArticle.title}
+                className="w-full h-56 object-cover rounded-lg border border-slate-200"
+              />
+              <div>
+                <p className="text-xs text-slate-500 mb-1">
+                  {activeArticle.date} • {activeArticle.author || content.brand.shortName}
+                </p>
+                <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-[#1a232c]">
+                  {activeArticle.title}
+                </h3>
+              </div>
+              <div className="space-y-3 text-sm text-slate-700 leading-relaxed">
+                {activeArticle.body.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+              </div>
+            </div>
+            <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+              <Link
+                href="/membership"
+                className="text-xs font-bold text-[#0747a6] hover:underline inline-flex items-center gap-1"
+              >
+                <CheckCircle2 className="size-3.5" />
+                {t.joinMembership}
+              </Link>
+              <button
+                type="button"
+                onClick={() => setActiveArticleId(null)}
+                className="rounded-md bg-[#0747a6] px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
+              >
+                {t.closeLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

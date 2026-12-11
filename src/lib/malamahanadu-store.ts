@@ -1,0 +1,551 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type {
+  ComplaintRecord,
+  ComplaintStatus,
+  DonationRecord,
+  DonationStatus,
+  GalleryMediaItem,
+  MemberRecord,
+  MemberStatus,
+  PollOption,
+  PortalLocale,
+} from "@/types/malamahanadu";
+import {
+  INITIAL_GALLERY_ITEMS,
+  INITIAL_POLL,
+  SEED_COMPLAINTS,
+  SEED_DONATIONS,
+  SEED_MEMBERS,
+} from "@/lib/malamahanadu-data";
+
+const KEYS = {
+  members: "mm_portal_members_v2",
+  donations: "mm_portal_donations_v2",
+  complaints: "mm_portal_complaints_v2",
+  gallery: "mm_portal_gallery_v2",
+  poll: "mm_portal_poll_v2",
+  pollVoted: "mm_portal_poll_voted_v2",
+  visitorCount: "mm_portal_visitors_v2",
+  membershipDraft: "membership_form_te",
+  adminToken: "adminToken",
+  locale: "mm_portal_lang_v1",
+} as const;
+
+const STORE_EVENT = "mm-portal-store-change";
+
+const snapshotCache = new Map<string, { raw: string | null; value: unknown }>();
+let publicBootstrapped = false;
+
+function emitStoreChange(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(STORE_EVENT));
+  }
+}
+
+function subscribeStore(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => callback();
+  window.addEventListener(STORE_EVENT, handler);
+  window.addEventListener("storage", handler);
+  return () => {
+    window.removeEventListener(STORE_EVENT, handler);
+    window.removeEventListener("storage", handler);
+  };
+}
+
+function getCachedRead<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    const cached = snapshotCache.get(key);
+    if (cached && cached.raw === raw) {
+      return cached.value as T;
+    }
+    if (!raw) {
+      snapshotCache.set(key, { raw: null, value: fallback });
+      return fallback;
+    }
+    const parsed = JSON.parse(raw) as T;
+    snapshotCache.set(key, { raw, value: parsed });
+    return parsed;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeWrite<T>(key: string, value: T): void {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = JSON.stringify(value);
+    window.localStorage.setItem(key, raw);
+    snapshotCache.set(key, { raw, value });
+    emitStoreChange();
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function subscribeNoop(): () => void {
+  return () => {};
+}
+
+async function apiRequest<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, {
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers ?? {}),
+    },
+    ...init,
+  });
+  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+export function useLocale(): PortalLocale {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => {
+      const val = getCachedRead<PortalLocale>(KEYS.locale, "te");
+      return val === "en" ? "en" : "te";
+    },
+    () => "te",
+  );
+}
+
+export function getLocale(): PortalLocale {
+  const val = getCachedRead<PortalLocale>(KEYS.locale, "te");
+  return val === "en" ? "en" : "te";
+}
+
+export function setLocale(locale: PortalLocale): void {
+  if (typeof window !== "undefined") {
+    document.documentElement.lang = locale;
+  }
+  safeWrite(KEYS.locale, locale);
+}
+
+export function toggleLocale(): void {
+  setLocale(getLocale() === "te" ? "en" : "te");
+}
+
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
+}
+
+export function useMembers(): MemberRecord[] {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => getCachedRead<MemberRecord[]>(KEYS.members, SEED_MEMBERS),
+    () => SEED_MEMBERS,
+  );
+}
+
+export function useDonations(): DonationRecord[] {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => getCachedRead<DonationRecord[]>(KEYS.donations, SEED_DONATIONS),
+    () => SEED_DONATIONS,
+  );
+}
+
+export function useComplaints(): ComplaintRecord[] {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => getCachedRead<ComplaintRecord[]>(KEYS.complaints, SEED_COMPLAINTS),
+    () => SEED_COMPLAINTS,
+  );
+}
+
+export function useGalleryItems(): GalleryMediaItem[] {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => getCachedRead<GalleryMediaItem[]>(KEYS.gallery, INITIAL_GALLERY_ITEMS),
+    () => INITIAL_GALLERY_ITEMS,
+  );
+}
+
+export function usePollOptions(): PollOption[] {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => getCachedRead<PollOption[]>(KEYS.poll, INITIAL_POLL.options),
+    () => INITIAL_POLL.options,
+  );
+}
+
+export function usePollVotedOption(): string | null {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => getCachedRead<string | null>(KEYS.pollVoted, null),
+    () => null,
+  );
+}
+
+export function useVisitorCount(): number {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => {
+      const val = getCachedRead<number>(KEYS.visitorCount, 78);
+      return val < 78 ? 78 : val;
+    },
+    () => 78,
+  );
+}
+
+export function useAdminAuthenticated(): boolean {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => {
+      if (typeof window === "undefined") return false;
+      return Boolean(window.localStorage.getItem(KEYS.adminToken));
+    },
+    () => false,
+  );
+}
+
+/** Syncs public gallery, poll, and session status from Node.js backend once on mount. */
+export async function bootstrapPublicStore(): Promise<void> {
+  if (typeof window === "undefined" || publicBootstrapped) return;
+  publicBootstrapped = true;
+
+  try {
+    const [galleryRes, pollRes, sessionRes] = await Promise.all([
+      apiRequest<{ items: GalleryMediaItem[] }>("/api/gallery"),
+      apiRequest<{ options: PollOption[]; votedOption: string | null }>("/api/poll"),
+      apiRequest<{ authenticated: boolean }>("/api/auth/session"),
+    ]);
+
+    safeWrite(KEYS.gallery, galleryRes.items);
+    safeWrite(KEYS.poll, pollRes.options);
+    if (pollRes.votedOption) {
+      safeWrite(KEYS.pollVoted, pollRes.votedOption);
+    }
+    if (sessionRes.authenticated) {
+      window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
+      emitStoreChange();
+    } else if (window.localStorage.getItem(KEYS.adminToken)) {
+      window.localStorage.removeItem(KEYS.adminToken);
+      emitStoreChange();
+    }
+  } catch {
+    publicBootstrapped = false;
+  }
+}
+
+/** Verifies admin session cookie with the backend and loads protected admin datasets. */
+export async function bootstrapAdminStore(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  try {
+    const session = await apiRequest<{ authenticated: boolean }>("/api/auth/session");
+    if (!session.authenticated) {
+      window.localStorage.removeItem(KEYS.adminToken);
+      emitStoreChange();
+      return false;
+    }
+
+    window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
+    const [membersRes, donationsRes, complaintsRes, galleryRes] =
+      await Promise.all([
+        apiRequest<{ members: MemberRecord[] }>("/api/members"),
+        apiRequest<{ donations: DonationRecord[] }>("/api/donations"),
+        apiRequest<{ complaints: ComplaintRecord[] }>("/api/complaints"),
+        apiRequest<{ items: GalleryMediaItem[] }>("/api/gallery"),
+      ]);
+
+    safeWrite(KEYS.members, membersRes.members);
+    safeWrite(KEYS.donations, donationsRes.donations);
+    safeWrite(KEYS.complaints, complaintsRes.complaints);
+    safeWrite(KEYS.gallery, galleryRes.items);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getMembers(): MemberRecord[] {
+  return getCachedRead<MemberRecord[]>(KEYS.members, SEED_MEMBERS);
+}
+
+export async function fetchMemberByVerifyId(
+  queryId: string,
+): Promise<MemberRecord | null> {
+  try {
+    const res = await fetch(
+      `/api/members/verify/${encodeURIComponent(queryId.trim())}`,
+      { credentials: "same-origin" },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { member: MemberRecord | null };
+    return data.member;
+  } catch {
+    return findMemberByVerifyIdFromList(getMembers(), queryId) ?? null;
+  }
+}
+
+export async function addMemberApplication(
+  input: Omit<MemberRecord, "id" | "memberId" | "status" | "createdAt">,
+): Promise<MemberRecord> {
+  const { member } = await apiRequest<{ member: MemberRecord }>("/api/members", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  safeWrite(KEYS.members, [member, ...getMembers()]);
+  return member;
+}
+
+export async function updateMemberStatus(
+  id: string,
+  status: MemberStatus,
+): Promise<MemberRecord[]> {
+  const { member } = await apiRequest<{ member: MemberRecord }>(
+    `/api/members/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    },
+  );
+  const updated = getMembers().map((m) => (m.id === id ? member : m));
+  safeWrite(KEYS.members, updated);
+  return updated;
+}
+
+export async function deleteMemberRecord(id: string): Promise<MemberRecord[]> {
+  await apiRequest<{ deleted: boolean }>(`/api/members/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+  const updated = getMembers().filter((m) => m.id !== id);
+  safeWrite(KEYS.members, updated);
+  return updated;
+}
+
+export function findMemberByVerifyIdFromList(
+  list: MemberRecord[],
+  queryId: string,
+): MemberRecord | undefined {
+  const clean = queryId.trim().toUpperCase();
+  const normalized = clean
+    .replace(/^MEM/, "MM-TS-STATE-")
+    .replace(/^MMN/, "MM-TS-STATE-");
+  return list.find(
+    (m) =>
+      m.memberId.toUpperCase() === clean ||
+      m.memberId.toUpperCase() === normalized,
+  );
+}
+
+export function getDonations(): DonationRecord[] {
+  return getCachedRead<DonationRecord[]>(KEYS.donations, SEED_DONATIONS);
+}
+
+export async function addDonationRecord(
+  input: Omit<DonationRecord, "id" | "referenceId" | "status" | "createdAt">,
+): Promise<DonationRecord> {
+  const { donation } = await apiRequest<{ donation: DonationRecord }>(
+    "/api/donations",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+  safeWrite(KEYS.donations, [donation, ...getDonations()]);
+  return donation;
+}
+
+export async function updateDonationStatus(
+  id: string,
+  status: DonationStatus,
+): Promise<DonationRecord[]> {
+  const { donation } = await apiRequest<{ donation: DonationRecord }>(
+    `/api/donations/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    },
+  );
+  const updated = getDonations().map((d) => (d.id === id ? donation : d));
+  safeWrite(KEYS.donations, updated);
+  return updated;
+}
+
+export async function deleteDonationRecord(id: string): Promise<DonationRecord[]> {
+  await apiRequest<{ deleted: boolean }>(
+    `/api/donations/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+  const updated = getDonations().filter((d) => d.id !== id);
+  safeWrite(KEYS.donations, updated);
+  return updated;
+}
+
+export function getComplaints(): ComplaintRecord[] {
+  return getCachedRead<ComplaintRecord[]>(KEYS.complaints, SEED_COMPLAINTS);
+}
+
+export async function addComplaintRecord(
+  input: Omit<ComplaintRecord, "id" | "referenceId" | "status" | "createdAt">,
+): Promise<ComplaintRecord> {
+  const { complaint } = await apiRequest<{ complaint: ComplaintRecord }>(
+    "/api/complaints",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+  safeWrite(KEYS.complaints, [complaint, ...getComplaints()]);
+  return complaint;
+}
+
+export async function updateComplaintStatus(
+  id: string,
+  status: ComplaintStatus,
+): Promise<ComplaintRecord[]> {
+  const { complaint } = await apiRequest<{ complaint: ComplaintRecord }>(
+    `/api/complaints/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    },
+  );
+  const updated = getComplaints().map((c) => (c.id === id ? complaint : c));
+  safeWrite(KEYS.complaints, updated);
+  return updated;
+}
+
+export async function deleteComplaintRecord(
+  id: string,
+): Promise<ComplaintRecord[]> {
+  await apiRequest<{ deleted: boolean }>(
+    `/api/complaints/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+  const updated = getComplaints().filter((c) => c.id !== id);
+  safeWrite(KEYS.complaints, updated);
+  return updated;
+}
+
+export function getGalleryItems(): GalleryMediaItem[] {
+  return getCachedRead<GalleryMediaItem[]>(KEYS.gallery, INITIAL_GALLERY_ITEMS);
+}
+
+export async function addGalleryItem(
+  item: Omit<GalleryMediaItem, "id">,
+): Promise<GalleryMediaItem[]> {
+  const { item: created } = await apiRequest<{ item: GalleryMediaItem }>(
+    "/api/gallery",
+    {
+      method: "POST",
+      body: JSON.stringify(item),
+    },
+  );
+  const updated = [created, ...getGalleryItems()];
+  safeWrite(KEYS.gallery, updated);
+  return updated;
+}
+
+export async function deleteGalleryItem(id: string): Promise<GalleryMediaItem[]> {
+  await apiRequest<{ deleted: boolean }>(
+    `/api/gallery/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+  const updated = getGalleryItems().filter((g) => g.id !== id);
+  safeWrite(KEYS.gallery, updated);
+  return updated;
+}
+
+export async function voteInPoll(optionId: string): Promise<PollOption[]> {
+  const current = getCachedRead<PollOption[]>(KEYS.poll, INITIAL_POLL.options);
+  try {
+    const res = await apiRequest<{
+      options: PollOption[];
+      votedOption: string;
+    }>("/api/poll", {
+      method: "POST",
+      body: JSON.stringify({ optionId }),
+    });
+    safeWrite(KEYS.poll, res.options);
+    safeWrite(KEYS.pollVoted, res.votedOption);
+    return res.options;
+  } catch {
+    return current;
+  }
+}
+
+export function recordVisitorSession(): void {
+  if (typeof window === "undefined") return;
+  const sessionFlag = window.sessionStorage.getItem("mm_visited_session");
+  if (!sessionFlag) {
+    window.sessionStorage.setItem("mm_visited_session", "1");
+    void apiRequest<{ visitors: number }>("/api/stats/visit", { method: "POST" })
+      .then((res) => safeWrite(KEYS.visitorCount, res.visitors))
+      .catch(() => {
+        const current = getCachedRead<number>(KEYS.visitorCount, 78);
+        safeWrite(KEYS.visitorCount, (current < 78 ? 78 : current) + 1);
+      });
+  }
+}
+
+export function getMembershipDraft<T>(fallback: T): T {
+  return getCachedRead<T>(KEYS.membershipDraft, fallback);
+}
+
+export function useMembershipDraft<T>(fallback: T): T {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => getCachedRead<T>(KEYS.membershipDraft, fallback),
+    () => fallback,
+  );
+}
+
+export function saveMembershipDraft<T>(draft: T): void {
+  safeWrite(KEYS.membershipDraft, draft);
+}
+
+export function clearMembershipDraft(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(KEYS.membershipDraft);
+  snapshotCache.delete(KEYS.membershipDraft);
+  emitStoreChange();
+}
+
+export async function loginAdmin(
+  username: string,
+  password: string,
+): Promise<boolean> {
+  try {
+    const res = await apiRequest<{ authenticated: boolean }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password }),
+    });
+    if (res.authenticated && typeof window !== "undefined") {
+      window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
+      emitStoreChange();
+      await bootstrapAdminStore();
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export async function logoutAdmin(): Promise<void> {
+  try {
+    await apiRequest<{ authenticated: boolean }>("/api/auth/logout", {
+      method: "POST",
+    });
+  } catch {
+    // Ignore network error during logout cleanup
+  }
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(KEYS.adminToken);
+  emitStoreChange();
+}

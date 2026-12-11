@@ -1,0 +1,157 @@
+"use client";
+
+import React, { useState } from "react";
+import { Images, Play, Video, X } from "lucide-react";
+import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
+import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
+import { useGalleryItems, useLocale } from "@/lib/malamahanadu-store";
+import { getUiCopy, localizeGalleryItem } from "@/lib/malamahanadu-i18n";
+import { cn } from "@/lib/utils";
+
+export default function GalleryPage() {
+  const locale = useLocale();
+  const t = getUiCopy(locale).gallery;
+  const rawItems = useGalleryItems();
+  const [activeCategory, setActiveCategory] = useState<string>("__ALL__");
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+
+  const items = rawItems.map((item) => ({
+    canonicalCategory: localizeGalleryItem(item, "en").category,
+    item: localizeGalleryItem(item, locale),
+  }));
+
+  const filtered =
+    activeCategory === "__ALL__"
+      ? items.map((entry) => entry.item)
+      : items
+          .filter((entry) => entry.canonicalCategory === activeCategory)
+          .map((entry) => entry.item);
+
+  const selectedItem = selectedItemId
+    ? items.find((entry) => entry.item.id === selectedItemId)?.item ?? null
+    : null;
+
+  return (
+    <SiteShell>
+      <PageBanner
+        title={t.bannerTitle}
+        subtitle={t.bannerSub}
+        breadcrumb={t.breadcrumb}
+        badge={t.badge}
+      />
+
+      <div className="mx-auto max-w-[1240px] px-4 py-10 space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div className="flex flex-wrap gap-2">
+            {t.categories.map((cat) => (
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => setActiveCategory(cat.key)}
+                className={cn(
+                  "rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer",
+                  activeCategory === cat.key
+                    ? "bg-[#0747a6] text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-[#ffcb05] hover:text-[#1a232c]",
+                )}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+          <span className="text-xs font-semibold text-slate-500">
+            {t.countPrefix} {filtered.length} {t.countSuffix}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filtered.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSelectedItemId(item.id)}
+              className="group text-left rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:border-[#0747a6] hover:shadow-md transition-all cursor-pointer"
+            >
+              <div className="relative h-56 bg-slate-900 overflow-hidden">
+                <img
+                  src={item.thumbnail}
+                  alt={item.title}
+                  className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-bold text-white">
+                  {item.type === "video" ? (
+                    <Video className="size-3 text-[#ffcb05]" />
+                  ) : (
+                    <Images className="size-3 text-[#ffcb05]" />
+                  )}
+                  {item.category}
+                </span>
+                {item.type === "video" && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                    <span className="size-12 rounded-full bg-[#ed1c24] text-white inline-flex items-center justify-center shadow-lg">
+                      <Play className="size-5 ml-0.5" />
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div className="p-4 space-y-1">
+                <h2 className="text-base font-bold text-[#0747a6] line-clamp-1">
+                  {item.title}
+                </h2>
+                <p className="text-xs text-slate-500">{item.date}</p>
+                <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 pt-1">
+                  {item.description}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {selectedItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
+          <div className="w-full max-w-3xl rounded-2xl bg-white overflow-hidden shadow-2xl">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0747a6] text-white">
+              <h3 className="text-sm sm:text-base font-bold truncate pr-4">
+                {selectedItem.title}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSelectedItemId(null)}
+                aria-label={t.closeLabel}
+                className="rounded-full p-1 hover:bg-white/20 cursor-pointer"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+            <div className="bg-black flex items-center justify-center">
+              {selectedItem.type === "video" ? (
+                <div className="w-full aspect-video">
+                  <iframe
+                    src={selectedItem.src}
+                    title={selectedItem.title}
+                    className="size-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <img
+                  src={selectedItem.src}
+                  alt={selectedItem.title}
+                  className="max-h-[70vh] w-auto object-contain"
+                />
+              )}
+            </div>
+            <div className="p-4 flex items-center justify-between gap-4 text-sm text-slate-700">
+              <p>{selectedItem.description}</p>
+              <span className="shrink-0 text-xs font-bold text-[#0747a6]">
+                {selectedItem.date}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </SiteShell>
+  );
+}

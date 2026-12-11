@@ -1,0 +1,170 @@
+export type PortalLocale = "te" | "en";
+
+export interface NavLinkItem {
+  label: string;
+  href: string;
+  description?: string;
+  external?: boolean;
+}
+
+export interface NavMenuItem {
+  label: string;
+  href: string;
+  badge?: string;
+  children?: NavLinkItem[];
+}
+
+export interface NewsArticle {
+  id: string;
+  slug: string;
+  title: string;
+  titleTe?: string;
+  category: string;
+  categoryColor: "green" | "red" | "blue" | "gold";
+  date: string;
+  image: string;
+  excerpt: string;
+  body: string[];
+  author?: string;
+  featured?: boolean;
+}
+
+export interface LeaderModalSection {
+  heading: string;
+  intro?: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  closing?: string;
+}
+
+export interface KeyLeader {
+  id: string;
+  name: string;
+  role: string;
+  shortRole: string;
+  image: string;
+  snippet: string;
+  cardSummary: string;
+  bioTe?: string;
+  location?: string;
+  phone?: string;
+  email?: string;
+  modalSections: LeaderModalSection[];
+}
+
+export interface DistrictPresident {
+  id: string;
+  name: string;
+  role: string;
+  district: string;
+  location: string;
+  phone: string;
+  email: string;
+}
+
+export interface TestimonialItem {
+  id: string;
+  initial: string;
+  name: string;
+  role: string;
+  rating: number;
+  quote: string;
+}
+
+export interface HistoricalAccordionItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  content: string[];
+}
+
+export interface PillarCardItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  href: string;
+  ctaLabel: string;
+  image: string;
+  overlayClass: string;
+}
+
+export interface GalleryMediaItem {
+  id: string;
+  title: string;
+  category: string;
+  type: "image" | "video";
+  src: string;
+  thumbnail: string;
+  date: string;
+  description: string;
+}
+
+export type MemberStatus = "pending" | "approved" | "rejected" | "cancelled";
+
+export interface MemberRecord {
+  id: string;
+  memberId: string;
+  fullName: string;
+  fatherHusbandName: string;
+  gender: "Male" | "Female" | "Other";
+  dateOfBirth: string;
+  caste: string;
+  bloodGroup: string;
+  aadhaarNumber: string;
+  designation: string;
+  phoneNumber: string;
+  emailAddress: string;
+  state: string;
+  district: string;
+  mandal: string;
+  village: string;
+  fullAddress: string;
+  photoDataUrl: string;
+  status: MemberStatus;
+  createdAt: string;
+}
+
+export type DonationStatus = "pending" | "verified" | "acknowledged";
+
+export interface DonationRecord {
+  id: string;
+  referenceId: string;
+  fullName: string;
+  emailAddress: string;
+  phoneNumber: string;
+  paymentMethod: "bank_transfer" | "upi" | "cash" | "cheque" | "online_payment";
+  amount: number;
+  notes: string;
+  status: DonationStatus;
+  createdAt: string;
+}
+
+export type ComplaintStatus = "pending" | "in_progress" | "resolved" | "closed";
+
+export interface ComplaintRecord {
+  id: string;
+  referenceId: string;
+  fullName: string;
+  emailAddress: string;
+  phoneNumber: string;
+  address: string;
+  complaintType:
+    | "Healthcare"
+    | "Education"
+    | "Employment"
+    | "Infrastructure"
+    | "Social Welfare"
+    | "Other";
+  subject: string;
+  detailedDescription: string;
+  attachmentName?: string;
+  status: ComplaintStatus;
+  createdAt: string;
+}
+
+export interface PollOption {
+  id: string;
+  label: string;
+  votes: number;
+}
