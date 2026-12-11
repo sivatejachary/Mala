@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  Award,
-  Calendar,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -54,24 +52,6 @@ import {
 } from "@/lib/telugu-transliterate";
 import type { InitiativeCategory, PortalRegion } from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
-
-const REGION_BADGE_CLASS: Record<PortalRegion, string> = {
-  central: "bg-[#0747a6] text-white",
-  telangana: "bg-[#018141] text-white",
-  andhra_pradesh: "bg-[#d71920] text-white",
-};
-
-const CATEGORY_BADGE_CLASS: Record<InitiativeCategory, string> = {
-  program: "bg-[#e5f0ff] text-[#0747a6] border-[#0747a6]/20",
-  event: "bg-amber-50 text-amber-800 border-amber-300/60",
-  scheme: "bg-emerald-50 text-[#018141] border-emerald-300/60",
-};
-
-const CATEGORY_ICON_MAP: Record<InitiativeCategory, React.ComponentType<{ className?: string }>> = {
-  program: Layers,
-  event: Calendar,
-  scheme: Award,
-};
 
 const SOCIAL_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   facebook: FacebookIcon,
@@ -643,137 +623,105 @@ export function HomePortal() {
         </div>
       </section>
 
-      {/* 3.5 Regional Programs, Events & Welfare Schemes Hub */}
+      {/* 3.5 Regional Programs, Events & Welfare Schemes Hub (Government Bulletin Style) */}
       <section
         id="regional-initiatives"
-        className="mx-auto max-w-[1240px] px-4 py-6"
+        className="mx-auto max-w-[1240px] px-4 py-4 space-y-3"
       >
-        <div className="rounded-2xl border border-[#0747a6]/20 bg-gradient-to-br from-[#fffdf6] via-white to-[#eef5ff] p-5 sm:p-6 shadow-sm space-y-5">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-4">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0747a6] px-3.5 py-1.5 text-[11px] font-bold leading-none text-[#ffcb05]">
-                <MapPin className="size-3.5 shrink-0" />
-                <span>{regionCopy.scopeHints[region]}</span>
-              </div>
-              <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[#0747a6]">
+        <div className="rounded-lg border border-[#b4cbd8] bg-[#f8fbfd] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <p className="text-xs sm:text-sm font-medium text-slate-700 lg:max-w-xl">
+            {t.initiativesSubtitle}
+          </p>
+          <RegionSwitcher variant="prominent" className="lg:shrink-0 lg:flex-nowrap" />
+        </div>
+
+        <div className="rounded-lg border border-[#b4cbd8] bg-white shadow-sm overflow-hidden">
+          <div className="bg-[#0099c6] text-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Layers className="size-5 shrink-0 text-white" />
+              <h2 className="text-base sm:text-xl font-bold tracking-wide leading-tight">
                 {t.initiativesHeading}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
-                {t.initiativesSubtitle}
-              </p>
+              <span className="inline-flex items-center rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold leading-none text-white">
+                {regionCopy.scopeHints[region]} • {filteredInitiatives.length}
+              </span>
             </div>
 
-            <RegionSwitcher variant="prominent" />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {t.initiativeTabs.map((tab) => {
-              const active = initiativeCategory === tab.id;
-              const count =
-                tab.id === "all"
-                  ? regionInitiatives.length
-                  : regionInitiatives.filter((i) => i.category === tab.id).length;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  data-testid={`initiative-tab-${tab.id}`}
-                  onClick={() => setInitiativeCategory(tab.id)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold leading-none border transition-colors cursor-pointer",
-                    active
-                      ? "bg-[#ffcb05] text-[#1a232c] border-[#eab308] shadow-xs"
-                      : "bg-white text-slate-700 border-slate-200 hover:border-[#0747a6] hover:text-[#0747a6]",
-                  )}
-                >
-                  <span>{tab.label}</span>
-                  <span
+            <div className="flex flex-wrap items-center gap-1.5">
+              {t.initiativeTabs.map((tab) => {
+                const active = initiativeCategory === tab.id;
+                const count =
+                  tab.id === "all"
+                    ? regionInitiatives.length
+                    : regionInitiatives.filter((i) => i.category === tab.id).length;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    data-testid={`initiative-tab-${tab.id}`}
+                    onClick={() => setInitiativeCategory(tab.id)}
                     className={cn(
-                      "inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none",
+                      "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-bold leading-none transition-colors cursor-pointer",
                       active
-                        ? "bg-[#1a232c]/15 text-[#1a232c]"
-                        : "bg-slate-100 text-slate-600",
+                        ? "bg-white text-[#007a9e] shadow-2xs"
+                        : "bg-white/15 text-white hover:bg-white/25",
                     )}
                   >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+                    <span>{tab.label}</span>
+                    <span
+                      className={cn(
+                        "inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none",
+                        active
+                          ? "bg-[#0099c6]/15 text-[#007a9e]"
+                          : "bg-white/20 text-white",
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {filteredInitiatives.length === 0 ? (
-            <div className="rounded-xl bg-white border border-slate-200 p-8 text-center text-sm text-slate-500">
+            <div className="bg-[#f5f3e4] p-8 text-center text-sm text-slate-600">
               {t.emptyInitiatives}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {filteredInitiatives.map((item) => {
-                const CategoryIcon = CATEGORY_ICON_MAP[item.category];
-                return (
-                  <article
-                    key={item.id}
-                    data-testid={`initiative-card-${item.id}`}
-                    className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-[#0747a6] hover:shadow-md transition-all flex flex-col justify-between space-y-3"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span
-                          className={cn(
-                            "inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-extrabold leading-none",
-                            REGION_BADGE_CLASS[item.region],
-                          )}
-                        >
-                          {t.regionBadges[item.region]}
-                        </span>
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-bold leading-none",
-                            CATEGORY_BADGE_CLASS[item.category],
-                          )}
-                        >
-                          <CategoryIcon className="size-3 shrink-0" />
-                          <span>{t.categoryLabels[item.category]}</span>
-                        </span>
-                      </div>
-
-                      <div>
-                        <p className="text-[11px] font-bold text-[#018141]">
-                          {item.subtitle}
-                        </p>
-                        <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[#0747a6] leading-snug mt-0.5">
-                          {item.title}
-                        </h3>
-                      </div>
-
-                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-slate-100 space-y-2">
-                      <div className="space-y-1 text-[11px] text-slate-600">
-                        <p className="flex items-center gap-1.5 font-semibold text-slate-800">
-                          <MapPin className="size-3.5 text-[#0747a6] shrink-0" />
-                          <span className="truncate">{item.locationOrScope}</span>
-                        </p>
-                        <p className="flex items-center gap-1.5">
-                          <Clock className="size-3.5 text-[#018141] shrink-0" />
-                          <span className="truncate">{item.scheduleOrBenefit}</span>
-                        </p>
-                      </div>
-
-                      <Link
-                        href={item.href}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#d71920] hover:underline"
-                      >
-                        {item.ctaLabel}
-                        <ArrowRight className="size-3.5" />
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
+            <div
+              data-testid="initiatives-bulletin-list"
+              className="gov-scroll max-h-[380px] sm:max-h-[430px] overflow-y-scroll divide-y divide-[#cbd8e0]"
+            >
+              {filteredInitiatives.map((item, idx) => (
+                <a
+                  key={item.id}
+                  href={`/notices/${item.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid={`initiative-row-${item.id}`}
+                  className={cn(
+                    "group w-full text-left px-4 py-3 sm:px-5 sm:py-3.5 transition-colors block",
+                    idx % 2 === 0 ? "bg-[#f5f3e4]" : "bg-[#e8f0f4]",
+                    "hover:bg-[#dcebf4]",
+                  )}
+                >
+                  <p className="text-[13px] sm:text-sm font-bold leading-relaxed text-[#0b3d70]">
+                    <span>{t.categoryLabels[item.category]}: </span>
+                    <span>
+                      {item.title} — {item.description}
+                    </span>
+                    <span>
+                      {" "}
+                      ({t.regionBadges[item.region]} • {item.locationOrScope} •{" "}
+                      {item.scheduleOrBenefit}) -{" "}
+                    </span>
+                    <span className="text-[#e11d24] group-hover:underline font-extrabold whitespace-nowrap">
+                      {ui.schemesBoard.clickHere}
+                    </span>
+                  </p>
+                </a>
+              ))}
             </div>
           )}
         </div>
