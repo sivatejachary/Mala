@@ -1,5 +1,22 @@
 export type PortalLocale = "te" | "en";
 
+export type PortalRegion = "central" | "telangana" | "andhra_pradesh";
+
+export type InitiativeCategory = "program" | "event" | "scheme";
+
+export interface RegionalInitiativeItem {
+  id: string;
+  region: PortalRegion;
+  category: InitiativeCategory;
+  title: string;
+  subtitle: string;
+  description: string;
+  locationOrScope: string;
+  scheduleOrBenefit: string;
+  href: string;
+  ctaLabel: string;
+}
+
 export interface NavLinkItem {
   label: string;
   href: string;
@@ -27,6 +44,7 @@ export interface NewsArticle {
   body: string[];
   author?: string;
   featured?: boolean;
+  region?: PortalRegion;
 }
 
 export interface LeaderModalSection {
@@ -60,6 +78,7 @@ export interface DistrictPresident {
   location: string;
   phone: string;
   email: string;
+  region?: PortalRegion;
 }
 
 export interface TestimonialItem {

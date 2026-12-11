@@ -5,12 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Award,
+  Calendar,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
   FileText,
   Images,
+  Layers,
+  MapPin,
   Play,
   Quote,
   Star,
@@ -24,6 +28,7 @@ import {
   XTwitterIcon,
   YoutubeIcon,
 } from "@/components/sites/malamahanadu/SocialIcons";
+import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import {
   getMembershipDraft,
@@ -32,14 +37,35 @@ import {
   useLocale,
   usePollOptions,
   usePollVotedOption,
+  useRegion,
   voteInPoll,
 } from "@/lib/malamahanadu-store";
 import {
+  filterByRegion,
   getPortalContent,
   getUiCopy,
   localizeGalleryItem,
 } from "@/lib/malamahanadu-i18n";
+import type { InitiativeCategory, PortalRegion } from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
+
+const REGION_BADGE_CLASS: Record<PortalRegion, string> = {
+  central: "bg-[#0747a6] text-white",
+  telangana: "bg-[#018141] text-white",
+  andhra_pradesh: "bg-[#d71920] text-white",
+};
+
+const CATEGORY_BADGE_CLASS: Record<InitiativeCategory, string> = {
+  program: "bg-[#e5f0ff] text-[#0747a6] border-[#0747a6]/20",
+  event: "bg-amber-50 text-amber-800 border-amber-300/60",
+  scheme: "bg-emerald-50 text-[#018141] border-emerald-300/60",
+};
+
+const CATEGORY_ICON_MAP: Record<InitiativeCategory, React.ComponentType<{ className?: string }>> = {
+  program: Layers,
+  event: Calendar,
+  scheme: Award,
+};
 
 const SOCIAL_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   facebook: FacebookIcon,
@@ -51,12 +77,18 @@ const SOCIAL_ICON_MAP: Record<string, React.ComponentType<{ className?: string }
 export function HomePortal() {
   const router = useRouter();
   const locale = useLocale();
-  const t = getUiCopy(locale).home;
+  const region = useRegion();
+  const ui = getUiCopy(locale);
+  const t = ui.home;
+  const regionCopy = ui.regionSwitcher;
   const content = getPortalContent(locale);
 
   const [heroIdx, setHeroIdx] = useState(0);
+  const [initiativeCategory, setInitiativeCategory] = useState<"all" | InitiativeCategory>("all");
 
-  const featuredNews = content.newsArticles.filter((n) => n.featured);
+  const scopedNews = filterByRegion(content.newsArticles, region);
+  const featuredPool = scopedNews.filter((n) => n.featured);
+  const featuredNews = featuredPool.length > 0 ? featuredPool : scopedNews.slice(0, 3);
   const [featuredIdx, setFeaturedIdx] = useState(0);
   const [leaderIdx, setLeaderIdx] = useState(0);
 
@@ -132,33 +164,98 @@ export function HomePortal() {
     router.push("/membership");
   };
 
+  const regionInitiatives = filterByRegion(content.regionalInitiatives, region);
+  const filteredInitiatives =
+    initiativeCategory === "all"
+      ? regionInitiatives
+      : regionInitiatives.filter((item) => item.category === initiativeCategory);
+
   const activeLeader = content.keyLeaders[leaderIdx];
-  const currentFeatured = featuredNews[featuredIdx] ?? content.newsArticles[0];
-  const topBulletins = content.newsArticles.slice(3, 7);
-  const telanganaNews = content.newsArticles
-    .filter((n) =>
-      ["తెలంగాణ", "ముఖ్య వార్తలు", "Telangana", "Top News"].includes(n.category),
-    )
-    .slice(0, 3);
-  const nationalNews = content.newsArticles
-    .filter((n) =>
-      ["ఆంధ్రప్రదేశ్", "అత్యధికంగా వీక్షించినవి", "Andhra Pradesh", "Most Viewed"].includes(
-        n.category,
-      ),
-    )
-    .slice(0, 3);
-  const welfareNews = content.newsArticles
-    .filter((n) =>
-      [
-        "యువత & విద్య",
-        "ఆరోగ్యం & సంక్షేమం",
-        "తాజా సంఘటనలు",
-        "Youth & Education",
-        "Health & Welfare",
-        "Recent Events",
-      ].includes(n.category),
-    )
-    .slice(0, 3);
+  const safeFeaturedIdx = featuredIdx % Math.max(featuredNews.length, 1);
+  const currentFeatured = featuredNews[safeFeaturedIdx] ?? content.newsArticles[0];
+  const nonFeaturedPool = scopedNews.filter((n) => !n.featured);
+  const topBulletins = (
+    nonFeaturedPool.length >= 3 ? nonFeaturedPool : scopedNews
+  ).slice(0, 4);
+
+  const articlesById = new Map(content.newsArticles.map((n) => [n.id, n]));
+  const pickArticles = (ids: string[]) =>
+    ids
+      .map((id) => articlesById.get(id))
+      .filter((a): a is NonNullable<typeof a> => Boolean(a));
+
+  const regionalColumns =
+    region === "telangana"
+      ? [
+          {
+            title: locale === "en" ? "Telangana Districts & Meet" : "తెలంగాణ జిల్లాలు & సభలు",
+            barColor: "bg-[#00a651]",
+            items: pickArticles(["n9", "n5", "n6"]),
+            moreHref: "/district-persons",
+            moreLabel: t.moreCol,
+          },
+          {
+            title: locale === "en" ? "Telangana Education & Youth" : "తెలంగాణ విద్య & యువత",
+            barColor: "bg-[#0747a6]",
+            items: pickArticles(["n2", "n11", "n3"]),
+            moreHref: "/key-persons",
+            moreLabel: t.moreCol,
+          },
+          {
+            title: locale === "en" ? "Health & Citizen Services" : "ఆరోగ్యం & ప్రజా సేవలు",
+            barColor: "bg-[#ed1c24]",
+            items: pickArticles(["n12", "n4", "n1"]),
+            moreHref: "/complaints",
+            moreLabel: t.moreCol,
+          },
+        ]
+      : region === "andhra_pradesh"
+        ? [
+            {
+              title: locale === "en" ? "Andhra Pradesh Solidarity & Units" : "ఆంధ్రప్రదేశ్ ఐక్యత & కమిటీలు",
+              barColor: "bg-[#ed1c24]",
+              items: pickArticles(["n10", "n15", "n14"]),
+              moreHref: "/district-persons",
+              moreLabel: t.moreCol,
+            },
+            {
+              title: locale === "en" ? "AP Scholarships & Gurukulams" : "AP విద్యాధరణ & గురుకులాలు",
+              barColor: "bg-[#0747a6]",
+              items: pickArticles(["n13", "n11", "n4"]),
+              moreHref: "/membership",
+              moreLabel: t.moreCol,
+            },
+            {
+              title: locale === "en" ? "AP Welfare & SC Corporation" : "AP సంక్షేమం & SC కార్పొరేషన్",
+              barColor: "bg-[#00a651]",
+              items: pickArticles(["n14", "n16", "n1"]),
+              moreHref: "/complaints",
+              moreLabel: t.moreCol,
+            },
+          ]
+        : [
+            {
+              title: t.telanganaCol,
+              barColor: "bg-[#00a651]",
+              items: pickArticles(["n9", "n2", "n5"]),
+              moreHref: "/district-persons",
+              moreLabel: t.moreCol,
+            },
+            {
+              title: t.nationalCol,
+              barColor: "bg-[#ed1c24]",
+              items: pickArticles(["n10", "n13", "n16"]),
+              moreHref: "/district-persons",
+              moreLabel: t.moreCol,
+            },
+            {
+              title: t.welfareCol,
+              barColor: "bg-[#0747a6]",
+              items: pickArticles(["n11", "n12", "n7"]),
+              moreHref: "/complaints",
+              moreLabel: t.moreCol,
+            },
+          ];
 
   const videoItems = galleryItems.filter((g) => g.type === "video");
   const currentVideo = videoItems[activeVideoIdx] ?? galleryItems[0];
@@ -462,32 +559,146 @@ export function HomePortal() {
         </div>
       </section>
 
+      {/* 3.5 Regional Programs, Events & Welfare Schemes Hub */}
+      <section
+        id="regional-initiatives"
+        className="mx-auto max-w-[1240px] px-4 py-6"
+      >
+        <div className="rounded-2xl border border-[#0747a6]/20 bg-gradient-to-br from-[#fffdf6] via-white to-[#eef5ff] p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#0747a6] px-3 py-0.5 text-[11px] font-bold text-[#ffcb05]">
+                <MapPin className="size-3.5" />
+                <span>{regionCopy.scopeHints[region]}</span>
+              </div>
+              <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[#0747a6]">
+                {t.initiativesHeading}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
+                {t.initiativesSubtitle}
+              </p>
+            </div>
+
+            <RegionSwitcher variant="prominent" />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {t.initiativeTabs.map((tab) => {
+              const active = initiativeCategory === tab.id;
+              const count =
+                tab.id === "all"
+                  ? regionInitiatives.length
+                  : regionInitiatives.filter((i) => i.category === tab.id).length;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  data-testid={`initiative-tab-${tab.id}`}
+                  onClick={() => setInitiativeCategory(tab.id)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer",
+                    active
+                      ? "bg-[#ffcb05] text-[#1a232c] border-[#eab308] shadow-xs"
+                      : "bg-white text-slate-700 border-slate-200 hover:border-[#0747a6] hover:text-[#0747a6]",
+                  )}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.2 text-[10px]",
+                      active
+                        ? "bg-[#1a232c]/15 text-[#1a232c]"
+                        : "bg-slate-100 text-slate-600",
+                    )}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {filteredInitiatives.length === 0 ? (
+            <div className="rounded-xl bg-white border border-slate-200 p-8 text-center text-sm text-slate-500">
+              {t.emptyInitiatives}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {filteredInitiatives.map((item) => {
+                const CategoryIcon = CATEGORY_ICON_MAP[item.category];
+                return (
+                  <article
+                    key={item.id}
+                    data-testid={`initiative-card-${item.id}`}
+                    className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-[#0747a6] hover:shadow-md transition-all flex flex-col justify-between space-y-3"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-0.5 text-[10px] font-extrabold",
+                            REGION_BADGE_CLASS[item.region],
+                          )}
+                        >
+                          {t.regionBadges[item.region]}
+                        </span>
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold",
+                            CATEGORY_BADGE_CLASS[item.category],
+                          )}
+                        >
+                          <CategoryIcon className="size-3" />
+                          {t.categoryLabels[item.category]}
+                        </span>
+                      </div>
+
+                      <div>
+                        <p className="text-[11px] font-bold text-[#018141]">
+                          {item.subtitle}
+                        </p>
+                        <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[#0747a6] leading-snug mt-0.5">
+                          {item.title}
+                        </h3>
+                      </div>
+
+                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-100 space-y-2">
+                      <div className="space-y-1 text-[11px] text-slate-600">
+                        <p className="flex items-center gap-1.5 font-semibold text-slate-800">
+                          <MapPin className="size-3.5 text-[#0747a6] shrink-0" />
+                          <span className="truncate">{item.locationOrScope}</span>
+                        </p>
+                        <p className="flex items-center gap-1.5">
+                          <Clock className="size-3.5 text-[#018141] shrink-0" />
+                          <span className="truncate">{item.scheduleOrBenefit}</span>
+                        </p>
+                      </div>
+
+                      <Link
+                        href={item.href}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#d71920] hover:underline"
+                      >
+                        {item.ctaLabel}
+                        <ArrowRight className="size-3.5" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* 4. TDP Row 2: Regional & Welfare 3-Column Sand Surface (#D7D0B6) */}
       <section className="mx-auto max-w-[1240px] px-4 py-4">
         <div className="rounded-xl bg-[#d7d0b6]/65 border border-[#d7d0b6] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-5">
-          {[
-            {
-              title: t.telanganaCol,
-              barColor: "bg-[#00a651]",
-              items: telanganaNews,
-              moreHref: "/district-persons",
-              moreLabel: t.moreCol,
-            },
-            {
-              title: t.nationalCol,
-              barColor: "bg-[#ed1c24]",
-              items: nationalNews,
-              moreHref: "/about",
-              moreLabel: t.moreCol,
-            },
-            {
-              title: t.welfareCol,
-              barColor: "bg-[#0747a6]",
-              items: welfareNews,
-              moreHref: "/complaints",
-              moreLabel: t.moreCol,
-            },
-          ].map((col) => (
+          {regionalColumns.map((col) => (
             <div key={col.title} className="flex flex-col justify-between space-y-3">
               <div>
                 <div className={cn("rounded-t-md px-3.5 py-2 text-white font-bold text-sm", col.barColor)}>

@@ -4,22 +4,38 @@ import React, { useMemo, useState } from "react";
 import { Building2, Mail, MapPin, Phone, Search, User } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
-import { useLocale } from "@/lib/malamahanadu-store";
-import { getPortalContent, getUiCopy } from "@/lib/malamahanadu-i18n";
+import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
+import { useLocale, useRegion } from "@/lib/malamahanadu-store";
+import {
+  filterByRegion,
+  getPortalContent,
+  getUiCopy,
+} from "@/lib/malamahanadu-i18n";
 
 export default function DistrictPersonsPage() {
   const locale = useLocale();
-  const t = getUiCopy(locale).districtPersons;
+  const region = useRegion();
+  const ui = getUiCopy(locale);
+  const t = ui.districtPersons;
   const content = getPortalContent(locale);
 
   const [query, setQuery] = useState("");
   const [selectedDistrictId, setSelectedDistrictId] = useState<string>("__ALL__");
 
+  const regionPresidents = useMemo(
+    () => filterByRegion(content.districtPresidents, region),
+    [content.districtPresidents, region],
+  );
+
+  const effectiveSelectedId = regionPresidents.some((p) => p.id === selectedDistrictId)
+    ? selectedDistrictId
+    : "__ALL__";
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return content.districtPresidents.filter((item) => {
+    return regionPresidents.filter((item) => {
       const matchesDistrict =
-        selectedDistrictId === "__ALL__" || item.id === selectedDistrictId;
+        effectiveSelectedId === "__ALL__" || item.id === effectiveSelectedId;
       const matchesQuery =
         !q ||
         item.name.toLowerCase().includes(q) ||
@@ -27,9 +43,17 @@ export default function DistrictPersonsPage() {
         item.location.toLowerCase().includes(q);
       return matchesDistrict && matchesQuery;
     });
-  }, [content.districtPresidents, query, selectedDistrictId]);
+  }, [regionPresidents, query, effectiveSelectedId]);
 
   const cardIcons = [Building2, Phone, Mail];
+  const dynamicBadge =
+    locale === "en"
+      ? `${regionPresidents.length} District Units (${ui.regionSwitcher.scopeHints[region]})`
+      : `${regionPresidents.length} జిల్లాల విభాగాలు • ${ui.regionSwitcher.scopeHints[region]}`;
+  const dynamicAllLabel =
+    locale === "en"
+      ? `All Districts (${regionPresidents.length})`
+      : `అన్ని జిల్లాలు (${regionPresidents.length})`;
 
   return (
     <SiteShell>
@@ -37,18 +61,21 @@ export default function DistrictPersonsPage() {
         title={t.bannerTitle}
         subtitle={t.bannerSub}
         breadcrumb={t.breadcrumb}
-        badge={t.badge}
+        badge={dynamicBadge}
       />
 
       <div className="mx-auto max-w-[1240px] px-4 py-10 space-y-10">
         <section className="rounded-2xl bg-[#fffdf6] border border-amber-200 p-6 space-y-4">
-          <div className="max-w-3xl">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0747a6]">
-              {t.introTitle}
-            </h2>
-            <p className="text-sm text-slate-700 mt-1.5 leading-relaxed">
-              {t.introDesc}
-            </p>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0747a6]">
+                {t.introTitle}
+              </h2>
+              <p className="text-sm text-slate-700 mt-1.5 leading-relaxed">
+                {t.introDesc}
+              </p>
+            </div>
+            <RegionSwitcher variant="prominent" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2">
@@ -64,13 +91,13 @@ export default function DistrictPersonsPage() {
             </div>
             <div className="sm:col-span-5">
               <select
-                value={selectedDistrictId}
+                value={effectiveSelectedId}
                 onChange={(e) => setSelectedDistrictId(e.target.value)}
                 aria-label={t.filterAria}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
               >
-                <option value="__ALL__">{t.allDistrictsLabel}</option>
-                {content.districtPresidents.map((person) => (
+                <option value="__ALL__">{dynamicAllLabel}</option>
+                {regionPresidents.map((person) => (
                   <option key={person.id} value={person.id}>
                     {person.district}
                     {t.districtSuffix}

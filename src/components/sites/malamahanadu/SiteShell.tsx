@@ -27,6 +27,7 @@ import {
   XTwitterIcon,
   YoutubeIcon,
 } from "@/components/sites/malamahanadu/SocialIcons";
+import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { getPortalContent, getUiCopy, syncDocumentLocale } from "@/lib/malamahanadu-i18n";
 import {
@@ -131,7 +132,19 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
         r.subtitle.toLowerCase().includes(q),
     );
 
-    return [...routeMatches, ...leaderMatches, ...districtMatches, ...articleMatches].slice(0, 8);
+    const initiativeMatches = data.regionalInitiatives.filter(
+      (i) =>
+        i.title.toLowerCase().includes(q) ||
+        i.subtitle.toLowerCase().includes(q) ||
+        i.description.toLowerCase().includes(q) ||
+        i.locationOrScope.toLowerCase().includes(q),
+    ).map((i) => ({
+      title: i.title,
+      subtitle: `${i.subtitle} • ${i.locationOrScope}`,
+      href: "/#regional-initiatives",
+    }));
+
+    return [...routeMatches, ...initiativeMatches, ...leaderMatches, ...districtMatches, ...articleMatches].slice(0, 8);
   }, [searchQuery, data, locale]);
 
   const scrollToTop = () => {
@@ -168,6 +181,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               {t.topVerify}
             </Link>
           </div>
+          <RegionSwitcher variant="compact" />
         </div>
       </div>
 
@@ -477,6 +491,13 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                 <Globe className="size-3.5" />
                 <span>{ui.langSwitchButton}</span>
               </button>
+            </div>
+
+            <div className="px-4 py-2.5 border-b border-[#2463c0] bg-[#05357e] space-y-1.5">
+              <p className="text-[11px] font-semibold text-blue-100">
+                {ui.regionSwitcher.ariaLabel}
+              </p>
+              <RegionSwitcher variant="compact" />
             </div>
 
             <nav className="flex-1 divide-y divide-[#2463c0]">

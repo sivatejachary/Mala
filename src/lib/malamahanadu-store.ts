@@ -11,6 +11,7 @@ import type {
   MemberStatus,
   PollOption,
   PortalLocale,
+  PortalRegion,
 } from "@/types/malamahanadu";
 import {
   INITIAL_GALLERY_ITEMS,
@@ -31,6 +32,7 @@ const KEYS = {
   membershipDraft: "membership_form_te",
   adminToken: "adminToken",
   locale: "mm_portal_lang_v1",
+  region: "mm_portal_region_v1",
 } as const;
 
 const STORE_EVENT = "mm-portal-store-change";
@@ -132,6 +134,27 @@ export function setLocale(locale: PortalLocale): void {
 
 export function toggleLocale(): void {
   setLocale(getLocale() === "te" ? "en" : "te");
+}
+
+function normalizeRegion(val: unknown): PortalRegion {
+  if (val === "telangana" || val === "andhra_pradesh") return val;
+  return "central";
+}
+
+export function useRegion(): PortalRegion {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => normalizeRegion(getCachedRead<PortalRegion>(KEYS.region, "central")),
+    () => "central",
+  );
+}
+
+export function getRegion(): PortalRegion {
+  return normalizeRegion(getCachedRead<PortalRegion>(KEYS.region, "central"));
+}
+
+export function setRegion(region: PortalRegion): void {
+  safeWrite(KEYS.region, normalizeRegion(region));
 }
 
 export function useHydrated(): boolean {

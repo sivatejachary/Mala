@@ -7,6 +7,7 @@ import type {
   MemberRecord,
   MemberStatus,
   PortalLocale,
+  PortalRegion,
 } from "@/types/malamahanadu";
 import {
   ADMIN_STATES,
@@ -27,6 +28,7 @@ import {
   NEWS_ARTICLES,
   PILLAR_SHOWCASE,
   PRIMARY_NAV,
+  REGIONAL_INITIATIVES,
   SEED_COMPLAINTS,
   SEED_DONATIONS,
   SEED_MEMBERS,
@@ -57,6 +59,7 @@ import {
   NEWS_ARTICLES_EN,
   PILLAR_SHOWCASE_EN,
   PRIMARY_NAV_EN,
+  REGIONAL_INITIATIVES_EN,
   SEED_COMPLAINTS_EN,
   SEED_DONATIONS_EN,
   SEED_MEMBERS_EN,
@@ -85,6 +88,7 @@ export function getPortalContent(locale: PortalLocale) {
       keyElements: KEY_ELEMENTS_EN,
       pillarShowcase: PILLAR_SHOWCASE_EN,
       historicalAccordions: HISTORICAL_ACCORDIONS_EN,
+      regionalInitiatives: REGIONAL_INITIATIVES_EN,
       testimonials: TESTIMONIALS_EN,
       poll: INITIAL_POLL_EN,
       galleryItems: INITIAL_GALLERY_ITEMS_EN,
@@ -117,6 +121,7 @@ export function getPortalContent(locale: PortalLocale) {
     keyElements: KEY_ELEMENTS,
     pillarShowcase: PILLAR_SHOWCASE,
     historicalAccordions: HISTORICAL_ACCORDIONS,
+    regionalInitiatives: REGIONAL_INITIATIVES,
     testimonials: TESTIMONIALS,
     poll: INITIAL_POLL,
     galleryItems: INITIAL_GALLERY_ITEMS,
@@ -133,6 +138,18 @@ export function getPortalContent(locale: PortalLocale) {
     seedDonations: SEED_DONATIONS,
     seedComplaints: SEED_COMPLAINTS,
   };
+}
+
+export function filterByRegion<T extends { region?: PortalRegion }>(
+  items: readonly T[],
+  region: PortalRegion,
+): T[] {
+  if (region === "central") {
+    const central = items.filter((item) => item.region === "central");
+    const rest = items.filter((item) => item.region !== "central");
+    return [...central, ...rest];
+  }
+  return items.filter((item) => item.region === region);
 }
 
 export function mapLocaleValue(
@@ -298,6 +315,20 @@ export const UI_COPY = {
   te: {
     langSwitchButton: "English",
     langSwitchAria: "Switch website language to English",
+    regionSwitcher: {
+      label: "ప్రాంతం:",
+      ariaLabel: "ప్రాంతం ఎంచుకోండి",
+      options: [
+        { id: "central" as const, label: "అన్నీ (సెంట్రల్)", shortLabel: "సెంట్రల్" },
+        { id: "telangana" as const, label: "తెలంగాణ", shortLabel: "తెలంగాణ" },
+        { id: "andhra_pradesh" as const, label: "ఆంధ్రప్రదేశ్", shortLabel: "ఆంధ్రప్రదేశ్" },
+      ],
+      scopeHints: {
+        central: "కేంద్రం • తెలంగాణ & ఆంధ్రప్రదేశ్ అన్నీ",
+        telangana: "తెలంగాణ కార్యక్రమాలు, సభలు & పథకాలు",
+        andhra_pradesh: "ఆంధ్రప్రదేశ్ కార్యక్రమాలు, సభలు & పథకాలు",
+      },
+    },
     shell: {
       topDigitalId: "డిజిటల్ ఐడీ కార్డు",
       topComplaints: "ఫిర్యాదుల విభాగం",
@@ -427,6 +458,26 @@ export const UI_COPY = {
       orgDistrictList: "జిల్లా అధ్యక్షుల జాబితా",
       closeLabel: "మూసివేయండి",
       joinMembership: "సభ్యత్వంలో చేరండి",
+      initiativesHeading: "కార్యక్రమాలు, సభలు & సంక్షేమ పథకాలు",
+      initiativesSubtitle:
+        "సెంట్రల్ (అన్నీ), తెలంగాణ మరియు ఆంధ్రప్రదేశ్ ప్రాంతాలకు ప్రత్యేక కార్యక్రమాలు, సభలు & ప్రభుత్వ పథకాల సహాయం",
+      initiativeTabs: [
+        { id: "all" as const, label: "అన్నీ" },
+        { id: "program" as const, label: "కార్యక్రమాలు" },
+        { id: "event" as const, label: "సభలు & వేడుకలు" },
+        { id: "scheme" as const, label: "సంక్షేమ పథకాలు" },
+      ],
+      categoryLabels: {
+        program: "కార్యక్రమం",
+        event: "సభ / వేడుక",
+        scheme: "సంక్షేమ పథకం",
+      },
+      regionBadges: {
+        central: "సెంట్రల్",
+        telangana: "తెలంగాణ",
+        andhra_pradesh: "ఆంధ్రప్రదేశ్",
+      },
+      emptyInitiatives: "ఈ విభాగంలో ప్రస్తుతం వివరాలు లేవు.",
     },
     idCard: {
       frontTab: "ముందు భాగం",
@@ -855,6 +906,20 @@ export const UI_COPY = {
   en: {
     langSwitchButton: "తెలుగు",
     langSwitchAria: "వెబ్‌సైట్‌ను తెలుగులోకి మార్చండి",
+    regionSwitcher: {
+      label: "Region:",
+      ariaLabel: "Select regional view",
+      options: [
+        { id: "central" as const, label: "All (Central)", shortLabel: "Central" },
+        { id: "telangana" as const, label: "Telangana", shortLabel: "Telangana" },
+        { id: "andhra_pradesh" as const, label: "Andhra Pradesh", shortLabel: "Andhra Pradesh" },
+      ],
+      scopeHints: {
+        central: "Central • All Telangana & AP Highlights",
+        telangana: "Telangana Programs, Events & Welfare Schemes",
+        andhra_pradesh: "Andhra Pradesh Programs, Events & Welfare Schemes",
+      },
+    },
     shell: {
       topDigitalId: "Digital ID Card",
       topComplaints: "Grievances",
@@ -985,6 +1050,26 @@ export const UI_COPY = {
       orgDistrictList: "District Presidents",
       closeLabel: "Close",
       joinMembership: "Join Membership",
+      initiativesHeading: "Programs, Events & Welfare Schemes",
+      initiativesSubtitle:
+        "Switch between All (Central), Telangana, and Andhra Pradesh to view tailored community programs, events, and welfare schemes",
+      initiativeTabs: [
+        { id: "all" as const, label: "All" },
+        { id: "program" as const, label: "Programs" },
+        { id: "event" as const, label: "Events" },
+        { id: "scheme" as const, label: "Schemes" },
+      ],
+      categoryLabels: {
+        program: "Program",
+        event: "Event",
+        scheme: "Welfare Scheme",
+      },
+      regionBadges: {
+        central: "Central",
+        telangana: "Telangana",
+        andhra_pradesh: "Andhra Pradesh",
+      },
+      emptyInitiatives: "No items match this category for the selected view.",
     },
     idCard: {
       frontTab: "Front Side",
