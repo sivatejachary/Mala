@@ -8,7 +8,6 @@ import {
   ChevronRight,
   ChevronUp,
   FileWarning,
-  Globe,
   HeartHandshake,
   Home,
   IdCard,
@@ -27,13 +26,13 @@ import {
   XTwitterIcon,
   YoutubeIcon,
 } from "@/components/sites/malamahanadu/SocialIcons";
+import { LanguageSwitchButton } from "@/components/sites/malamahanadu/LanguageSwitchButton";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { getPortalContent, getUiCopy, syncDocumentLocale } from "@/lib/malamahanadu-i18n";
 import {
   bootstrapPublicStore,
   recordVisitorSession,
-  toggleLocale,
   useLocale,
 } from "@/lib/malamahanadu-store";
 import { cn } from "@/lib/utils";
@@ -307,27 +306,19 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               </Link>
               <Link
                 href="/membership"
-                className="rounded bg-[#ffcb05] px-2.5 py-1 text-xs font-bold text-[#1a232c]"
+                className="h-8 inline-flex items-center rounded bg-[#ffcb05] px-2.5 text-xs font-bold text-[#1a232c] leading-none"
               >
                 {t.mobileJoin}
               </Link>
               <Link
                 href="/donations"
-                className="rounded bg-[#00a651] px-2.5 py-1 text-xs font-bold text-white"
+                className="h-8 inline-flex items-center rounded bg-[#00a651] px-2.5 text-xs font-bold text-white leading-none"
               >
                 {t.mobileDonate}
               </Link>
             </div>
             <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={toggleLocale}
-                aria-label={ui.langSwitchAria}
-                className="inline-flex items-center gap-1 rounded-full bg-[#00a651] hover:bg-[#ffcb05] hover:text-[#1a232c] text-white border border-white/40 px-2.5 py-1 text-xs font-extrabold cursor-pointer"
-              >
-                <Globe className="size-3.5" />
-                <span>{ui.langSwitchButton}</span>
-              </button>
+              <LanguageSwitchButton size="md" />
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
@@ -394,16 +385,11 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
 
           {/* Right Language Toggle + Circular Utility Icons */}
           <div className="hidden lg:flex items-center gap-1.5 shrink-0 py-1.5">
-            <button
-              type="button"
-              onClick={toggleLocale}
-              aria-label={ui.langSwitchAria}
-              data-testid="language-toggle-desktop"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#00a651] hover:bg-[#ffcb05] hover:text-[#1a232c] text-white border border-white/40 px-3 py-1 text-xs font-extrabold shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer mr-1"
-            >
-              <Globe className="size-3.5" />
-              <span>{ui.langSwitchButton}</span>
-            </button>
+            <LanguageSwitchButton
+              size="sm"
+              testId="language-toggle-desktop"
+              className="mr-1"
+            />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -483,14 +469,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
 
             <div className="px-4 py-2.5 border-b border-[#2463c0] flex items-center justify-between bg-[#05357e]">
               <span className="text-xs font-semibold text-blue-100">Language / భాష:</span>
-              <button
-                type="button"
-                onClick={toggleLocale}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#00a651] hover:bg-[#ffcb05] hover:text-[#1a232c] px-3 py-1 text-xs font-extrabold text-white cursor-pointer"
-              >
-                <Globe className="size-3.5" />
-                <span>{ui.langSwitchButton}</span>
-              </button>
+              <LanguageSwitchButton size="md" />
             </div>
 
             <div className="px-4 py-2.5 border-b border-[#2463c0] bg-[#05357e] space-y-1.5">

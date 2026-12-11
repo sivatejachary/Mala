@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   FileWarning,
-  Globe,
   HeartHandshake,
   Home,
   Images,
@@ -15,12 +14,12 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { LanguageSwitchButton } from "@/components/sites/malamahanadu/LanguageSwitchButton";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { getPortalContent, getUiCopy, syncDocumentLocale } from "@/lib/malamahanadu-i18n";
 import {
   bootstrapAdminStore,
   logoutAdmin,
-  toggleLocale,
   useAdminAuthenticated,
   useHydrated,
   useLocale,
@@ -208,15 +207,7 @@ export function AdminShell({
           </div>
 
           <div className="flex items-center justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t border-slate-100 sm:border-t-0">
-            <button
-              type="button"
-              onClick={toggleLocale}
-              aria-label={ui.langSwitchAria}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#00a651] hover:bg-[#ffcb05] hover:text-[#1a232c] px-3 py-1.5 text-xs font-extrabold text-white transition-colors cursor-pointer"
-            >
-              <Globe className="size-3.5" />
-              <span>{ui.langSwitchButton}</span>
-            </button>
+            <LanguageSwitchButton size="md" bordered={false} />
             <Link
               href="/"
               className="rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#0747a6] hover:bg-[#ffcb05] hover:text-[#1a232c]"
