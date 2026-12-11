@@ -14,6 +14,7 @@ import {
   normalizeMandalForLocale,
   normalizeStateForLocale,
 } from "@/lib/malamahanadu-i18n";
+import { transliterateToTelugu } from "@/lib/telugu-transliterate";
 import { cn } from "@/lib/utils";
 
 interface MembershipIdCardProps {
@@ -44,6 +45,22 @@ export function MembershipIdCard({
     member.district && member.mandal
       ? normalizeMandalForLocale(member.district, member.mandal, locale)
       : member.mandal;
+  const displayName =
+    locale === "te" ? transliterateToTelugu(member.fullName) : member.fullName;
+  const displayFather =
+    locale === "te"
+      ? transliterateToTelugu(member.fatherHusbandName)
+      : member.fatherHusbandName;
+  const displayVillage =
+    locale === "te" ? transliterateToTelugu(member.village) : member.village;
+  const displayFullAddress =
+    locale === "te"
+      ? transliterateToTelugu(member.fullAddress)
+      : member.fullAddress;
+  const displayMemberId =
+    member.memberId === "MM-TS-STATE-PREVIEW"
+      ? t.previewIdValue
+      : member.memberId;
 
   useEffect(() => {
     const verifyUrl =
@@ -179,7 +196,7 @@ export function MembershipIdCard({
                 <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.nameLabel}</span>
                   <span className="font-bold text-slate-900 break-words leading-snug">
-                    {member.fullName}
+                    {displayName}
                   </span>
                 </div>
                 <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
@@ -198,7 +215,7 @@ export function MembershipIdCard({
                 <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.idNoLabel}</span>
                   <span className="font-extrabold text-[#0b4fa2] tracking-tight break-all leading-snug">
-                    {member.memberId}
+                    {displayMemberId}
                   </span>
                 </div>
                 <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
@@ -253,7 +270,7 @@ export function MembershipIdCard({
                 {t.backHeader}
               </span>
               <span className="text-[11px] sm:text-xs font-bold text-[#ffd700]">
-                {member.memberId}
+                {displayMemberId}
               </span>
             </div>
 
@@ -264,14 +281,14 @@ export function MembershipIdCard({
                     {t.fatherLabel}{" "}
                   </span>
                   <span className="font-semibold text-slate-900">
-                    {member.fatherHusbandName}
+                    {displayFather}
                   </span>
                 </div>
                 <div>
                   <span className="font-bold text-[#123a6f]">{t.addressLabel}{" "}</span>
                   <span className="text-slate-800">
-                    {member.fullAddress ||
-                      `${member.village ? `${member.village}, ` : ""}${localizedMandal}, ${localizedDistrict}, ${localizedState}`}
+                    {displayFullAddress ||
+                      `${displayVillage ? `${displayVillage}, ` : ""}${localizedMandal}, ${localizedDistrict}, ${localizedState}`}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-x-5 gap-y-1">

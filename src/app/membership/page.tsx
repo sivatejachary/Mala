@@ -32,6 +32,11 @@ import {
   normalizeMandalForLocale,
   normalizeStateForLocale,
 } from "@/lib/malamahanadu-i18n";
+import {
+  convertCompletedWordsToTelugu,
+  hasLatinLetters,
+  transliterateToTelugu,
+} from "@/lib/telugu-transliterate";
 import type { MemberRecord } from "@/types/malamahanadu";
 
 interface DraftState {
@@ -117,7 +122,10 @@ export default function MembershipPage() {
   const [errorKey, setErrorKey] = useState<ErrorKey>("");
   const [serverError, setServerError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [autoTelugu, setAutoTelugu] = useState(true);
   const [submittedMember, setSubmittedMember] = useState<MemberRecord | null>(null);
+
+  const shouldTransliterate = locale === "te" && autoTelugu;
 
   const error =
     serverError ||
@@ -157,6 +165,26 @@ export default function MembershipPage() {
       next.mandal = "";
     }
     saveMembershipDraft(next);
+  };
+
+  const handleTeluguTextChange = (
+    key: "fullName" | "fatherHusbandName" | "caste" | "village" | "fullAddress",
+    value: string,
+  ) => {
+    const converted = shouldTransliterate
+      ? convertCompletedWordsToTelugu(value)
+      : value;
+    updateField(key, converted);
+  };
+
+  const handleTeluguTextBlur = (
+    key: "fullName" | "fatherHusbandName" | "caste" | "village" | "fullAddress",
+  ) => {
+    if (!shouldTransliterate) return;
+    const current = form[key];
+    if (hasLatinLetters(current)) {
+      updateField(key, transliterateToTelugu(current));
+    }
   };
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -209,17 +237,33 @@ export default function MembershipPage() {
     ? content.telanganaMandalsByDistrict[form.district] ?? []
     : [];
 
+  const submitFullName = shouldTransliterate
+    ? transliterateToTelugu(form.fullName.trim())
+    : form.fullName.trim();
+  const submitFatherName = shouldTransliterate
+    ? transliterateToTelugu(form.fatherHusbandName.trim())
+    : form.fatherHusbandName.trim();
+  const submitCaste = shouldTransliterate
+    ? transliterateToTelugu(form.caste.trim())
+    : form.caste.trim();
+  const submitVillage = shouldTransliterate
+    ? transliterateToTelugu(form.village.trim())
+    : form.village.trim();
+  const submitFullAddress = shouldTransliterate
+    ? transliterateToTelugu(form.fullAddress.trim())
+    : form.fullAddress.trim();
+
   const previewMember: MemberRecord = submittedMember ?? {
     id: "preview",
     memberId: "MM-TS-STATE-PREVIEW",
-    fullName: form.fullName || t.previewFallbackName,
-    fatherHusbandName: form.fatherHusbandName || t.previewFallbackFather,
+    fullName: submitFullName || t.previewFallbackName,
+    fatherHusbandName: submitFatherName || t.previewFallbackFather,
     gender: form.gender,
     dateOfBirth:
       form.dobDay && form.dobMonth && form.dobYear
         ? `${form.dobDay}/${form.dobMonth}/${form.dobYear}`
         : "01/01/1990",
-    caste: form.caste || t.casteDefault,
+    caste: submitCaste || t.casteDefault,
     bloodGroup: form.bloodGroup || "O+",
     aadhaarNumber: form.aadhaarNumber || "000000000000",
     designation: form.designation || content.designations[0],
@@ -228,8 +272,8 @@ export default function MembershipPage() {
     state: form.state || t.stateValue,
     district: form.district || t.previewFallbackDistrict,
     mandal: form.mandal || t.previewFallbackMandal,
-    village: form.village || t.previewFallbackVillage,
-    fullAddress: form.fullAddress,
+    village: submitVillage || t.previewFallbackVillage,
+    fullAddress: submitFullAddress,
     photoDataUrl: photoDataUrl || SITE_ASSETS.chennaiah,
     status: "pending",
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -238,14 +282,11 @@ export default function MembershipPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerError("");
-    if (!form.fullName.trim() || !NAME_PATTERN.test(form.fullName.trim())) {
+    if (!submitFullName || !NAME_PATTERN.test(submitFullName)) {
       setErrorKey("fullName");
       return;
     }
-    if (
-      !form.fatherHusbandName.trim() ||
-      !NAME_PATTERN.test(form.fatherHusbandName.trim())
-    ) {
+    if (!submitFatherName || !NAME_PATTERN.test(submitFatherName)) {
       setErrorKey("fatherName");
       return;
     }
@@ -253,7 +294,7 @@ export default function MembershipPage() {
       setErrorKey("dob");
       return;
     }
-    if (!form.caste.trim() || !NAME_PATTERN.test(form.caste.trim())) {
+    if (!submitCaste || !NAME_PATTERN.test(submitCaste)) {
       setErrorKey("caste");
       return;
     }
@@ -274,11 +315,11 @@ export default function MembershipPage() {
     setIsSubmitting(true);
     try {
       const record = await addMemberApplication({
-        fullName: form.fullName.trim(),
-        fatherHusbandName: form.fatherHusbandName.trim(),
+        fullName: submitFullName,
+        fatherHusbandName: submitFatherName,
         gender: form.gender,
         dateOfBirth: `${form.dobDay.padStart(2, "0")}/${form.dobMonth.padStart(2, "0")}/${form.dobYear}`,
-        caste: form.caste.trim(),
+        caste: submitCaste,
         bloodGroup: form.bloodGroup,
         aadhaarNumber: form.aadhaarNumber.trim(),
         designation: form.designation,
@@ -287,8 +328,8 @@ export default function MembershipPage() {
         state: form.state,
         district: form.district,
         mandal: form.mandal,
-        village: form.village.trim(),
-        fullAddress: form.fullAddress.trim(),
+        village: submitVillage,
+        fullAddress: submitFullAddress,
         photoDataUrl: photoDataUrl || SITE_ASSETS.chennaiah,
       });
 
@@ -349,9 +390,25 @@ export default function MembershipPage() {
 
             <form onSubmit={handleSubmit} className="p-6 space-y-6">
               <div className="space-y-4">
-                <h3 className="text-sm font-bold tracking-wider text-[#0747a6] border-b border-slate-200 pb-1.5">
-                  {t.secPersonal}
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                  <h3 className="text-sm font-bold tracking-wider text-[#0747a6]">
+                    {t.secPersonal}
+                  </h3>
+                  {locale === "te" && (
+                    <button
+                      type="button"
+                      data-testid="toggle-auto-telugu"
+                      onClick={() => setAutoTelugu((prev) => !prev)}
+                      className={
+                        autoTelugu
+                          ? "inline-flex items-center rounded-full bg-[#018141] px-2.5 py-1 text-[11px] font-bold leading-none text-white cursor-pointer"
+                          : "inline-flex items-center rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-bold leading-none text-slate-700 cursor-pointer"
+                      }
+                    >
+                      {autoTelugu ? t.autoTeluguOn : t.autoTeluguOff}
+                    </button>
+                  )}
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -360,11 +417,29 @@ export default function MembershipPage() {
                     <input
                       type="text"
                       required
+                      spellCheck={locale === "en"}
                       value={form.fullName}
-                      onChange={(e) => updateField("fullName", e.target.value)}
+                      onChange={(e) =>
+                        handleTeluguTextChange("fullName", e.target.value)
+                      }
+                      onBlur={() => handleTeluguTextBlur("fullName")}
                       placeholder={t.fullNamePlaceholder}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
                     />
+                    {shouldTransliterate && hasLatinLetters(form.fullName) && (
+                      <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#018141] font-semibold">
+                        <span>
+                          {t.teluguLivePrefix} {transliterateToTelugu(form.fullName)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleTeluguTextBlur("fullName")}
+                          className="underline cursor-pointer text-[#0747a6]"
+                        >
+                          {t.applyTeluguBtn}
+                        </button>
+                      </div>
+                    )}
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -373,13 +448,20 @@ export default function MembershipPage() {
                     <input
                       type="text"
                       required
+                      spellCheck={locale === "en"}
                       value={form.fatherHusbandName}
                       onChange={(e) =>
-                        updateField("fatherHusbandName", e.target.value)
+                        handleTeluguTextChange("fatherHusbandName", e.target.value)
                       }
+                      onBlur={() => handleTeluguTextBlur("fatherHusbandName")}
                       placeholder={t.fatherPlaceholder}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
                     />
+                    {shouldTransliterate && hasLatinLetters(form.fatherHusbandName) && (
+                      <p className="mt-1 text-[11px] text-[#018141] font-semibold">
+                        {t.teluguLivePrefix} {transliterateToTelugu(form.fatherHusbandName)}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -449,8 +531,10 @@ export default function MembershipPage() {
                     <input
                       type="text"
                       required
+                      spellCheck={locale === "en"}
                       value={form.caste}
-                      onChange={(e) => updateField("caste", e.target.value)}
+                      onChange={(e) => handleTeluguTextChange("caste", e.target.value)}
+                      onBlur={() => handleTeluguTextBlur("caste")}
                       placeholder={t.casteDefault}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                     />
@@ -540,7 +624,7 @@ export default function MembershipPage() {
                       onChange={(e) =>
                         updateField("emailAddress", e.target.value)
                       }
-                      placeholder="your.email@example.com"
+                      placeholder={t.emailPlaceholder}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                     />
                   </div>
@@ -614,8 +698,12 @@ export default function MembershipPage() {
                     </label>
                     <input
                       type="text"
+                      spellCheck={locale === "en"}
                       value={form.village}
-                      onChange={(e) => updateField("village", e.target.value)}
+                      onChange={(e) =>
+                        handleTeluguTextChange("village", e.target.value)
+                      }
+                      onBlur={() => handleTeluguTextBlur("village")}
                       placeholder={t.villagePlaceholder}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                     />
@@ -626,10 +714,12 @@ export default function MembershipPage() {
                     </label>
                     <input
                       type="text"
+                      spellCheck={locale === "en"}
                       value={form.fullAddress}
                       onChange={(e) =>
-                        updateField("fullAddress", e.target.value)
+                        handleTeluguTextChange("fullAddress", e.target.value)
                       }
+                      onBlur={() => handleTeluguTextBlur("fullAddress")}
                       placeholder={t.fullAddressPlaceholder}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                     />

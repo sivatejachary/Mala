@@ -1290,7 +1290,7 @@ export const COMPLAINT_INFO_BULLETS = [
 ];
 
 export const DESIGNATIONS: string[] = [
-  "సభ్యుడు (Member)",
+  "సభ్యుడు",
   "జాతీయ అధ్యక్షులు",
   "జాతీయ వర్కింగ్ ప్రెసిడెంట్",
   "జాతీయ చైర్మన్",

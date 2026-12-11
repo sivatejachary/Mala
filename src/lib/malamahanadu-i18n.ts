@@ -206,9 +206,10 @@ export function normalizeMandalForLocale(
 
 export function normalizeDesignationForLocale(designation: string, locale: PortalLocale): string {
   if (!designation) return "";
+  const cleaned = designation === "సభ్యుడు (Member)" ? "సభ్యుడు" : designation;
   return locale === "en"
-    ? mapLocaleValue(designation, DESIGNATIONS, DESIGNATIONS_EN)
-    : mapLocaleValue(designation, DESIGNATIONS_EN, DESIGNATIONS);
+    ? mapLocaleValue(cleaned, DESIGNATIONS, DESIGNATIONS_EN)
+    : mapLocaleValue(cleaned, DESIGNATIONS_EN, DESIGNATIONS);
 }
 
 export function normalizeStateForLocale(state: string, locale: PortalLocale): string {
@@ -523,6 +524,7 @@ export const UI_COPY = {
       mobileLabel: "మొబైల్ :",
       defaultDesignation: "సభ్యుడు",
       defaultState: "తెలంగాణ",
+      previewIdValue: "మాల-నమూనా-2026",
       regLine: "జై భీమ్ • మాల మహానాడు",
       signLabel: "అధికారిక సంతకం",
       backHeader: "మాల మహానాడు — సభ్యుని వివరాలు",
@@ -630,7 +632,7 @@ export const UI_COPY = {
         { value: "Female", label: "స్త్రీ" },
         { value: "Other", label: "ఇతరులు" },
       ],
-      dob: "పుట్టిన తేదీ * (DD / MM / YYYY)",
+      dob: "పుట్టిన తేదీ * (తేదీ / నెల / సం.)",
       dayPlaceholder: "తేదీ",
       monthPlaceholder: "నెల",
       yearPlaceholder: "సంవత్సరం",
@@ -644,6 +646,11 @@ export const UI_COPY = {
       phone: "ఫోన్ నంబరు *",
       phonePlaceholder: "10 అంకెల మొబైల్ నంబరు",
       email: "ఇమెయిల్ ఐడి",
+      emailPlaceholder: "మీరు@example.com",
+      autoTeluguOn: "తెలుగు టైపింగ్: ఆన్",
+      autoTeluguOff: "తెలుగు టైపింగ్: ఆఫ్",
+      teluguLivePrefix: "తెలుగు రూపం:",
+      applyTeluguBtn: "తెలుగులో మార్చు",
       secAddress: "చిరునామా వివరాలు",
       state: "రాష్ట్రం *",
       stateValue: "తెలంగాణ",
@@ -680,7 +687,7 @@ export const UI_COPY = {
       errCamera: "కెమెరా అందుబాటులో లేదు. దయచేసి 'గ్యాలరీ నుండి ఎంచుకోండి' ఉపయోగించండి.",
       errFullName: "పూర్తి పేరు తప్పనిసరి (అక్షరాలు మాత్రమే నమోదు చేయండి).",
       errFatherName: "తండ్రి / భర్త పేరు తప్పనిసరి.",
-      errDob: "పూర్తి పుట్టిన తేదీ (DD / MM / YYYY) తప్పనిసరి.",
+      errDob: "పూర్తి పుట్టిన తేదీ (తేదీ / నెల / సం.) తప్పనిసరి.",
       errCaste: "కులం వివరం తప్పనిసరి.",
       errAadhaar: "ఆధార్ కార్డు నంబరు సరిగ్గా 12 అంకెలు ఉండాలి.",
       errPhone: "ఫోన్ నంబరు సరిగ్గా 10 అంకెలు ఉండాలి.",
@@ -1134,6 +1141,7 @@ export const UI_COPY = {
       mobileLabel: "Mobile :",
       defaultDesignation: "Member",
       defaultState: "Telangana",
+      previewIdValue: "MM-TS-STATE-PREVIEW",
       regLine: "Jai Bhim • Mala Mahanadu",
       signLabel: "Authorized Signatory",
       backHeader: "MALA MAHANADU — MEMBER DETAILS",
@@ -1256,6 +1264,11 @@ export const UI_COPY = {
       phone: "Phone Number *",
       phonePlaceholder: "9876543210 (10 digits)",
       email: "Email Address",
+      emailPlaceholder: "your.email@example.com",
+      autoTeluguOn: "Telugu Typing: ON",
+      autoTeluguOff: "Telugu Typing: OFF",
+      teluguLivePrefix: "Telugu:",
+      applyTeluguBtn: "Convert to Telugu",
       secAddress: "Address Information",
       state: "State *",
       stateValue: "Telangana",

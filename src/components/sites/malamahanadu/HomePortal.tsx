@@ -47,6 +47,11 @@ import {
   getUiCopy,
   localizeGalleryItem,
 } from "@/lib/malamahanadu-i18n";
+import {
+  convertCompletedWordsToTelugu,
+  hasLatinLetters,
+  transliterateToTelugu,
+} from "@/lib/telugu-transliterate";
 import type { InitiativeCategory, PortalRegion } from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
 
@@ -171,10 +176,14 @@ export function HomePortal() {
       return;
     }
     setQuickErrorKey("");
+    const formattedName =
+      locale === "te"
+        ? transliterateToTelugu(quickName.trim())
+        : quickName.trim();
     const currentDraft = getMembershipDraft<Record<string, string>>({});
     saveMembershipDraft({
       ...currentDraft,
-      fullName: `${quickTitle} ${quickName.trim()}`,
+      fullName: `${quickTitle} ${formattedName}`,
       phoneNumber: quickPhone.trim(),
       emailAddress: quickEmail.trim(),
     });
@@ -1288,8 +1297,20 @@ export function HomePortal() {
                   </label>
                   <input
                     type="text"
+                    spellCheck={locale === "en"}
                     value={quickName}
-                    onChange={(e) => setQuickName(e.target.value)}
+                    onChange={(e) =>
+                      setQuickName(
+                        locale === "te"
+                          ? convertCompletedWordsToTelugu(e.target.value)
+                          : e.target.value,
+                      )
+                    }
+                    onBlur={() => {
+                      if (locale === "te" && hasLatinLetters(quickName)) {
+                        setQuickName(transliterateToTelugu(quickName));
+                      }
+                    }}
                     placeholder={t.fullNamePlaceholder}
                     className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
                   />
