@@ -23,6 +23,7 @@ import {
   saveMembershipDraft,
   useLocale,
   useMembershipDraft,
+  useRegion,
 } from "@/lib/malamahanadu-store";
 import {
   getPortalContent,
@@ -95,11 +96,33 @@ type ErrorKey =
 
 export default function MembershipPage() {
   const locale = useLocale();
+  const region = useRegion();
   const t = getUiCopy(locale).membership;
   const content = getPortalContent(locale);
 
   const savedDraft = useMembershipDraft<Partial<DraftState>>(EMPTY_DRAFT);
   const rawForm: DraftState = { ...EMPTY_DRAFT, ...savedDraft };
+  const defaultStateForRegion =
+    region === "andhra_pradesh" ? t.stateValueAp : t.stateValue;
+  const normalizedState = rawForm.state
+    ? normalizeStateForLocale(rawForm.state, locale)
+    : "";
+  const activeState = content.membershipStates.includes(normalizedState)
+    ? normalizedState
+    : defaultStateForRegion;
+  const isAndhraState =
+    activeState === t.stateValueAp || activeState === "Andhra Pradesh";
+  const availableDistricts = isAndhraState
+    ? content.andhraPradeshDistricts
+    : content.telanganaDistricts;
+  const localizedDistrict = normalizeDistrictForLocale(rawForm.district, locale);
+  const activeDistrict = availableDistricts.includes(localizedDistrict)
+    ? localizedDistrict
+    : "";
+  const mandalsByDistrict = isAndhraState
+    ? content.andhraPradeshMandalsByDistrict
+    : content.telanganaMandalsByDistrict;
+
   const form: DraftState = {
     ...rawForm,
     caste:
@@ -110,11 +133,9 @@ export default function MembershipPage() {
       (rawForm.designation
         ? normalizeDesignationForLocale(rawForm.designation, locale)
         : "") || content.designations[0],
-    state:
-      (rawForm.state ? normalizeStateForLocale(rawForm.state, locale) : "") ||
-      t.stateValue,
-    district: normalizeDistrictForLocale(rawForm.district, locale),
-    mandal: normalizeMandalForLocale(rawForm.district, rawForm.mandal, locale),
+    state: activeState,
+    district: activeDistrict,
+    mandal: normalizeMandalForLocale(activeDistrict, rawForm.mandal, locale),
   };
 
   const [photoDataUrl, setPhotoDataUrl] = useState<string>("");
@@ -161,6 +182,10 @@ export default function MembershipPage() {
 
   const updateField = <K extends keyof DraftState>(key: K, value: DraftState[K]) => {
     const next: DraftState = { ...form, [key]: value };
+    if (key === "state") {
+      next.district = "";
+      next.mandal = "";
+    }
     if (key === "district") {
       next.mandal = "";
     }
@@ -234,7 +259,7 @@ export default function MembershipPage() {
   };
 
   const availableMandals = form.district
-    ? content.telanganaMandalsByDistrict[form.district] ?? []
+    ? mandalsByDistrict[form.district] ?? []
     : [];
 
   const submitFullName = shouldTransliterate
@@ -255,7 +280,7 @@ export default function MembershipPage() {
 
   const previewMember: MemberRecord = submittedMember ?? {
     id: "preview",
-    memberId: "MM-TS-STATE-PREVIEW",
+    memberId: isAndhraState ? "MM-AP-STATE-PREVIEW" : "MM-TS-STATE-PREVIEW",
     fullName: submitFullName || t.previewFallbackName,
     fatherHusbandName: submitFatherName || t.previewFallbackFather,
     gender: form.gender,
@@ -270,9 +295,15 @@ export default function MembershipPage() {
     phoneNumber: form.phoneNumber || "9876543210",
     emailAddress: form.emailAddress,
     state: form.state || t.stateValue,
-    district: form.district || t.previewFallbackDistrict,
-    mandal: form.mandal || t.previewFallbackMandal,
-    village: submitVillage || t.previewFallbackVillage,
+    district:
+      form.district ||
+      (isAndhraState ? t.previewFallbackDistrictAp : t.previewFallbackDistrict),
+    mandal:
+      form.mandal ||
+      (isAndhraState ? t.previewFallbackMandalAp : t.previewFallbackMandal),
+    village:
+      submitVillage ||
+      (isAndhraState ? t.previewFallbackVillageAp : t.previewFallbackVillage),
     fullAddress: submitFullAddress,
     photoDataUrl: photoDataUrl || SITE_ASSETS.chennaiah,
     status: "pending",
@@ -645,12 +676,16 @@ export default function MembershipPage() {
                       onChange={(e) => updateField("state", e.target.value)}
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                     >
-                      <option value={t.stateValue}>{t.stateValue}</option>
+                      {content.membershipStates.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      {t.district}
+                      {isAndhraState ? t.districtAp : t.district}
                     </label>
                     <select
                       required
@@ -659,7 +694,7 @@ export default function MembershipPage() {
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                     >
                       <option value="">{t.selectDistrict}</option>
-                      {content.telanganaDistricts.map((dist) => (
+                      {availableDistricts.map((dist) => (
                         <option key={dist} value={dist}>
                           {dist}
                         </option>

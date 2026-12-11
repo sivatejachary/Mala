@@ -44,9 +44,15 @@ export default function AdminMembersPage() {
       ? "__ALL__"
       : normalizeMandalForLocale(districtFilter, mandalFilter, locale);
 
+  const availableDistrictOptions =
+    activeState === "తెలంగాణ" || activeState === "Telangana"
+      ? content.telanganaDistricts
+      : activeState === "ఆంధ్రప్రదేశ్" || activeState === "Andhra Pradesh"
+        ? content.andhraPradeshDistricts
+        : content.allDistricts;
   const mandalOptions =
     activeDistrict !== "__ALL__"
-      ? content.telanganaMandalsByDistrict[activeDistrict] ?? []
+      ? content.allMandalsByDistrict[activeDistrict] ?? []
       : [];
 
   const filtered = members.filter((m) => {
@@ -135,7 +141,11 @@ export default function AdminMembersPage() {
           <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             <select
               value={activeState}
-              onChange={(e) => setStateFilter(e.target.value)}
+              onChange={(e) => {
+                setStateFilter(e.target.value);
+                setDistrictFilter("__ALL__");
+                setMandalFilter("__ALL__");
+              }}
               className="flex-1 sm:flex-initial min-w-[130px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
             >
               <option value="__ALL__">{t.allStates}</option>
@@ -155,7 +165,7 @@ export default function AdminMembersPage() {
               className="flex-1 sm:flex-initial min-w-[130px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
             >
               <option value="__ALL__">{t.allDistricts}</option>
-              {content.telanganaDistricts.map((d) => (
+              {availableDistrictOptions.map((d) => (
                 <option key={d} value={d}>
                   {d}
                 </option>

@@ -11,6 +11,8 @@ import type {
 } from "@/types/malamahanadu";
 import {
   ADMIN_STATES,
+  ANDHRA_PRADESH_DISTRICTS,
+  ANDHRA_PRADESH_MANDALS_BY_DISTRICT,
   BANK_DETAILS,
   CANCELLATION_RULES,
   COMPLAINT_INFO_BULLETS,
@@ -24,6 +26,7 @@ import {
   INITIAL_POLL,
   KEY_ELEMENTS,
   KEY_LEADERS,
+  MEMBERSHIP_STATES,
   MEMBERSHIP_WHY_JOIN,
   NEWS_ARTICLES,
   PILLAR_SHOWCASE,
@@ -43,6 +46,8 @@ import {
 } from "@/lib/malamahanadu-data";
 import {
   ADMIN_STATES_EN,
+  ANDHRA_PRADESH_DISTRICTS_EN,
+  ANDHRA_PRADESH_MANDALS_BY_DISTRICT_EN,
   BANK_DETAILS_EN,
   CANCELLATION_RULES_EN,
   COMPLAINT_INFO_BULLETS_EN,
@@ -56,6 +61,7 @@ import {
   INITIAL_POLL_EN,
   KEY_ELEMENTS_EN,
   KEY_LEADERS_EN,
+  MEMBERSHIP_STATES_EN,
   MEMBERSHIP_WHY_JOIN_EN,
   NEWS_ARTICLES_EN,
   PILLAR_SHOWCASE_EN,
@@ -102,7 +108,15 @@ export function getPortalContent(locale: PortalLocale) {
       complaintInfoBullets: COMPLAINT_INFO_BULLETS_EN,
       designations: DESIGNATIONS_EN,
       telanganaDistricts: TELANGANA_DISTRICTS_EN,
+      andhraPradeshDistricts: ANDHRA_PRADESH_DISTRICTS_EN,
+      allDistricts: [...TELANGANA_DISTRICTS_EN, ...ANDHRA_PRADESH_DISTRICTS_EN],
       telanganaMandalsByDistrict: TELANGANA_MANDALS_BY_DISTRICT_EN,
+      andhraPradeshMandalsByDistrict: ANDHRA_PRADESH_MANDALS_BY_DISTRICT_EN,
+      allMandalsByDistrict: {
+        ...TELANGANA_MANDALS_BY_DISTRICT_EN,
+        ...ANDHRA_PRADESH_MANDALS_BY_DISTRICT_EN,
+      },
+      membershipStates: MEMBERSHIP_STATES_EN,
       adminStates: ADMIN_STATES_EN,
       seedMembers: SEED_MEMBERS_EN,
       seedDonations: SEED_DONATIONS_EN,
@@ -136,7 +150,15 @@ export function getPortalContent(locale: PortalLocale) {
     complaintInfoBullets: COMPLAINT_INFO_BULLETS,
     designations: DESIGNATIONS,
     telanganaDistricts: TELANGANA_DISTRICTS,
+    andhraPradeshDistricts: ANDHRA_PRADESH_DISTRICTS,
+    allDistricts: [...TELANGANA_DISTRICTS, ...ANDHRA_PRADESH_DISTRICTS],
     telanganaMandalsByDistrict: TELANGANA_MANDALS_BY_DISTRICT,
+    andhraPradeshMandalsByDistrict: ANDHRA_PRADESH_MANDALS_BY_DISTRICT,
+    allMandalsByDistrict: {
+      ...TELANGANA_MANDALS_BY_DISTRICT,
+      ...ANDHRA_PRADESH_MANDALS_BY_DISTRICT,
+    },
+    membershipStates: MEMBERSHIP_STATES,
     adminStates: ADMIN_STATES,
     seedMembers: SEED_MEMBERS,
     seedDonations: SEED_DONATIONS,
@@ -171,11 +193,22 @@ export function mapLocaleValue(
   return idx >= 0 && idx < toList.length ? toList[idx] : value;
 }
 
+const ALL_DISTRICTS_TE = [...TELANGANA_DISTRICTS, ...ANDHRA_PRADESH_DISTRICTS];
+const ALL_DISTRICTS_EN = [...TELANGANA_DISTRICTS_EN, ...ANDHRA_PRADESH_DISTRICTS_EN];
+const ALL_MANDALS_TE: Record<string, string[]> = {
+  ...TELANGANA_MANDALS_BY_DISTRICT,
+  ...ANDHRA_PRADESH_MANDALS_BY_DISTRICT,
+};
+const ALL_MANDALS_EN: Record<string, string[]> = {
+  ...TELANGANA_MANDALS_BY_DISTRICT_EN,
+  ...ANDHRA_PRADESH_MANDALS_BY_DISTRICT_EN,
+};
+
 export function normalizeDistrictForLocale(district: string, locale: PortalLocale): string {
   if (!district) return "";
   return locale === "en"
-    ? mapLocaleValue(district, TELANGANA_DISTRICTS, TELANGANA_DISTRICTS_EN)
-    : mapLocaleValue(district, TELANGANA_DISTRICTS_EN, TELANGANA_DISTRICTS);
+    ? mapLocaleValue(district, ALL_DISTRICTS_TE, ALL_DISTRICTS_EN)
+    : mapLocaleValue(district, ALL_DISTRICTS_EN, ALL_DISTRICTS_TE);
 }
 
 export function normalizeMandalForLocale(
@@ -184,21 +217,17 @@ export function normalizeMandalForLocale(
   locale: PortalLocale,
 ): string {
   if (!district || !mandal) return mandal;
-  const srcDistrict = locale === "en"
-    ? mapLocaleValue(district, TELANGANA_DISTRICTS_EN, TELANGANA_DISTRICTS)
-    : mapLocaleValue(district, TELANGANA_DISTRICTS, TELANGANA_DISTRICTS_EN);
-  const dstDistrict = locale === "en"
-    ? mapLocaleValue(district, TELANGANA_DISTRICTS, TELANGANA_DISTRICTS_EN)
-    : mapLocaleValue(district, TELANGANA_DISTRICTS_EN, TELANGANA_DISTRICTS);
+  const teDistrict = mapLocaleValue(district, ALL_DISTRICTS_EN, ALL_DISTRICTS_TE);
+  const enDistrict = mapLocaleValue(district, ALL_DISTRICTS_TE, ALL_DISTRICTS_EN);
 
   const srcMandals =
     locale === "en"
-      ? TELANGANA_MANDALS_BY_DISTRICT[srcDistrict] ?? []
-      : TELANGANA_MANDALS_BY_DISTRICT_EN[srcDistrict] ?? [];
+      ? ALL_MANDALS_TE[teDistrict] ?? []
+      : ALL_MANDALS_EN[enDistrict] ?? [];
   const dstMandals =
     locale === "en"
-      ? TELANGANA_MANDALS_BY_DISTRICT_EN[dstDistrict] ?? []
-      : TELANGANA_MANDALS_BY_DISTRICT[dstDistrict] ?? [];
+      ? ALL_MANDALS_EN[enDistrict] ?? []
+      : ALL_MANDALS_TE[teDistrict] ?? [];
 
   if (dstMandals.includes(mandal)) return mandal;
   return mapLocaleValue(mandal, srcMandals, dstMandals);
@@ -654,7 +683,9 @@ export const UI_COPY = {
       secAddress: "చిరునామా వివరాలు",
       state: "రాష్ట్రం *",
       stateValue: "తెలంగాణ",
+      stateValueAp: "ఆంధ్రప్రదేశ్",
       district: "జిల్లా * (33 జిల్లాలు)",
+      districtAp: "జిల్లా * (26 జిల్లాలు)",
       selectDistrict: "జిల్లాను ఎంచుకోండి",
       mandal: "మండలం *",
       selectMandal: "మండలాన్ని ఎంచుకోండి",
@@ -683,6 +714,9 @@ export const UI_COPY = {
       previewFallbackDistrict: "హైదరాబాద్",
       previewFallbackMandal: "ఖైరతాబాద్",
       previewFallbackVillage: "బంజారా హిల్స్",
+      previewFallbackDistrictAp: "ఎన్టీఆర్ (విజయవాడ)",
+      previewFallbackMandalAp: "విజయవాడ నగరం",
+      previewFallbackVillageAp: "విజయవాడ",
       errPhotoSize: "దయచేసి 4MB కంటే తక్కువ ఉన్న ఫోటోను ఎంచుకోండి.",
       errCamera: "కెమెరా అందుబాటులో లేదు. దయచేసి 'గ్యాలరీ నుండి ఎంచుకోండి' ఉపయోగించండి.",
       errFullName: "పూర్తి పేరు తప్పనిసరి (అక్షరాలు మాత్రమే నమోదు చేయండి).",
@@ -1286,7 +1320,9 @@ export const UI_COPY = {
       secAddress: "Address Information",
       state: "State *",
       stateValue: "Telangana",
+      stateValueAp: "Andhra Pradesh",
       district: "District * (33 Districts)",
+      districtAp: "District * (26 Districts)",
       selectDistrict: "Select district",
       mandal: "Mandal *",
       selectMandal: "Select mandal",
@@ -1315,6 +1351,9 @@ export const UI_COPY = {
       previewFallbackDistrict: "Hyderabad",
       previewFallbackMandal: "Khairatabad",
       previewFallbackVillage: "Banjara Hills",
+      previewFallbackDistrictAp: "NTR (Vijayawada)",
+      previewFallbackMandalAp: "Vijayawada City",
+      previewFallbackVillageAp: "Vijayawada",
       errPhotoSize: "Please select a photo under 4MB.",
       errCamera: "Camera unavailable. Please use 'Choose from Gallery'.",
       errFullName: "Full name is required (letters only).",

@@ -58,8 +58,11 @@ export function MembershipIdCard({
       ? transliterateToTelugu(member.fullAddress)
       : member.fullAddress;
   const displayMemberId =
-    member.memberId === "MM-TS-STATE-PREVIEW"
-      ? t.previewIdValue
+    member.memberId === "MM-TS-STATE-PREVIEW" ||
+    member.memberId === "MM-AP-STATE-PREVIEW"
+      ? locale === "en"
+        ? member.memberId
+        : t.previewIdValue
       : member.memberId;
 
   useEffect(() => {

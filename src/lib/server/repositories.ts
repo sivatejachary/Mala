@@ -183,11 +183,15 @@ export function createMember(
   const db = getDb();
   const nextSeq = String(nextSequenceNumber("members", 1)).padStart(4, "0");
   const suffix = Math.floor(100 + Math.random() * 900);
+  const stateCode =
+    input.state === "ఆంధ్రప్రదేశ్" || input.state === "Andhra Pradesh"
+      ? "AP"
+      : "TS";
   const record: MemberRecord = {
     ...input,
     photoDataUrl: input.photoDataUrl || SITE_ASSETS.chennaiah,
     id: `mem-${Date.now()}-${suffix}`,
-    memberId: `MM-TS-STATE-${nextSeq}`,
+    memberId: `MM-${stateCode}-STATE-${nextSeq}`,
     status: "pending",
     createdAt: new Date().toISOString(),
   };
