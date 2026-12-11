@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Edit3, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/sites/malamahanadu/AdminShell";
 import {
   deleteComplaintRecord,
@@ -14,7 +14,7 @@ import {
   getUiCopy,
   localizeComplaintRecord,
 } from "@/lib/malamahanadu-i18n";
-import type { ComplaintStatus } from "@/types/malamahanadu";
+import type { ComplaintRecord, ComplaintStatus } from "@/types/malamahanadu";
 
 export default function AdminComplaintsPage() {
   const locale = useLocale();
@@ -23,6 +23,24 @@ export default function AdminComplaintsPage() {
   const complaints = useComplaints().map((c) => localizeComplaintRecord(c, locale));
   const [statusFilter, setStatusFilter] = useState("__ALL__");
   const [typeFilter, setTypeFilter] = useState("__ALL__");
+  const [editing, setEditing] = useState<ComplaintRecord | null>(null);
+  const [editStatus, setEditStatus] = useState<ComplaintStatus>("pending");
+  const [editUnit, setEditUnit] = useState("");
+  const [editNote, setEditNote] = useState("");
+
+  const openEditor = (c: ComplaintRecord) => {
+    setEditing(c);
+    setEditStatus(c.status);
+    setEditUnit(c.assignedUnit ?? "");
+    setEditNote(c.actionNote ?? "");
+  };
+
+  const handleSaveCase = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    await updateComplaintStatus(editing.id, editStatus, editUnit.trim(), editNote.trim());
+    setEditing(null);
+  };
 
   const filtered = complaints.filter((c) => {
     if (statusFilter !== "__ALL__" && c.status !== statusFilter) return false;
@@ -139,6 +157,14 @@ export default function AdminComplaintsPage() {
                     </select>
                     <button
                       type="button"
+                      onClick={() => openEditor(c)}
+                      title={locale === "en" ? "Assign Desk & Update Note" : "విభాగం & చర్య నమోదు"}
+                      className="rounded bg-[#0747a6] p-2 text-white cursor-pointer"
+                    >
+                      <Edit3 className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => deleteComplaintRecord(c.id)}
                       title={locale === "en" ? "Delete" : "తొలగించండి"}
                       className="rounded bg-[#d71920] p-2 text-white cursor-pointer"
@@ -211,14 +237,24 @@ export default function AdminComplaintsPage() {
                         </select>
                       </td>
                       <td className="px-2.5 lg:px-4 py-2.5 lg:py-3">
-                        <button
-                          type="button"
-                          onClick={() => deleteComplaintRecord(c.id)}
-                          title={locale === "en" ? "Delete" : "తొలగించండి"}
-                          className="rounded bg-[#d71920] p-1.5 text-white cursor-pointer"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditor(c)}
+                            title={locale === "en" ? "Assign Desk & Update Note" : "విభాగం & చర్య నమోదు"}
+                            className="rounded bg-[#0747a6] p-1.5 text-white cursor-pointer"
+                          >
+                            <Edit3 className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteComplaintRecord(c.id)}
+                            title={locale === "en" ? "Delete" : "తొలగించండి"}
+                            className="rounded bg-[#d71920] p-1.5 text-white cursor-pointer"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -228,6 +264,99 @@ export default function AdminComplaintsPage() {
           </div>
         </div>
       </div>
+
+      {editing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0747a6] text-white">
+              <h3 className="text-sm sm:text-base font-bold">
+                {locale === "en"
+                  ? `Update Tracking Action — ${editing.referenceId}`
+                  : `దరఖాస్తు చర్య నవీకరణ — ${editing.referenceId}`}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="rounded-full p-1 hover:bg-white/20 cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveCase} className="p-5 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {locale === "en" ? "Application Status" : "దరఖాస్తు స్థితి"}
+                </label>
+                <select
+                  value={editStatus}
+                  onChange={(e) => setEditStatus(e.target.value as ComplaintStatus)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
+                >
+                  <option value="pending">{formatComplaintStatus("pending", locale)}</option>
+                  <option value="in_progress">{formatComplaintStatus("in_progress", locale)}</option>
+                  <option value="resolved">{formatComplaintStatus("resolved", locale)}</option>
+                  <option value="closed">{formatComplaintStatus("closed", locale)}</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {locale === "en"
+                    ? "Assigned Reviewing Desk / Unit"
+                    : "పరిశీలిస్తున్న విభాగం / అధికారి బృందం"}
+                </label>
+                <input
+                  type="text"
+                  value={editUnit}
+                  onChange={(e) => setEditUnit(e.target.value)}
+                  placeholder={
+                    locale === "en"
+                      ? "e.g. Education Cell & Hyderabad Legal Committee"
+                      : "ఉదా: ఎడ్యుకేషన్ సెల్ & హైదరాబాద్ కమిటీ"
+                  }
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {locale === "en"
+                    ? "Public Safe Action Note (No PII / Medical Details)"
+                    : "సభ్యులకు కనిపించే చర్య గమనిక (వ్యక్తిగత వివరాలు లేకుండా)"}
+                </label>
+                <textarea
+                  rows={3}
+                  value={editNote}
+                  onChange={(e) => setEditNote(e.target.value)}
+                  placeholder={
+                    locale === "en"
+                      ? "e.g. Forwarded to district SC scholarship officer with verification letter."
+                      : "ఉదా: జిల్లా SC సంక్షేమ అధికారికి సిఫార్సు పత్రం పంపబడింది."
+                  }
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditing(null)}
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 cursor-pointer"
+                >
+                  {locale === "en" ? "Cancel" : "రద్దు"}
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#0747a6] hover:bg-[#018141] px-5 py-2 text-xs font-bold text-white cursor-pointer"
+                >
+                  {locale === "en" ? "Save Update" : "సేవ్ చేయండి"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </AdminShell>
   );
 }

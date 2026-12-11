@@ -197,71 +197,83 @@ export function HomePortal() {
     region === "telangana"
       ? [
           {
-            title: locale === "en" ? "Telangana Digital Data Drive" : "తెలంగాణ డిజిటల్ డేటా నమోదు",
+            title: locale === "en" ? "Telangana Public Assemblies" : "తెలంగాణ మహాసభలు & ఉద్యమాలు",
             barColor: "bg-[#00a651]",
-            items: pickArticles(["ddp-3month-drive", "ddp-launch"]),
-            moreHref: "/membership",
+            items: pickArticles([
+              "simha-garjana-poster-release",
+              "adilabad-vivek-venkataswamy-meeting",
+            ]),
+            moreHref: "/gallery",
             moreLabel: t.moreCol,
           },
           {
-            title: locale === "en" ? "Education Cell & First-Gen Support" : "ఎడ్యుకేషన్ సెల్ & విద్యార్థులు",
+            title: locale === "en" ? "Employee & Student Forums" : "ఉద్యోగ & విద్యార్థి సమావేశాలు",
             barColor: "bg-[#0747a6]",
-            items: pickArticles(["ddp-welfare-edu"]),
-            moreHref: "/about#digital-movement",
+            items: pickArticles(["jntuh-non-teaching-meeting", "ddp-welfare-edu"]),
+            moreHref: "/knowledge-centre",
             moreLabel: t.moreCol,
           },
           {
-            title: locale === "en" ? "24/7 Monitoring & Citizen Desk" : "24/7 మానిటరింగ్ & సపోర్ట్",
+            title: locale === "en" ? "24/7 Monitoring & Case Tracker" : "24/7 సపోర్ట్ & ట్రాకింగ్",
             barColor: "bg-[#ed1c24]",
-            items: pickArticles(["ddp-24x7-support"]),
-            moreHref: "/complaints",
+            items: pickArticles(["ddp-24x7-support", "ddp-3month-drive"]),
+            moreHref: "/track",
             moreLabel: t.moreCol,
           },
         ]
       : region === "andhra_pradesh"
         ? [
             {
-              title: locale === "en" ? "AP 3-Month Data Registration" : "AP 3 నెలల డేటా రిజిస్ట్రేషన్",
+              title: locale === "en" ? "Andhra Pradesh Mobilization" : "ఆంధ్రప్రదేశ్ జిల్లాల సదస్సులు",
               barColor: "bg-[#ed1c24]",
-              items: pickArticles(["ddp-3month-drive", "ddp-launch"]),
-              moreHref: "/membership",
+              items: pickArticles(["ap-mobilization-drive", "ddp-3month-drive"]),
+              moreHref: "/district-persons",
               moreLabel: t.moreCol,
             },
             {
               title: locale === "en" ? "Insurance & First-Gen Education" : "ఇన్సూరెన్స్ & ఎడ్యుకేషన్ సెల్",
               barColor: "bg-[#0747a6]",
-              items: pickArticles(["ddp-welfare-edu"]),
-              moreHref: "/about#digital-movement",
+              items: pickArticles(["ddp-welfare-edu", "ddp-launch"]),
+              moreHref: "/knowledge-centre",
               moreLabel: t.moreCol,
             },
             {
-              title: locale === "en" ? "24/7 Support & Grievance Cell" : "24/7 సపోర్ట్ & సమస్యల పరిష్కారం",
+              title: locale === "en" ? "24/7 Support & Case Tracker" : "24/7 సపోర్ట్ & దరఖాస్తు ట్రాకర్",
               barColor: "bg-[#00a651]",
               items: pickArticles(["ddp-24x7-support"]),
-              moreHref: "/complaints",
+              moreHref: "/track",
               moreLabel: t.moreCol,
             },
           ]
         : [
             {
-              title: t.telanganaCol,
+              title: locale === "en" ? "Sabhas & Field Gatherings" : "మహాసభలు & ప్రజా సమావేశాలు",
               barColor: "bg-[#00a651]",
-              items: pickArticles(["ddp-launch", "ddp-3month-drive"]),
-              moreHref: "/membership",
+              items: pickArticles([
+                "simha-garjana-poster-release",
+                "adilabad-vivek-venkataswamy-meeting",
+              ]),
+              moreHref: "/gallery",
               moreLabel: t.moreCol,
             },
             {
-              title: t.nationalCol,
+              title: locale === "en" ? "Employees & Digital Platform" : "ఉద్యోగులు & డిజిటల్ డేటా",
               barColor: "bg-[#ed1c24]",
-              items: pickArticles(["ddp-24x7-support"]),
-              moreHref: "/complaints",
+              items: pickArticles([
+                "jntuh-non-teaching-meeting",
+                "ddp-launch",
+              ]),
+              moreHref: "/knowledge-centre",
               moreLabel: t.moreCol,
             },
             {
-              title: t.welfareCol,
+              title: locale === "en" ? "Education, AP & Case Tracking" : "విద్య, AP & సమస్య ట్రాకర్",
               barColor: "bg-[#0747a6]",
-              items: pickArticles(["ddp-welfare-edu"]),
-              moreHref: "/about#digital-movement",
+              items: pickArticles([
+                "ap-mobilization-drive",
+                "ddp-24x7-support",
+              ]),
+              moreHref: "/track",
               moreLabel: t.moreCol,
             },
           ];
@@ -850,13 +862,29 @@ export function HomePortal() {
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3">
                 {content.visionMission.mission.description}
               </p>
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0747a6] hover:underline"
-              >
-                {t.learnMoreInfo}
-                <ArrowRight className="size-3.5" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-4">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0747a6] hover:underline"
+                >
+                  {t.learnMoreInfo}
+                  <ArrowRight className="size-3.5" />
+                </Link>
+                <Link
+                  href="/knowledge-centre"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#018141] hover:underline"
+                >
+                  {locale === "en" ? "Knowledge Centre" : "విజ్ఞాన కేంద్రం"}
+                  <ArrowRight className="size-3.5" />
+                </Link>
+                <Link
+                  href="/track"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#d71920] hover:underline"
+                >
+                  {locale === "en" ? "Track Case" : "దరఖాస్తు ట్రాకింగ్"}
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
 
@@ -1200,6 +1228,13 @@ export function HomePortal() {
                       alt={item.title}
                       className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
+                    {item.type === "video" && (
+                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <span className="size-11 rounded-full bg-[#ed1c24] text-white inline-flex items-center justify-center shadow-lg">
+                          <Play className="size-5 ml-0.5" />
+                        </span>
+                      </div>
+                    )}
                     <span className="absolute bottom-2 left-2 inline-flex items-center rounded bg-black/75 px-2.5 py-1 text-[10px] font-bold leading-none text-white">
                       {item.category}
                     </span>
@@ -1524,14 +1559,27 @@ export function HomePortal() {
             </div>
             <div className="bg-black flex items-center justify-center">
               {lightboxItem.type === "video" ? (
-                <div className="w-full aspect-video">
-                  <iframe
-                    src={lightboxItem.src}
-                    title={lightboxItem.title}
-                    className="size-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
+                <div className="w-full aspect-video bg-black flex items-center justify-center">
+                  {lightboxItem.src.endsWith(".mp4") ||
+                  lightboxItem.src.endsWith(".webm") ||
+                  lightboxItem.src.startsWith("/sites/") ? (
+                    <video
+                      src={lightboxItem.src}
+                      poster={lightboxItem.thumbnail}
+                      controls
+                      autoPlay
+                      playsInline
+                      className="size-full object-contain"
+                    />
+                  ) : (
+                    <iframe
+                      src={lightboxItem.src}
+                      title={lightboxItem.title}
+                      className="size-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  )}
                 </div>
               ) : (
                 <img

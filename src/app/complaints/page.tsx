@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, FileUp, ShieldAlert, X } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, FileUp, Lock, Search, ShieldAlert, X } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import {
@@ -142,6 +143,23 @@ export default function ComplaintsPage() {
                 </li>
               ))}
             </ul>
+            <p className="pt-2 border-t border-white/15 inline-flex items-start gap-2 text-xs font-semibold text-emerald-300">
+              <Lock className="size-3.5 shrink-0 mt-0.5" />
+              <span>{t.privacyBadge}</span>
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#0747a6]/25 bg-[#e5f0ff]/60 p-5 space-y-2.5 shadow-2xs">
+            <h3 className="text-sm font-bold text-[#0747a6]">
+              {t.trackLinkTitle}
+            </h3>
+            <Link
+              href="/track"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#0747a6] hover:bg-[#018141] px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition-colors"
+            >
+              <Search className="size-4" />
+              <span>{t.trackLinkBtn}</span>
+            </Link>
           </div>
         </div>
 
@@ -345,14 +363,26 @@ export default function ComplaintsPage() {
                   <strong>{t.attachedLabel}</strong> {submittedRecord.attachmentName}
                 </p>
               )}
+              <p className="pt-1 text-[11px] font-semibold text-[#018141]">
+                {t.privacyBadge}
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setSubmittedRecord(null)}
-              className="w-full rounded-lg bg-[#0747a6] py-2.5 text-sm font-bold text-white cursor-pointer"
-            >
-              {t.closeLabel}
-            </button>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Link
+                href={`/track?ref=${encodeURIComponent(submittedRecord.referenceId)}`}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#018141] hover:bg-[#0747a6] py-2.5 text-xs sm:text-sm font-bold text-white transition-colors"
+              >
+                <Search className="size-4" />
+                <span>{t.trackLinkBtn}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSubmittedRecord(null)}
+                className="flex-1 rounded-lg bg-[#0747a6] py-2.5 text-xs sm:text-sm font-bold text-white cursor-pointer"
+              >
+                {t.closeLabel}
+              </button>
+            </div>
           </div>
         </div>
       )}

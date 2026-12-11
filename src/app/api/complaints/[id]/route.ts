@@ -18,12 +18,21 @@ export async function PATCH(
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
-  const body = await parseJsonBody<{ status?: string }>(request);
+  const body = await parseJsonBody<{
+    status?: string;
+    assignedUnit?: string;
+    actionNote?: string;
+  }>(request);
   if (!body?.status || !isValidComplaintStatus(body.status)) {
     return jsonError("Valid complaint status is required.", 400);
   }
 
-  const updated = setComplaintStatus(id, body.status);
+  const updated = setComplaintStatus(
+    id,
+    body.status,
+    typeof body.assignedUnit === "string" ? body.assignedUnit : undefined,
+    typeof body.actionNote === "string" ? body.actionNote : undefined,
+  );
   if (!updated) return jsonError("Complaint record not found.", 404);
 
   return jsonOk({ complaint: updated });

@@ -78,6 +78,9 @@ function ensureSchema(db: DatabaseSync): void {
       detailed_description TEXT NOT NULL,
       attachment_name TEXT,
       status TEXT NOT NULL DEFAULT 'pending',
+      assigned_unit TEXT NOT NULL DEFAULT '24/7 Monitoring & Support Cell',
+      action_note TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
 
@@ -105,6 +108,22 @@ function ensureSchema(db: DatabaseSync): void {
       value INTEGER NOT NULL DEFAULT 0
     );
   `);
+
+  const complaintCols = db
+    .prepare("PRAGMA table_info(complaints)")
+    .all() as unknown as { name: string }[];
+  const colNames = new Set(complaintCols.map((c) => c.name));
+  if (!colNames.has("assigned_unit")) {
+    db.exec(
+      "ALTER TABLE complaints ADD COLUMN assigned_unit TEXT NOT NULL DEFAULT '24/7 Monitoring & Support Cell';",
+    );
+  }
+  if (!colNames.has("action_note")) {
+    db.exec("ALTER TABLE complaints ADD COLUMN action_note TEXT NOT NULL DEFAULT '';");
+  }
+  if (!colNames.has("updated_at")) {
+    db.exec("ALTER TABLE complaints ADD COLUMN updated_at TEXT NOT NULL DEFAULT '';");
+  }
 }
 
 function getRowCount(db: DatabaseSync, table: string): number {
@@ -223,7 +242,12 @@ function seedDatabase(db: DatabaseSync): void {
       `);
     }
 
-    if (getRowCount(db, "gallery_items") === 0 && INITIAL_GALLERY_ITEMS.length > 0) {
+    const hasRealGallery = db
+      .prepare(`SELECT value FROM site_metrics WHERE key = 'real_media_gallery_v1'`)
+      .get() as { value?: number } | undefined;
+
+    if (!hasRealGallery && INITIAL_GALLERY_ITEMS.length > 0) {
+      db.exec("DELETE FROM gallery_items WHERE id LIKE 'gal-%';");
       INITIAL_GALLERY_ITEMS.forEach((item, idx) => {
         const createdAt = new Date(
           Date.UTC(2026, 11, Math.max(1, 20 - idx)),
@@ -240,6 +264,9 @@ function seedDatabase(db: DatabaseSync): void {
           createdAt,
         );
       });
+      db.exec(`
+        INSERT OR REPLACE INTO site_metrics (key, value) VALUES ('real_media_gallery_v1', 1);
+      `);
     }
 
     if (getRowCount(db, "poll_options") === 0 && INITIAL_POLL.options.length > 0) {

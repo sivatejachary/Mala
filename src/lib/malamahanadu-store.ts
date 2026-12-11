@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type {
+  ApplicationTrackingResult,
   ComplaintRecord,
   ComplaintStatus,
   DonationRecord,
@@ -25,7 +26,7 @@ const KEYS = {
   members: "mm_portal_members_v3",
   donations: "mm_portal_donations_v3",
   complaints: "mm_portal_complaints_v3",
-  gallery: "mm_portal_gallery_v3",
+  gallery: "mm_portal_gallery_v4",
   poll: "mm_portal_poll_v3",
   pollVoted: "mm_portal_poll_voted_v3",
   visitorCount: "mm_portal_visitors_v3",
@@ -430,17 +431,33 @@ export async function addComplaintRecord(
 export async function updateComplaintStatus(
   id: string,
   status: ComplaintStatus,
+  assignedUnit?: string,
+  actionNote?: string,
 ): Promise<ComplaintRecord[]> {
   const { complaint } = await apiRequest<{ complaint: ComplaintRecord }>(
     `/api/complaints/${encodeURIComponent(id)}`,
     {
       method: "PATCH",
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status, assignedUnit, actionNote }),
     },
   );
   const updated = getComplaints().map((c) => (c.id === id ? complaint : c));
   safeWrite(KEYS.complaints, updated);
   return updated;
+}
+
+export async function trackComplaintRecord(
+  referenceId: string,
+  phoneNumber: string,
+): Promise<ApplicationTrackingResult> {
+  const { tracking } = await apiRequest<{ tracking: ApplicationTrackingResult }>(
+    "/api/track",
+    {
+      method: "POST",
+      body: JSON.stringify({ referenceId, phoneNumber }),
+    },
+  );
+  return tracking;
 }
 
 export async function deleteComplaintRecord(

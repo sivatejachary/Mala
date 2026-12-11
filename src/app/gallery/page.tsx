@@ -160,14 +160,27 @@ export default function GalleryPage() {
             </div>
             <div className="bg-black flex items-center justify-center">
               {selectedItem.type === "video" ? (
-                <div className="w-full aspect-video">
-                  <iframe
-                    src={selectedItem.src}
-                    title={selectedItem.title}
-                    className="size-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
+                <div className="w-full aspect-video bg-black flex items-center justify-center">
+                  {selectedItem.src.endsWith(".mp4") ||
+                  selectedItem.src.endsWith(".webm") ||
+                  selectedItem.src.startsWith("/sites/") ? (
+                    <video
+                      src={selectedItem.src}
+                      poster={selectedItem.thumbnail}
+                      controls
+                      autoPlay
+                      playsInline
+                      className="size-full object-contain"
+                    />
+                  ) : (
+                    <iframe
+                      src={selectedItem.src}
+                      title={selectedItem.title}
+                      className="size-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  )}
                 </div>
               ) : (
                 <img

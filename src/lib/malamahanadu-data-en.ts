@@ -1,5 +1,6 @@
 import type {
   ComplaintRecord,
+  CoreActivityGroup,
   DigitalMovementCharter,
   DistrictPresident,
   DonationRecord,
@@ -8,6 +9,7 @@ import type {
   HeroSlideItem,
   HistoricalAccordionItem,
   KeyLeader,
+  KnowledgeCentreArticle,
   MemberRecord,
   NavMenuItem,
   NewsArticle,
@@ -89,8 +91,8 @@ export const PRIMARY_NAV_EN: NavMenuItem[] = [
     children: [
       { label: "About Mala Mahanadu", href: "/about" },
       { label: "Digital Data & Dev Platform", href: "/#digital-movement" },
-      { label: "Vision & Mission", href: "/about#vision-mission" },
-      { label: "Key Elements", href: "/about#key-elements" },
+      { label: "Vision, Mission & Summary", href: "/about#vision-mission" },
+      { label: "Core Activities", href: "/about#core-activities" },
       { label: "Historical Background", href: "/about#historical-background" },
     ],
   },
@@ -109,7 +111,7 @@ export const PRIMARY_NAV_EN: NavMenuItem[] = [
     children: [
       { label: "Photo & Video Gallery", href: "/gallery" },
       { label: "Community News", href: "/#news-bulletins" },
-      { label: "People's Voices", href: "/#testimonials" },
+      { label: "Mala Awareness & Knowledge Centre", href: "/knowledge-centre" },
     ],
   },
   {
@@ -128,33 +130,40 @@ export const PRIMARY_NAV_EN: NavMenuItem[] = [
     href: "/complaints",
     children: [
       { label: "Government Welfare Schemes", href: "/#government-schemes" },
-      { label: "File a Complaint", href: "/complaints" },
+      { label: "Track Application & Case", href: "/track" },
+      { label: "File Complaint / Seek Help", href: "/complaints" },
+      { label: "Mala Awareness & Knowledge Centre", href: "/knowledge-centre" },
       { label: "Support & Donations", href: "/donations" },
-      { label: "District Helpdesk", href: "/district-persons" },
     ],
   },
-  { label: "Donations", href: "/donations" },
+  { label: "Track", href: "/track" },
   { label: "Admin", href: "/admin-login" },
 ];
 
 export const TICKER_HEADLINES_EN: { id: string; label: string; href: string }[] = [
   {
+    id: "simha-garjana-ticker",
+    label:
+      "\"Malala Simha Garjana\" Poster Unveiled at Tank Bund Ambedkar Statue by National President G. Chennaiah Ahead of Secunderabad Parade Ground Sabha",
+    href: "/#news-bulletins",
+  },
+  {
+    id: "adilabad-ticker",
+    label:
+      "\"Mala Community Must Prepare for Another Movement\" — MLA Dr. Vivek Venkataswamy & G. Chennaiah Address Joint Adilabad District Conclave",
+    href: "/#news-bulletins",
+  },
+  {
+    id: "jntuh-ticker",
+    label:
+      "JNTUH Non-Teaching SC Mala Employees Felicitated G. Chennaiah & State General Secretary Manda Ranjith Kumar After Grievance Assurance",
+    href: "/#news-bulletins",
+  },
+  {
     id: "ddp-t1",
     label:
-      "Mala Community Data & Development Digital Platform — 3-Month Aadhaar-Verified Registration Drive Across TG & AP",
+      "Mala Community Data & Development Digital Platform — 3-Month Aadhaar-Verified Drive Across TG & AP & 24/7 Support Desk",
     href: "/#digital-movement",
-  },
-  {
-    id: "ddp-t2",
-    label:
-      "24/7 Monitoring & Support Team — Village Problem Intake, Direct Document Collection & End-to-End Case Closure",
-    href: "/complaints",
-  },
-  {
-    id: "ddp-t3",
-    label:
-      "Free Family Insurance Policy Goal & Dedicated Education Cell for First-Generation Students",
-    href: "/membership",
   },
 ];
 
@@ -205,13 +214,70 @@ export const HERO_SLIDES_EN: HeroSlideItem[] = [
 
 export const NEWS_ARTICLES_EN: NewsArticle[] = [
   {
+    id: "simha-garjana-poster-release",
+    slug: "malala-simha-garjana-poster-release-tankbund",
+    title: "\"Malala Simha Garjana\" Poster Unveiled at Tank Bund Ambedkar Statue Ahead of Secunderabad Parade Ground Sabha",
+    category: "Public Sabha",
+    categoryColor: "red",
+    date: "Dec 1, 2024",
+    image: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
+    excerpt:
+      "SC Vargeekarana Vyatireka Porata Samithi Chairman G. Chennaiah unveiled the Simha Garjana poster at Tank Bund Dr. Ambedkar Statue calling every village and district unit to assemble.",
+    body: [
+      "The poster for \"Malala Simha Garjana\" was officially unveiled at the Dr. B.R. Ambedkar Statue on Tank Bund, Hyderabad ahead of the December 1, 2024 grand public meeting at Secunderabad Parade Grounds by G. Chennaiah, Chairman of the SC Classification Anti-Struggle Committee.",
+      "Speaking on the occasion, G. Chennaiah stated that the gathering reflects the self-respect, dignity, and constitutional equality of the Mala community and called upon families from every village, mandal, town, and district to attend in full strength.",
+      "Co-Chairman Dr. Ranjith Kumar Manda, Cheruku Ramchander, Pavan, Mahesh, and Raju Ravi participated in the poster release as part of the ongoing democratic movement opposing unilateral SC sub-classification.",
+    ],
+    author: "Mala Mahanadu Media Cell",
+    featured: true,
+    region: "telangana",
+  },
+  {
+    id: "jntuh-non-teaching-meeting",
+    slug: "jntuh-non-teaching-sc-mala-employees-meeting",
+    title: "G. Chennaiah Meets JNTUH Non-Teaching SC Mala Employees, Assures Grievance Resolution & Receives Felicitation",
+    category: "Employee Solidarity",
+    categoryColor: "blue",
+    date: "Dec 2024",
+    image: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
+    excerpt:
+      "SC Division Struggle Committee Chairman & National President G. Chennaiah and State General Secretary Dr. Manda Ranjith Kumar engaged JNTUH non-teaching employees and pledged action on service issues.",
+    body: [
+      "SC Division Struggle Committee Chairman and Mala Mahanadu National President G. Chennaiah held an interactive meeting with JNTUH non-teaching employees, carefully reviewing grievances faced by SC Mala staff members and assuring concrete follow-up.",
+      "He urged all JNTUH non-teaching employees to attend the December 1 Malala Simha Garjana public sabha, drawing unanimous support from the university employee representatives.",
+      "Concluding the meeting, staff representatives honoured G. Chennaiah with a shawl and bouquet and expressed confidence in Mala Mahanadu's expanding service mission alongside Co-Chairman and State General Secretary Dr. Manda Ranjith Kumar.",
+    ],
+    author: "JNTUH - JAC & Mala Mahanadu",
+    featured: true,
+    region: "telangana",
+  },
+  {
+    id: "adilabad-vivek-venkataswamy-meeting",
+    slug: "adilabad-district-mala-associations-meeting-vivek-venkataswamy",
+    title: "\"Mala Community Must Prepare for Another Movement\" — MLA Dr. Gaddam Vivek Venkataswamy & G. Chennaiah in Adilabad",
+    category: "Constitutional Rights",
+    categoryColor: "red",
+    date: "Dec 2024",
+    image: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    excerpt:
+      "At the Joint Adilabad District Mala Associations conclave chaired by Koppula Ramesh, Chief Guest MLA Dr. Vivek Venkataswamy and JAC Chairman G. Chennaiah sounded a united call to defend the Constitution.",
+    body: [
+      "Chennur MLA Dr. Gaddam Vivek Venkataswamy declared that Ambedkarite Malas will never tolerate any attempt against the Indian Constitution. Addressing the expanded Joint Adilabad District Mala Associations conclave at Mala Sankshama Bhavan, Adilabad as Chief Guest, he urged everyone to unite against plots aimed at dividing Dalits and weakening constitutional safeguards.",
+      "Mala Mahanadu National President and JAC Chairman G. Chennaiah recalled conducting the Simha Garjana rally for Mala unity under Dr. Vivek's leadership, criticizing double standards in political commentary and calling for accountability on constitutional promises and Ambedkar's dignity.",
+      "Chaired by Koppula Ramesh, the conclave featured speeches by Convener Sarvaiah, Working Chairmen Burugula Venkateswarlu, Pilli Balaraju, Gopozu Ramesh, M. Laxminarayana, M. Bhaskar, Ravi, Mekala Mallanna, and Dr. Ranjith Kumar.",
+    ],
+    author: "Joint Adilabad District Mala Associations",
+    featured: true,
+    region: "telangana",
+  },
+  {
     id: "ddp-launch",
     slug: "mala-community-digital-data-development-platform",
     title: "Mala Community Data & Development Digital Platform Launch — Every Village, Every Family",
     category: "Digital Movement",
     categoryColor: "blue",
     date: "Dec 11, 2026",
-    image: SITE_ASSETS.ranjithKumar,
+    image: "/sites/malamahanadu/media/press-media-ranjith.jpg",
     excerpt:
       "Rather than waiting for external agencies to supply community statistics, a standardized, honest, Aadhaar-verified digital platform connecting every village directly.",
     body: [
@@ -230,7 +296,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "3-Month Target",
     categoryColor: "gold",
     date: "Dec 11, 2026",
-    image: SITE_ASSETS.gathering1,
+    image: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
     excerpt:
       "Village-wise planning, local representative coordination, and central digital monitoring to complete our community's first historic household directory within 3 months.",
     body: [
@@ -248,12 +314,12 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "24/7 Support",
     categoryColor: "red",
     date: "Dec 11, 2026",
-    image: SITE_ASSETS.gathering2,
+    image: "/sites/malamahanadu/media/community-roundtable.jpg",
     excerpt:
       "A dedicated round-the-clock support team logging member issues, providing clear guidance, collecting documents directly when required, and following through to closure.",
     body: [
       "A specially constituted monitoring and support team operates 24/7 to log grievances from every village and town across both Telugu states.",
-      "Members receive structured guidance and, where required, direct assistance in collecting supporting documents with end-to-end case follow-up until resolution.",
+      "Applicants can track exactly where their application stands, who is reviewing it, and what action has been taken—while personal and medical records remain strictly private.",
     ],
     author: "24/7 Monitoring & Support Desk",
     featured: false,
@@ -266,7 +332,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "Welfare & Education",
     categoryColor: "green",
     date: "Dec 11, 2026",
-    image: SITE_ASSETS.pillarEducation,
+    image: "/sites/malamahanadu/media/community-certificate-honour.jpg",
     excerpt:
       "Aiming for financial protection through free family insurance coverage upon registration alongside dedicated higher-education mentorship and scholarship guidance.",
     body: [
@@ -276,6 +342,24 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     author: "Education & Welfare Cell",
     featured: false,
     region: "central",
+  },
+  {
+    id: "ap-mobilization-drive",
+    slug: "andhra-pradesh-coastal-rayalaseema-unity-drive",
+    title: "Andhra Pradesh Coastal & Rayalaseema Conclave: Membership, Jnanabhumi Scholarship Aid & Village Units",
+    category: "Andhra Pradesh",
+    categoryColor: "green",
+    date: "Dec 2026",
+    image: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
+    excerpt:
+      "Expanding grassroots village and mandal units across Andhra Pradesh while guiding students on overseas scholarships, SC Corporation credit, and grievance tracking.",
+    body: [
+      "Mala Mahanadu district committees across Coastal Andhra and Rayalaseema are actively coordinating household data enrollment, student scholarship support, and farmer grievance redressal.",
+      "Families across Andhra Pradesh can submit education, employment, agriculture, or medical requests online and track real-time action privately.",
+    ],
+    author: "Andhra Pradesh Mala Mahanadu Unit",
+    featured: false,
+    region: "andhra_pradesh",
   },
 ];
 
@@ -685,23 +769,149 @@ export const DIGITAL_MOVEMENT_CHARTER_EN: DigitalMovementCharter = {
 };
 
 export const VISION_MISSION_EN = {
-  aboutHeading: "About the Mala Community",
+  aboutHeading: "About Mala Community",
   aboutDescription:
-    "The Mala community is one of the major Scheduled Caste (SC) groups predominantly found in Andhra Pradesh and Telangana. Historically, the community faced social discrimination and economic marginalisation due to the traditional caste structure. Over time, Malas have made significant advancements in education, government jobs, politics, and various professional fields, becoming one of the more upwardly mobile Dalit sub-castes in the region.",
-  orgHeading: "About Mala Mahanadu",
+    "The Mala community constitutes one of the largest Scheduled Caste populations across Telangana and Andhra Pradesh, united in defending constitutional safeguards, educational mobility, and social dignity.",
+  orgHeading: "Mala Mahanadu",
   orgDescription:
-    "Mala Mahanadu is a prominent social organization dedicated to the welfare and empowerment of the Mala community. Founded with the vision of promoting social justice, education, and economic development, our organization has been at the forefront of advocating for the rights and interests of our community members across Telangana and beyond.",
+    "Mala Mahanadu — A powerful public movement dedicated to fighting tirelessly for the dignity, constitutional rights, and overall advancement of the Mala community. Equality, Education, Justice, and Political Strength are our guiding values — organized struggle shapes the future of our community.",
   vision: {
     title: "Vision",
     description:
-      "Mala Mahanadu envisions a socially just and equitable society where members of the Mala community can fully realise their constitutional rights and live with dignity, free from discrimination and social barriers.",
+      "Building an India rooted in equality, social justice, and constitutional values — where every individual of the Mala community can develop their talent with equal opportunities in education, employment, political strength, and social dignity.",
   },
   mission: {
     title: "Mission",
     description:
-      "The mission of Mala Mahanadu is to mobilise and represent the Mala community through collective action, advocacy, and public engagement, while promoting education, economic empowerment, and social justice for all members.",
+      "Sustained struggle for the constitutional rights, reservations, and equal opportunities of the Mala community while empowering youth through education, employment, and Bahujan solidarity.",
   },
+  missionPoints: [
+    "Sustained struggle for the constitutional rights, reservations, and equal opportunities of the Mala community.",
+    "Empowering youth through quality education, employment, and skill development.",
+    "Raising a strong collective public voice against injustice, inequality, and deprivation.",
+    "Organizing the community politically, economically, and socially toward holistic progress.",
+    "Presenting concrete policy proposals to governments on SC affairs and Mala community issues to secure timely solutions.",
+    "Strengthening Bahujan movements and safeguarding democratic and constitutional values.",
+  ],
+  summaryTitle: "Summary",
+  summaryDescription:
+    "Mala Mahanadu — A powerful people's movement fighting continuously for the dignity, rights, and advancement of the Mala community. Equality, education, justice, and political strength are our core values — united struggle shapes our community's future.",
 };
+
+export const CORE_ACTIVITIES_EN: CoreActivityGroup[] = [
+  {
+    id: "awareness-movements",
+    badge: "01",
+    title: "Awareness & Movements",
+    bullets: [
+      "Awareness programs on constitutional rights, reservations, and social justice",
+      "Dharnas, massive public meetings, rallies, and civic demand campaigns",
+      "Immediate response against caste discrimination, injustice, and atrocities",
+    ],
+  },
+  {
+    id: "education-youth",
+    badge: "02",
+    title: "Education & Youth Empowerment",
+    bullets: [
+      "Academic guidance and mentorship through the Student Wing",
+      "Scholarship, competitive coaching, and career guidance programs",
+      "Youth Federation leadership and campus outreach activities",
+    ],
+  },
+  {
+    id: "social-service",
+    badge: "03",
+    title: "Social Service Programs",
+    bullets: [
+      "Healthcare, employment, and skill-development camps",
+      "Direct welfare support for poor and marginalized families",
+      "Women empowerment and self-reliance initiatives",
+    ],
+  },
+  {
+    id: "legal-battles",
+    badge: "04",
+    title: "Legal & Constitutional Advocacy",
+    bullets: [
+      "Court petitions, legal representations, and formal memorandums to governments",
+      "Legal action safeguarding SC reservations, education-employment justice, and land rights",
+    ],
+  },
+  {
+    id: "organizational-building",
+    badge: "05",
+    title: "Organizational Building",
+    bullets: [
+      "Mobilization across state, district, mandal, and village committees",
+      "Aadhaar-verified community membership and data drives",
+      "Structured coordination across elders, youth, and women's wings",
+    ],
+  },
+];
+
+export const KNOWLEDGE_CENTRE_ARTICLES_EN: KnowledgeCentreArticle[] = [
+  {
+    id: "kc-constitutional-rights",
+    category: "rights",
+    badge: "Constitutional Rights",
+    title: "SC Constitutional Safeguards: Articles 15, 16, 17, 338 & Classification Awareness",
+    summary:
+      "Essential reference covering constitutional reservation provisions, abolition of untouchability, National Commission for SCs, and SC/ST Atrocities Prevention remedies.",
+    keyPoints: [
+      "Articles 15(4) & 16(4): Equitable representation in higher education and public employment.",
+      "SC/ST (PoA) Act 1989: Immediate FIR protection and legal redressal against discrimination.",
+      "United advocacy demanding transparent population metrics before any sub-classification.",
+    ],
+    actionLabel: "Seek Legal / Rights Support",
+    actionHref: "/complaints",
+  },
+  {
+    id: "kc-education-cell",
+    category: "education",
+    badge: "Education Cell",
+    title: "Student Scholarships (ePASS, Jnanabhumi, Overseas Aid) & First-Gen Career Roadmap",
+    summary:
+      "Step-by-step guidance from Intermediate through PhD and international admissions, fee reimbursement, and UPSC/group exam coaching schemes.",
+    keyPoints: [
+      "Telangana ePASS & Dr. B.R. Ambedkar Overseas Vidya Nidhi grants up to ₹20 Lakh.",
+      "Andhra Pradesh Post-Matric Jnanabhumi Vidya & Vasathi Deevena application helpdesk.",
+      "Central PM-AJAY, SHRESHTA, and NSFDC coaching mentorship for first-generation students.",
+    ],
+    actionLabel: "Request Education Aid",
+    actionHref: "/complaints",
+  },
+  {
+    id: "kc-application-tracking",
+    category: "legal",
+    badge: "Privacy & Tracking",
+    title: "Privacy-First Case & Application Tracking: Transparent Action Without Exposing PII",
+    summary:
+      "Whether a student seeks a scholarship, youth seeks job assistance, farmers flag land/crop grievances, or families seek medical support—track exact committee stage privately.",
+    keyPoints: [
+      "Every submission issues a unique Reference ID (e.g., CMP-2026-...) for secure lookup.",
+      "Displays current review stage, assigned committee/unit, and latest official action taken.",
+      "Personal identity details, phone numbers, and medical notes are strictly redacted from public search.",
+    ],
+    actionLabel: "Track an Application Now",
+    actionHref: "/track",
+  },
+  {
+    id: "kc-digital-data-charter",
+    category: "data",
+    badge: "Digital Movement",
+    title: "Mala Community Digital Data Platform: 3-Month TG & AP Registration & Family Protection",
+    summary:
+      "Duplicate-free Aadhaar-verified household enumeration backed by a 24/7 monitoring desk and our free family insurance goal.",
+    keyPoints: [
+      "Legally valid Aadhaar-based census building moral and factual strength in policy dialogues.",
+      "24/7 support team helping rural households collect documents and follow through to closure.",
+      "Committed toward free emergency insurance security for every registered household.",
+    ],
+    actionLabel: "Complete Family Enrollment",
+    actionHref: "/membership",
+  },
+];
 
 export const KEY_ELEMENTS_EN = [
   {
@@ -819,7 +1029,212 @@ export const INITIAL_POLL_EN = {
   options: [] as PollOption[],
 };
 
-export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [];
+export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
+  {
+    id: "gal-simha-garjana-rally-video",
+    type: "video",
+    title: "Mala Mahanadu Mass Rally & Simha Garjana Live Coverage (HD Video)",
+    category: "Videos",
+    thumbnail: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    src: "/sites/malamahanadu/videos/mala-mahanadu-rally.mp4",
+    date: "Dec 2024",
+    description:
+      "Stage address by National President G. Chennaiah and surging community solidarity rally footage.",
+    region: "telangana",
+  },
+  {
+    id: "gal-tankbund-poster",
+    type: "image",
+    title: "Malala Simha Garjana Poster Unveiling at Tank Bund Ambedkar Statue",
+    category: "Rallies",
+    thumbnail: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
+    src: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
+    date: "Dec 1, 2024",
+    description:
+      "Unveiled by G. Chennaiah alongside Dr. Ranjith Kumar Manda, Cheruku Ramchander, Pavan, Mahesh, and Raju Ravi.",
+    region: "telangana",
+  },
+  {
+    id: "gal-jntuh-staff",
+    type: "image",
+    title: "JNTUH Non-Teaching SC Mala Employees Honoring G. Chennaiah",
+    category: "Events",
+    thumbnail: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
+    src: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
+    date: "Dec 2024",
+    description:
+      "Shawl and bouquet felicitation during the JNTUH non-teaching staff grievance interaction with G. Chennaiah & Dr. Manda Ranjith Kumar.",
+    region: "telangana",
+  },
+  {
+    id: "gal-ranabheri-turban",
+    type: "image",
+    title: "National President G. Chennaiah Keynote Address on Public Stage",
+    category: "Leadership",
+    thumbnail: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    src: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    date: "Dec 2024",
+    description:
+      "Clarion call for Mala unity, constitutional rights, and organizational strength.",
+    region: "central",
+  },
+  {
+    id: "gal-ambedkar-garland",
+    type: "image",
+    title: "Floral Tribute at Babasaheb Dr. B.R. Ambedkar Statue",
+    category: "Leadership",
+    thumbnail: "/sites/malamahanadu/media/ambedkar-garland-tribute.jpg",
+    src: "/sites/malamahanadu/media/ambedkar-garland-tribute.jpg",
+    date: "Dec 2024",
+    description:
+      "Mala Mahanadu leadership paying respects at Tank Bund Ambedkar Statue.",
+    region: "central",
+  },
+  {
+    id: "gal-press-club-poster",
+    type: "image",
+    title: "Hyderabad Press Club Media Briefing & Poster Launch",
+    category: "Events",
+    thumbnail: "/sites/malamahanadu/media/press-club-poster-release.jpg",
+    src: "/sites/malamahanadu/media/press-club-poster-release.jpg",
+    date: "Nov 2024",
+    description:
+      "Press conference detailing constitutional demands and state-wide public conventions.",
+    region: "central",
+  },
+  {
+    id: "gal-ranabheri-ranjith",
+    type: "image",
+    title: "State General Secretary Dr. Manda Ranjith Kumar Addressing Youth & Students",
+    category: "Leadership",
+    thumbnail: "/sites/malamahanadu/media/ranabheri-ranjith-speech.jpg",
+    src: "/sites/malamahanadu/media/ranabheri-ranjith-speech.jpg",
+    date: "Dec 2024",
+    description:
+      "Mobilizing students and village coordinators around digital census and educational rights.",
+    region: "telangana",
+  },
+  {
+    id: "gal-public-stage",
+    type: "image",
+    title: "Secunderabad Maha Sabha Stage & Huge Public Turnout",
+    category: "Rallies",
+    thumbnail: "/sites/malamahanadu/media/ranabheri-public-stage.jpg",
+    src: "/sites/malamahanadu/media/ranabheri-public-stage.jpg",
+    date: "Dec 2024",
+    description:
+      "Tens of thousands attending from Telangana and Andhra Pradesh districts.",
+    region: "central",
+  },
+  {
+    id: "gal-statue-group",
+    type: "image",
+    title: "State Committee Group Gathering at Ambedkar Statue",
+    category: "Rallies",
+    thumbnail: "/sites/malamahanadu/media/simha-garjana-statue-group.jpg",
+    src: "/sites/malamahanadu/media/simha-garjana-statue-group.jpg",
+    date: "Dec 1, 2024",
+    description:
+      "Solidarity pledge at Tank Bund following the Simha Garjana poster release.",
+    region: "telangana",
+  },
+  {
+    id: "gal-ts-exec-meet",
+    type: "image",
+    title: "Telangana Executive Committee & 33-District Planning Session",
+    category: "Events",
+    thumbnail: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
+    src: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
+    date: "Nov 2024",
+    description:
+      "State office bearers and district representatives reviewing mobilization goals.",
+    region: "telangana",
+  },
+  {
+    id: "gal-crane-welcome",
+    type: "image",
+    title: "Grand Public Welcome & Cadre Rally Across Districts",
+    category: "Rallies",
+    thumbnail: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
+    src: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
+    date: "Dec 2024",
+    description:
+      "Massive garland reception celebrating community unity across AP & TS.",
+    region: "andhra_pradesh",
+  },
+  {
+    id: "gal-youth-bike-rally",
+    type: "image",
+    title: "Youth Wing Blue-Flag Motorcycle Solidarity Rally",
+    category: "Rallies",
+    thumbnail: "/sites/malamahanadu/media/youth-bike-rally.jpg",
+    src: "/sites/malamahanadu/media/youth-bike-rally.jpg",
+    date: "Dec 2024",
+    description:
+      "Student & Youth Wing volunteers leading Jai Bhim awareness convoys.",
+    region: "central",
+  },
+  {
+    id: "gal-constitution-tribute",
+    type: "image",
+    title: "Constitution Day Pledge & Babasaheb Floral Homage",
+    category: "Events",
+    thumbnail: "/sites/malamahanadu/media/constitution-book-tribute.jpg",
+    src: "/sites/malamahanadu/media/constitution-book-tribute.jpg",
+    date: "Nov 26, 2024",
+    description:
+      "Honoring the Indian Constitution and Dr. B.R. Ambedkar's democratic vision.",
+    region: "central",
+  },
+  {
+    id: "gal-press-chennaiah",
+    type: "image",
+    title: "G. Chennaiah Addressing Media Correspondents at Somajiguda Press Club",
+    category: "Leadership",
+    thumbnail: "/sites/malamahanadu/media/press-club-chennaiah-speech.jpg",
+    src: "/sites/malamahanadu/media/press-club-chennaiah-speech.jpg",
+    date: "Nov 2024",
+    description:
+      "Presenting factual data on SC reservation justice and welfare demands.",
+    region: "central",
+  },
+  {
+    id: "gal-press-team",
+    type: "image",
+    title: "Collective Poster Demonstration by State Leaders",
+    category: "Events",
+    thumbnail: "/sites/malamahanadu/media/press-club-team-posters.jpg",
+    src: "/sites/malamahanadu/media/press-club-team-posters.jpg",
+    date: "Nov 2024",
+    description:
+      "Unified campaign launch by committee leaders at Hyderabad Press Club.",
+    region: "central",
+  },
+  {
+    id: "gal-community-honour",
+    type: "image",
+    title: "Appointment Order & Service Recognition Presentation",
+    category: "Events",
+    thumbnail: "/sites/malamahanadu/media/community-certificate-honour.jpg",
+    src: "/sites/malamahanadu/media/community-certificate-honour.jpg",
+    date: "Dec 2024",
+    description:
+      "Conferring organizational credentials to newly appointed office bearers.",
+    region: "andhra_pradesh",
+  },
+  {
+    id: "gal-roundtable",
+    type: "image",
+    title: "24/7 Support Desk & Legal Aid Strategy Roundtable",
+    category: "Events",
+    thumbnail: "/sites/malamahanadu/media/community-roundtable.jpg",
+    src: "/sites/malamahanadu/media/community-roundtable.jpg",
+    date: "Dec 2024",
+    description:
+      "Planning case review workflows for student, farmer, employment, and welfare petitions.",
+    region: "central",
+  },
+];
 
 export const BANK_DETAILS_EN = {
   bankName: "",

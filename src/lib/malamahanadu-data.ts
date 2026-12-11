@@ -1,5 +1,6 @@
 import type {
   ComplaintRecord,
+  CoreActivityGroup,
   DigitalMovementCharter,
   DistrictPresident,
   DonationRecord,
@@ -8,6 +9,7 @@ import type {
   HeroSlideItem,
   HistoricalAccordionItem,
   KeyLeader,
+  KnowledgeCentreArticle,
   MemberRecord,
   NavMenuItem,
   NewsArticle,
@@ -115,8 +117,8 @@ export const PRIMARY_NAV: NavMenuItem[] = [
     children: [
       { label: "మాల మహానాడు పరిచయం", href: "/about" },
       { label: "డిజిటల్ డేటా & అభివృద్ధి ప్లాట్‌ఫామ్", href: "/#digital-movement" },
-      { label: "లక్ష్యం & ఆశయం", href: "/about#vision-mission" },
-      { label: "ప్రధాన సిద్ధాంతాలు", href: "/about#key-elements" },
+      { label: "లక్ష్యం, ఆశయం & సంక్షిప్తం", href: "/about#vision-mission" },
+      { label: "ప్రధాన కార్యక్రమాలు", href: "/about#core-activities" },
       { label: "చారిత్రక నేపథ్యం", href: "/about#historical-background" },
     ],
   },
@@ -135,7 +137,7 @@ export const PRIMARY_NAV: NavMenuItem[] = [
     children: [
       { label: "ఫోటో & వీడియో గ్యాలరీ", href: "/gallery" },
       { label: "సమాజ వార్తలు", href: "/#news-bulletins" },
-      { label: "ప్రజా అభిప్రాయాలు", href: "/#testimonials" },
+      { label: "మాల అవగాహన & విజ్ఞాన కేంద్రం", href: "/knowledge-centre" },
     ],
   },
   {
@@ -154,33 +156,40 @@ export const PRIMARY_NAV: NavMenuItem[] = [
     href: "/complaints",
     children: [
       { label: "ప్రభుత్వ సంక్షేమ పథకాలు", href: "/#government-schemes" },
-      { label: "ఫిర్యాదు నమోదు", href: "/complaints" },
+      { label: "దరఖాస్తు & సమస్య ట్రాకర్", href: "/track" },
+      { label: "ఫిర్యాదు & సహాయ నమోదు", href: "/complaints" },
+      { label: "మాల అవగాహన & విజ్ఞాన కేంద్రం", href: "/knowledge-centre" },
       { label: "విరాళాలు & సహాయం", href: "/donations" },
-      { label: "జిల్లా సహాయ కేంద్రం", href: "/district-persons" },
     ],
   },
-  { label: "విరాళాలు", href: "/donations" },
+  { label: "ట్రాకర్", href: "/track" },
   { label: "అడ్మిన్", href: "/admin-login" },
 ];
 
 export const TICKER_HEADLINES: { id: string; label: string; href: string }[] = [
   {
+    id: "simha-garjana-ticker",
+    label:
+      "“మాలల సింహ గర్జన” పోస్టర్ ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం వద్ద జాతీయ అధ్యక్షులు జి. చెన్నయ్య చేతుల మీదుగా ఆవిష్కరణ — సికింద్రాబాద్ పరేడ్ గ్రౌండ్ మహాసభకు పిలుపు",
+    href: "/#news-bulletins",
+  },
+  {
+    id: "adilabad-ticker",
+    label:
+      "“మాలలు మరో ఉద్యమానికి సిద్ధం కావాలి” — ఆదిలాబాద్ ఉమ్మడి జిల్లా సమావేశంలో ఎమ్మెల్యే డా. వివేక్ వెంకటస్వామి & జి. చెన్నయ్య పిలుపు",
+    href: "/#news-bulletins",
+  },
+  {
+    id: "jntuh-ticker",
+    label:
+      "జేఎన్‌టీయూహెచ్ నాన్‌టీచింగ్ ఎస్సీ మాల ఉద్యోగులతో జి. చెన్నయ్య & డా. మంద రంజిత్ కుమార్ సమావేశం — సమస్యల పరిష్కారానికి భరోసా",
+    href: "/#news-bulletins",
+  },
+  {
     id: "ddp-t1",
     label:
-      "మాల జాతి డేటా & అభివృద్ధి డిజిటల్ ప్లాట్‌ఫామ్ — TG & AP వ్యాప్తంగా 3 నెలల ఆధార్-ఆధారిత సంపూర్ణ డేటా రిజిస్ట్రేషన్ ఉద్యమం",
+      "మాల జాతి డేటా & అభివృద్ధి డిజిటల్ ప్లాట్‌ఫామ్ — TG & AP వ్యాప్తంగా 3 నెలల ఆధార్-ఆధారిత సంపూర్ణ డేటా రిజిస్ట్రేషన్ & 24/7 సపోర్ట్",
     href: "/#digital-movement",
-  },
-  {
-    id: "ddp-t2",
-    label:
-      "గ్రామాల సమస్యల పరిష్కారానికి 24/7 మానిటరింగ్ & సపోర్ట్ టీమ్ — తక్షణ నమోదు, డాక్యుమెంట్స్ సేకరణ & తుది పరిష్కారం",
-    href: "/complaints",
-  },
-  {
-    id: "ddp-t3",
-    label:
-      "నమోదైన ప్రతి కుటుంబానికి ఉచిత ఇన్సూరెన్స్ పాలసీ లక్ష్యం & ఫస్ట్ జనరేషన్ విద్యార్థుల కోసం ఎడ్యుకేషన్ సెల్",
-    href: "/membership",
   },
 ];
 
@@ -231,13 +240,70 @@ export const HERO_SLIDES: HeroSlideItem[] = [
 
 export const NEWS_ARTICLES: NewsArticle[] = [
   {
+    id: "simha-garjana-poster-release",
+    slug: "malala-simha-garjana-poster-release-tankbund",
+    title: "“మాలల సింహ గర్జన” పోస్టర్ ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం వద్ద ఆవిష్కరణ — సికింద్రాబాద్ పరేడ్ గ్రౌండ్ సభకు పిలుపు",
+    category: "మహాసభ ప్రకటన",
+    categoryColor: "red",
+    date: "డిసెంబర్ 1, 2024",
+    image: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
+    excerpt:
+      "సికింద్రాబాద్ పరేడ్ గ్రౌండ్‌లో జరగబోయే సభ సందర్భంగా ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం వద్ద జి. చెన్నయ్య గారి చేతుల మీదుగా పోస్టర్ ఆవిష్కరణ.",
+    body: [
+      "“మాలల సింహ గర్జన” పోస్టర్‌ను డిసెంబర్ 1, 2024న హైదరాబాదులోని సికింద్రాబాద్ పరేడ్ గ్రౌండ్‌లో జరగబోయే సభ సందర్భంగా ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం దగ్గర ఎస్సీ వర్గీకరణ వ్యతిరేక పోరాట సమితి ఛైర్మన్ జి. చెన్నయ్య గారి చేతుల మీదుగా విడుదల చేశారు.",
+      "ఈ సభ మాలల ఆత్మగౌరవ సభకు ప్రతిబింబంగా ఉంటుందని జి. చెన్నయ్య గారు అన్నారు. గ్రామం, మండలం, పట్టణం, జిల్లా స్థాయిలో ప్రజలు తండోపతండాలుగా తరలిరావాలని ఆయన పిలుపునిచ్చారు. మాల సమాజ హక్కులు, గౌరవం మరియు సమానత్వం కోసం ఈ సభ ముఖ్యమైన వేదికగా నిలుస్తుందని వ్యాఖ్యానించారు.",
+      "ఈ కార్యక్రమంలో కో ఛైర్మన్ డా. రంజిత్ కుమార్ మంద, చేరుకు రాంచందర్, పవన్, మహేష్ మరియు రాజు రవి గారు పాల్గొన్నారు. ఈ సభ ఎస్సీ వర్గీకరణకు వ్యతిరేకంగా జరుగుతున్న పోరాటంలో భాగంగా ఏర్పాటు చేశారు.",
+    ],
+    author: "మాల మహానాడు మీడియా విభాగం",
+    featured: true,
+    region: "telangana",
+  },
+  {
+    id: "jntuh-non-teaching-meeting",
+    slug: "jntuh-non-teaching-sc-mala-employees-meeting",
+    title: "జేఎన్‌టీయూహెచ్ నాన్‌టీచింగ్ ఎస్సీ మాల ఉద్యోగులతో జి. చెన్నయ్య గారి సమావేశం & శాలువాతో సత్కారం",
+    category: "ఉద్యోగ సంఘాలు",
+    categoryColor: "blue",
+    date: "డిసెంబర్ 2024",
+    image: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
+    excerpt:
+      "జేఎన్‌టీయూహెచ్‌లోని ఎస్సీ మాల ఉద్యోగుల సమస్యలను తెలుసుకుని పరిష్కారానికి హామీ ఇచ్చిన జి. చెన్నయ్య & రాష్ట్ర ప్రధాన కార్యదర్శి మంద రంజిత్ కుమార్.",
+    body: [
+      "జేఎన్‌టీయూహెచ్ నాన్‌టీచింగ్ ఉద్యోగులతో ఎస్సీ డివిజన్ పోరాట సమితి చైర్మన్ మరియు మాల మహానాడు జాతీయ అధ్యక్షుడు జి. చెన్నయ్య గారు సమావేశమయ్యారు. ఈ సందర్భంగా జేఎన్‌టీయూహెచ్‌లోని ఎస్సీ మాల ఉద్యోగులు ఎదుర్కొంటున్న సమస్యలను తెలుసుకుని, వాటి పరిష్కారానికి చర్యలు తీసుకుంటామని హామీ ఇచ్చారు.",
+      "డిసెంబర్ 1న నిర్వహించిన మాలల సింహ గర్జన సభకు జేఎన్‌టీయూహెచ్ నాన్‌టీచింగ్ మాల ఉద్యోగులందరూ హాజరై సమగ్ర మద్దతు అందించాలని కోరగా ఉద్యోగ సంఘ ప్రతినిధులు సంపూర్ణ మద్దతు ప్రకటించారు.",
+      "సమావేశం చివర్లో నాన్‌టీచింగ్ ఉద్యోగులు జి. చెన్నయ్య గారిని శాలువాతో సత్కరించి బొకే అందజేశారు. ఈ కార్యక్రమంలో కో ఛైర్మన్ మరియు మాల మహానాడు రాష్ట్ర ప్రధాన కార్యదర్శి డా. మంద రంజిత్ కుమార్ గారు పాల్గొన్నారు.",
+    ],
+    author: "JNTUH - JAC & మాల మహానాడు",
+    featured: true,
+    region: "telangana",
+  },
+  {
+    id: "adilabad-vivek-venkataswamy-meeting",
+    slug: "adilabad-district-mala-associations-meeting-vivek-venkataswamy",
+    title: "మాలలు మరో ఉద్యమానికి సిద్ధం కావాలి — ఆదిలాబాద్ ఉమ్మడి జిల్లా సమావేశంలో ఎమ్మెల్యే డా. వివేక్ వెంకటస్వామి & జి. చెన్నయ్య",
+    category: "రాజ్యాంగ రక్షణ",
+    categoryColor: "red",
+    date: "డిసెంబర్ 2024",
+    image: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    excerpt:
+      "ఆదిలాబాద్ మాల సంక్షేమభవన్‌లో కొప్పుల రమేష్ అధ్యక్షతన ఉమ్మడి జిల్లా మాల సంఘాల విస్తృత సమావేశం — రాజ్యాంగ పరిరక్షణకు ఐక్యతా పిలుపు.",
+    body: [
+      "భారత రాజ్యాంగానికి వ్యతిరేకంగా జరిగే ఎలాంటి చర్యలను అంబేద్కర్ వాదులైన మాలలు ఉపేక్షించబోరని చెన్నూరు శాసనసభ్యులు డాక్టర్ గడ్డం వివేక్ వెంకటస్వామి పేర్కొన్నారు. ఆదిలాబాద్‌లోని మాల సంక్షేమభవన్‌లో జరిగిన ఉమ్మడి ఆదిలాబాద్ జిల్లా మాల సంఘాల విస్తృత స్థాయి సమావేశంలో ముఖ్య అతిథిగా పాల్గొని, దేశంలో దళితులను విచ్ఛిన్నం చేసే కుట్రలను ఎదుర్కోవటానికి మనమంతా ఒక్కటై సిద్ధంగా ఉండాలని పిలుపునిచ్చారు.",
+      "మాల మహానాడు జాతీయ అధ్యక్షులు, జేఏసీ చైర్మన్ జి. చెన్నయ్య గారు మాట్లాడుతూ — మాలల ఐక్యత, హక్కుల కోసం వివేక్ గారి నాయకత్వంలో సింహగర్జన సభను విజయవంతంగా నిర్వహించుకున్నామని, అంబేద్కర్ గారికి తగిన గౌరవం మరియు ఇచ్చిన హామీల అమలు కోసం కేంద్ర ప్రభుత్వాన్ని ప్రశ్నించాలని సూచించారు.",
+      "కొప్పుల రమేష్ అధ్యక్షతన జరిగిన ఈ సమావేశంలో కన్వీనర్ సర్వయ్య, వర్కింగ్ చైర్మన్లు బూరుగుల వెంకటేశ్వర్లు, పిల్లి బాలరాజు, గోపోజు రమేష్, ఎం. లక్ష్మీనారాయణ, ఎం. భాస్కర్, రవి, మేకల మల్లన్న, డా. రంజిత్ కుమార్ తదితరులు పాల్గొని ప్రసంగించారు.",
+    ],
+    author: "ఉమ్మడి ఆదిలాబాద్ మాల సంఘాలు",
+    featured: true,
+    region: "telangana",
+  },
+  {
     id: "ddp-launch",
     slug: "mala-community-digital-data-development-platform",
     title: "మాల జాతి డేటా & అభివృద్ధి డిజిటల్ ప్లాట్‌ఫామ్ ప్రారంభం — ప్రతి గ్రామం, ప్రతి కుటుంబం నమోదు",
     category: "డిజిటల్ ఉద్యమం",
     categoryColor: "blue",
     date: "డిసెంబర్ 11, 2026",
-    image: SITE_ASSETS.ranjithKumar,
+    image: "/sites/malamahanadu/media/press-media-ranjith.jpg",
     excerpt:
       "మన జాతి డేటా ఎవరో ఇస్తారు అని ఎదురు చూడకుండా, మన డేటాను మనమే ప్రామాణికంగా, నిజాయితీగా, వ్యవస్థబద్ధంగా సేకరించేందుకు ప్రతి గ్రామానికి ప్రత్యక్ష డిజిటల్ వేదిక.",
     body: [
@@ -256,7 +322,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "3 నెలల లక్ష్యం",
     categoryColor: "gold",
     date: "డిసెంబర్ 11, 2026",
-    image: SITE_ASSETS.gathering1,
+    image: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
     excerpt:
       "గ్రామాల వారీగా ప్రణాళిక, స్థానిక ప్రతినిధుల సమన్వయం & కేంద్ర స్థాయి డిజిటల్ మానిటరింగ్‌తో మన జాతి చరిత్రలో తొలిసారి సంపూర్ణ డేటా రిజిస్ట్రేషన్.",
     body: [
@@ -274,12 +340,12 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "24/7 సపోర్ట్",
     categoryColor: "red",
     date: "డిసెంబర్ 11, 2026",
-    image: SITE_ASSETS.gathering2,
+    image: "/sites/malamahanadu/media/community-roundtable.jpg",
     excerpt:
       "రోజూ 24 గంటలు అందుబాటులో ఉండే ప్రత్యేక బృందం — సభ్యుల సమస్యల నమోదు, స్పష్టమైన మార్గదర్శనం, అవసరమైతే డాక్యుమెంట్స్‌ను ప్రత్యక్షంగా సేకరించి ముగింపు వరకు ఫాలో-అప్.",
     body: [
       "ప్రత్యేకంగా ఏర్పాటు చేసిన 24/7 మానిటరింగ్ & సపోర్ట్ టీమ్ గ్రామీణ మరియు పట్టణ ప్రాంతాలలోని జాతి సభ్యుల సమస్యలను నమోదు చేస్తుంది.",
-      "ప్రతి సమస్య పరిష్కారానికి స్పష్టమైన మార్గదర్శనం అందిస్తూ, అవసరమైతే సంబంధిత డాక్యుమెంట్స్‌ను ప్రత్యక్షంగా సేకరించి ప్రతి కేస్‌కు ఫాలో-అప్ & తుది ముగింపు వచ్చేవరకు కృషి చేస్తుంది.",
+      "ప్రతి దరఖాస్తు ఎక్కడ ఉంది, ఎవరు పరిశీలిస్తున్నారు, ఏ చర్య తీసుకున్నారు అనే వివరాలు వ్యక్తిగత గోప్యతతో వెబ్‌సైట్‌లో ట్రాక్ చేయవచ్చు.",
     ],
     author: "24/7 మానిటరింగ్ & సపోర్ట్ టీమ్",
     featured: false,
@@ -292,7 +358,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "అభివృద్ధి & విద్య",
     categoryColor: "green",
     date: "డిసెంబర్ 11, 2026",
-    image: SITE_ASSETS.pillarEducation,
+    image: "/sites/malamahanadu/media/community-certificate-honour.jpg",
     excerpt:
       "రిజిస్ట్రేషన్ అయిన ప్రతి కుటుంబానికి ఆర్థిక భద్రత & అత్యవసర రక్షణగా ఉచిత ఇన్సూరెన్స్ లక్ష్యం, విద్యార్థులకు స్కాలర్‌షిప్ & కెరీర్ మార్గదర్శనం.",
     body: [
@@ -302,6 +368,24 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     author: "ఎడ్యుకేషన్ & సంక్షేమ విభాగం",
     featured: false,
     region: "central",
+  },
+  {
+    id: "ap-mobilization-drive",
+    slug: "andhra-pradesh-coastal-rayalaseema-unity-drive",
+    title: "ఆంధ్రప్రదేశ్ జిల్లాల సదస్సు: కోస్తా & రాయలసీమలో సభ్యత్వం, స్కాలర్‌షిప్ సహాయం & గ్రామ స్థాయి కమిటీల విస్తరణ",
+    category: "ఆంధ్రప్రదేశ్",
+    categoryColor: "green",
+    date: "డిసెంబర్ 2026",
+    image: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
+    excerpt:
+      "ఆంధ్రప్రదేశ్‌లోని అన్ని జిల్లాలలో కుటుంబ రిజిస్ట్రేషన్, విద్యార్థుల విదేశీ విద్యాధివెన సహాయం మరియు SC కార్పొరేషన్ రుణాల మార్గదర్శకత్వం.",
+    body: [
+      "ఆంధ్రప్రదేశ్ రాష్ట్రవ్యాప్తంగా కోస్తా మరియు రాయలసీమ జిల్లాలలో గ్రామ, మండల స్థాయిలో మాల మహానాడు కమిటీలు మరింత బలోపేతమవుతున్నాయి.",
+      "విద్యార్థుల ఫీజు రీయింబర్స్‌మెంట్, రైతు సహాయం మరియు ఉపాధి సమస్యలను ప్రజా సేవా పోర్టల్ ద్వారా నేరుగా నమోదు చేసి ట్రాక్ చేయవచ్చు.",
+    ],
+    author: "ఆంధ్రప్రదేశ్ మాల మహానాడు విభాగం",
+    featured: false,
+    region: "andhra_pradesh",
   },
 ];
 
@@ -713,21 +797,147 @@ export const DIGITAL_MOVEMENT_CHARTER: DigitalMovementCharter = {
 export const VISION_MISSION = {
   aboutHeading: "మాల సమాజ పరిచయం",
   aboutDescription:
-    "మాల సమాజం ఆంధ్రప్రదేశ్ మరియు తెలంగాణ రాష్ట్రాలలో ప్రధానంగా నివసించే షెడ్యూల్డ్ కులాల (SC) వర్గాలలో ఒకటి. చారిత్రకంగా సామాజిక అసమానతలు మరియు ఆర్థిక వెనుకబాటుతనాన్ని ఎదుర్కొన్నప్పటికీ, కాలక్రమేణా విద్య, ప్రభుత్వ ఉద్యోగాలు, రాజకీయాలు మరియు వివిధ వృత్తిపరమైన రంగాలలో మాల సమాజం గణనీయమైన పురోగతి సాధించింది.",
-  orgHeading: "మాల మహానాడు గురించి",
+    "తెలంగాణ మరియు ఆంధ్రప్రదేశ్ రాష్ట్రాలలో అత్యధిక జనాభా కలిగిన ప్రధాన షెడ్యూల్డ్ కులాలలో మాల సమాజం ఒకటి. రాజ్యాంగ హక్కులు, విద్య, ఆత్మగౌరవం మరియు సామాజిక న్యాయం కోసం నిరంతరం పోరాడుతున్న చైతన్యవంతమైన సమాజం.",
+  orgHeading: "మాల మహానాడు",
   orgDescription:
-    "మాల మహానాడు మాల సమాజ సంక్షేమం మరియు సాధికారత కోసం అంకితమైన ప్రముఖ సామాజిక సంస్థ. సామాజిక న్యాయం, విద్య మరియు ఆర్థికాభివృద్ధిని ప్రోత్సహించే దార్శనికతతో స్థాపించబడిన మా సంస్థ, తెలంగాణ మరియు ఆంధ్రప్రదేశ్ వ్యాప్తంగా సమాజ సభ్యుల హక్కుల సాధనలో ముందుంది.",
+    "Mala Mahanadu — మాలా సమాజం యొక్క గౌరవం, హక్కులు, అభివృద్ధి కోసం నిరంతరం పోరాడే ఒక బలమైన ప్రజా ఉద్యమ సంస్థ. సమానత్వం, విద్య, న్యాయం, రాజకీయ శక్తి — ఇవే మా విలువలు. సంఘటిత పోరాటమే మాలా సమాజ భవిష్యత్‌ను తీర్చిదిద్దుతుంది.",
   vision: {
-    title: "లక్ష్యం (Vision)",
+    title: "దృష్టి (Vision)",
     description:
-      "వివక్ష మరియు సామాజిక అడ్డంకులు లేకుండా మాల సమాజ సభ్యులందరూ తమ రాజ్యాంగ హక్కులను పూర్తిగా పొందుతూ ఆత్మగౌరవంతో జీవించే న్యాయమైన, సమానత్వ సమాజాన్ని నిర్మించడం.",
+      "సమానత్వం, సామాజిక న్యాయం, రాజ్యాంగ విలువలు కలిగిన భారతదేశ నిర్మాణం. మాల సమాజం ప్రతి వ్యక్తి తన ప్రతిభను వికసింపజేసుకునేలా, విద్య, ఉపాధి, రాజకీయ శక్తి, సామాజిక గౌరవం వంటి అన్ని రంగాలలో సమాన అవకాశాలు కలిగిన బలోపేతమైన సమాజం నిర్మించడం మా దృష్టి.",
   },
   mission: {
-    title: "ఆశయం (Mission)",
+    title: "మిషన్ / లక్ష్యం (Mission)",
     description:
-      "సమిష్టి కార్యాచరణ, ప్రజా చైతన్యం ద్వారా మాల సమాజాన్ని సంఘటితం చేస్తూ, ప్రతి సభ్యునికీ నాణ్యమైన విద్య, ఆర్థిక సాధికారత మరియు సామాజిక న్యాయం అందించడం.",
+      "మాలా సమాజానికి రాజ్యాంగపరమైన హక్కులు, రిజర్వేషన్లు, సమాన అవకాశాల కోసం నిరంతర పోరాటం చేస్తూ, విద్య, ఉపాధి, నైపుణ్యాభివృద్ధి మరియు బహుజన ఐక్యత ద్వారా ప్రజాస్వామ్యాన్ని రక్షించడం.",
   },
+  missionPoints: [
+    "మాలా సమాజానికి రాజ్యాంగపరమైన హక్కులు, రిజర్వేషన్లు, సమాన అవకాశాల కోసం నిరంతర పోరాటం.",
+    "విద్య, ఉపాధి, నైపుణ్యాభివృద్ధి ద్వారా యువతను శక్తివంతం చేయడం.",
+    "అన్యాయాలపై, అసమానతలపై, వంచనలపై ప్రజాస్వరం బలంగా వినిపించడం.",
+    "సమాజాన్ని రాజకీయంగా, ఆర్థికంగా, సామాజికంగా సంఘటితం చేసి అభివృద్ధి దిశగా నడిపించడం.",
+    "SC విషయాలలో, ముఖ్యంగా మాలా వర్గ సమస్యలపై ప్రభుత్వాలకు స్పష్టమైన ప్రతిపాదనలు ఇచ్చి పరిష్కారాలు సాధించడం.",
+    "బహుజన ఉద్యమాలను బలోపేతం చేసి, ప్రజాస్వామ్యాన్ని రక్షించడం.",
+  ],
+  summaryTitle: "సంక్షిప్తం (Summary)",
+  summaryDescription:
+    "Mala Mahanadu — మాలా సమాజం యొక్క గౌరవం, హక్కులు, అభివృద్ధి కోసం నిరంతరం పోరాడే ఒక బలమైన ప్రజా ఉద్యమ సంస్థ. సమానత్వం, విద్య, న్యాయం, రాజకీయ శక్తి — ఇవే మా విలువలు. సంఘటిత పోరాటమే మాలా సమాజ భవిష్యత్‌ను తీర్చిదిద్దుతుంది.",
 };
+
+export const CORE_ACTIVITIES: CoreActivityGroup[] = [
+  {
+    id: "awareness-movements",
+    badge: "01",
+    title: "అవగాహన & ఉద్యమాలు",
+    bullets: [
+      "రాజ్యాంగ హక్కులు, రిజర్వేషన్లు, సామాజిక న్యాయం అంశాలపై అవగాహన కార్యక్రమాలు",
+      "ధర్నాలు, భారీ సభలు, ర్యాలీలు, ప్రజా డిమాండ్ కార్యక్రమాలు",
+      "వివక్ష, అన్యాయం, అక్రమాలపై వెంటనే స్పందించడం",
+    ],
+  },
+  {
+    id: "education-youth",
+    badge: "02",
+    title: "విద్య & యువ శక్తివికాసం",
+    bullets: [
+      "స్టూడెంట్ వింగ్ ద్వారా విద్యా మార్గదర్శకత్వం",
+      "స్కాలర్‌షిప్, కోచింగ్, కెరీర్ గైడెన్స్ కార్యకలాపాలు",
+      "యువజన సమాఖ్య కార్యకలాపాలు",
+    ],
+  },
+  {
+    id: "social-service",
+    badge: "03",
+    title: "సామాజిక సేవ కార్యక్రమాలు",
+    bullets: [
+      "ఆరోగ్యం, ఉపాధి, నైపుణ్యాభివృద్ధి శిబిరాలు",
+      "పేద & వెనుకబడిన కుటుంబాలకు సహాయం",
+      "మహిళల శక్తివికాస కార్యక్రమాలు",
+    ],
+  },
+  {
+    id: "legal-battles",
+    badge: "04",
+    title: "చట్టబద్ధ పోరాటాలు",
+    bullets: [
+      "కోర్టు కేసులు, ప్రతిపాదనలు, ప్రభుత్వాలకు మేమోరాండం",
+      "SC రిజర్వేషన్లు, విద్య-ఉపాధి న్యాయం, భూ హక్కుల కోసం చట్టపరమైన చర్యలు",
+    ],
+  },
+  {
+    id: "organizational-building",
+    badge: "05",
+    title: "సంఘటిత నిర్మాణం",
+    bullets: [
+      "రాష్ట్ర, జిల్లా, మండల, గ్రామ స్థాయిలో మోబిలైజేషన్",
+      "సభ్యత్వ డ్రైవ్‌లు",
+      "సమాజ పెద్దలు, యువత, మహిళలతో సమన్వయం",
+    ],
+  },
+];
+
+export const KNOWLEDGE_CENTRE_ARTICLES: KnowledgeCentreArticle[] = [
+  {
+    id: "kc-constitutional-rights",
+    category: "rights",
+    badge: "రాజ్యాంగ హక్కులు",
+    title: "SC రాజ్యాంగ పరిరక్షణలు, అధికరణాలు 15, 16, 17, 338 & వర్గీకరణ పై అవగాహన",
+    summary:
+      "భారత రాజ్యాంగం ఎస్సీ సమాజానికి కల్పించిన విద్య, ఉపాధి రిజర్వేషన్లు, అంటరానితన నిషేధం మరియు జాతీయ ఎస్సీ కమిషన్ రక్షణలపై పూర్తి మార్గదర్శి.",
+    keyPoints: [
+      "అధికరణం 15(4) & 16(4): ఉన్నత విద్య మరియు ప్రభుత్వ ఉద్యోగాల్లో సమాన ప్రాతినిధ్యం.",
+      "SC/ST (PoA) చట్టం 1989: కుల వివక్ష మరియు అట్రాసిటీ కేసుల్లో తక్షణ FIR & రక్షణ హక్కు.",
+      "ఎస్సీ వర్గీకరణ అంశంలో జనాభా గణాంకాలు మరియు రాజ్యాంగ న్యాయం కోసం సంఘటిత పోరాటం.",
+    ],
+    actionLabel: "ఫిర్యాదు & న్యాయ సహాయం",
+    actionHref: "/complaints",
+  },
+  {
+    id: "kc-education-cell",
+    category: "education",
+    badge: "ఎడ్యుకేషన్ సెల్",
+    title: "విద్యార్థుల స్కాలర్‌షిప్‌లు (ePASS, జ్ఞానభూమి, విదేశీ విద్యాధివెన) & కెరీర్ ప్లానింగ్",
+    summary:
+      "ఫస్ట్ జనరేషన్ విద్యార్థులు, ఇంటర్ నుండి పీహెచ్‌డీ మరియు విదేశీ విద్య వరకు పొందగల ప్రభుత్వ ఫీజు రీయింబర్స్‌మెంట్ మరియు స్కాలర్‌షిప్ వివరాలు.",
+    keyPoints: [
+      "తెలంగాణ ePASS & అంబేద్కర్ ఓవర్సీస్ విద్యా నిధి ద్వారా ₹20 లక్షల వరకు విదేశీ విద్యా సహాయం.",
+      "ఆంధ్రప్రదేశ్ పోస్ట్-మెట్రిక్ Jnanabhumi విద్యా దీవెన / వసతి దీవెన దరఖాస్తు సహాయం.",
+      "కేంద్ర PM-AJAY, SHRESHTA & NSFDC కోచింగ్ మరియు ఫస్ట్-జెన్ మెంటర్‌షిప్.",
+    ],
+    actionLabel: "స్కాలర్‌షిప్ సహాయం అడగండి",
+    actionHref: "/complaints",
+  },
+  {
+    id: "kc-application-tracking",
+    category: "legal",
+    badge: "గోప్యత & ట్రాకింగ్",
+    title: "దరఖాస్తు & సమస్యల ట్రాకింగ్ విధానం — వ్యక్తిగత వివరాలు బహిర్గతం కాకుండా పూర్తి సమాచారం",
+    summary:
+      "విద్యార్థి స్కాలర్‌షిప్, నిరుద్యోగి ఉద్యోగ సహాయం, రైతు వ్యవసాయ సమస్య లేదా వైద్య సహాయం కోరినప్పుడు దరఖాస్తు స్థితిని గోప్యంగా తనిఖీ చేసే విధానం.",
+    keyPoints: [
+      "ప్రతి దరఖాస్తుకు ప్రత్యేక రిఫరెన్స్ ఐడీ (ఉదా: CMP-2026-...) కేటాయించబడుతుంది.",
+      "మీ దరఖాస్తు ఎక్కడ ఉంది, ఏ విభాగం/కమిటీ పరిశీలిస్తోంది, ఏ చర్య తీసుకున్నారనే వివరాలు మాత్రమే కనిపిస్తాయి.",
+      "వైద్య వివరాలు, ఫోన్, చిరునామా, పేరు వంటి వ్యక్తిగత సమాచారం పబ్లిక్‌గా ఎప్పటికీ ప్రదర్శించబడదు.",
+    ],
+    actionLabel: "ఇప్పుడే దరఖాస్తు ట్రాక్ చేయండి",
+    actionHref: "/track",
+  },
+  {
+    id: "kc-digital-data-charter",
+    category: "data",
+    badge: "డిజిటల్ ఉద్యమం",
+    title: "మాల జాతి డేటా & అభివృద్ధి డిజిటల్ ప్లాట్‌ఫామ్ — 3 నెలల TG & AP గ్రామ స్థాయి డ్రైవ్",
+    summary:
+      "ప్రతి గ్రామం నుండి ఆధార్-ఆధారిత నకిలీ లేని కుటుంబ నమోదు, 24/7 మానిటరింగ్ సపోర్ట్ టీమ్ మరియు ఉచిత కుటుంబ ఇన్సూరెన్స్ లక్ష్యం.",
+    keyPoints: [
+      "ఆధార్ ఆధారిత నమోదుతో డూప్లికేషన్ నివారణ మరియు ప్రభుత్వ చర్చలకు చట్టబద్ధ డేటా బలం.",
+      "24/7 మానిటరింగ్ బృందం ద్వారా గ్రామీణ ప్రాంతాల డాక్యుమెంట్స్ సేకరణ & కేస్ ఫాలో-అప్.",
+      "నమోదైన ప్రతి కుటుంబానికి ఆర్థిక భద్రత & అత్యవసర రక్షణగా ఉచిత ఇన్సూరెన్స్ పాలసీ లక్ష్యం.",
+    ],
+    actionLabel: "కుటుంబ సభ్యత్వ నమోదు",
+    actionHref: "/membership",
+  },
+];
 
 export const KEY_ELEMENTS = [
   {
@@ -845,7 +1055,212 @@ export const INITIAL_POLL = {
   options: [] as PollOption[],
 };
 
-export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [];
+export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
+  {
+    id: "gal-simha-garjana-rally-video",
+    type: "video",
+    title: "మాల మహానాడు మహాసభ & సింహ గర్జన ప్రత్యక్ష దృశ్య ప్రసారం (HD వీడియో)",
+    category: "వీడియోలు",
+    thumbnail: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    src: "/sites/malamahanadu/videos/mala-mahanadu-rally.mp4",
+    date: "డిసెంబర్ 2024",
+    description:
+      "హైదరాబాద్ మహాసభ వేదికపై జాతీయ అధ్యక్షులు జి. చెన్నయ్య ప్రసంగం మరియు వేలాదిగా తరలివచ్చిన సమాజ శ్రేణుల ప్రత్యక్ష వీడియో.",
+    region: "telangana",
+  },
+  {
+    id: "gal-tankbund-poster",
+    type: "image",
+    title: "ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం వద్ద “మాలల సింహ గర్జన” పోస్టర్ ఆవిష్కరణ",
+    category: "సభలు",
+    thumbnail: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
+    src: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
+    date: "డిసెంబర్ 1, 2024",
+    description:
+      "జి. చెన్నయ్య గారి చేతుల మీదుగా డా. రంజిత్ కుమార్ మంద, చేరుకు రాంచందర్, పవన్, మహేష్, రాజు రవి సమక్షంలో పోస్టర్ విడుదల.",
+    region: "telangana",
+  },
+  {
+    id: "gal-jntuh-staff",
+    type: "image",
+    title: "జేఎన్‌టీయూహెచ్ నాన్‌టీచింగ్ ఎస్సీ మాల ఉద్యోగుల శాలువా సత్కారం",
+    category: "కార్యక్రమాలు",
+    thumbnail: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
+    src: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
+    date: "డిసెంబర్ 2024",
+    description:
+      "సమావేశంలో జి. చెన్నయ్య గారిని శాలువా మరియు బొకేతో సత్కరించిన JNTUH మాల ఉద్యోగ ప్రతినిధులు.",
+    region: "telangana",
+  },
+  {
+    id: "gal-ranabheri-turban",
+    type: "image",
+    title: "మహాసభ వేదికపై సంప్రదాయ తలపాగాతో జి. చెన్నయ్య గారి ఆవేశపూరిత ప్రసంగం",
+    category: "నాయకత్వం",
+    thumbnail: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    src: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    date: "డిసెంబర్ 2024",
+    description:
+      "మాలల ఐక్యత, రాజ్యాంగ పరిరక్షణ మరియు ఆత్మగౌరవ పోరాటంపై జాతీయ అధ్యక్షులు జి. చెన్నయ్య గారి ప్రసంగం.",
+    region: "central",
+  },
+  {
+    id: "gal-ambedkar-garland",
+    type: "image",
+    title: "డా. బి.ఆర్. అంబేద్కర్ విగ్రహానికి పూలమాల వేసి నివాళులర్పిస్తున్న నాయకులు",
+    category: "నాయకత్వం",
+    thumbnail: "/sites/malamahanadu/media/ambedkar-garland-tribute.jpg",
+    src: "/sites/malamahanadu/media/ambedkar-garland-tribute.jpg",
+    date: "డిసెంబర్ 2024",
+    description:
+      "ట్యాంక్ బండ్ వద్ద బాబాసాహెబ్ విగ్రహానికి పూలమాల నివాళి.",
+    region: "central",
+  },
+  {
+    id: "gal-press-club-poster",
+    type: "image",
+    title: "హైదరాబాద్ ప్రెస్ క్లబ్‌లో మీడియా సమావేశం & పోస్టర్ ఆవిష్కరణ",
+    category: "కార్యక్రమాలు",
+    thumbnail: "/sites/malamahanadu/media/press-club-poster-release.jpg",
+    src: "/sites/malamahanadu/media/press-club-poster-release.jpg",
+    date: "నవంబర్ 2024",
+    description:
+      "సమాజ హక్కులు మరియు మహాసభ సన్నాహకాలపై జి. చెన్నయ్య గారి ప్రెస్ మీట్.",
+    region: "central",
+  },
+  {
+    id: "gal-ranabheri-ranjith",
+    type: "image",
+    title: "మాలల రణభేరి వేదికపై రాష్ట్ర ప్రధాన కార్యదర్శి డా. మంద రంజిత్ కుమార్ ప్రసంగం",
+    category: "నాయకత్వం",
+    thumbnail: "/sites/malamahanadu/media/ranabheri-ranjith-speech.jpg",
+    src: "/sites/malamahanadu/media/ranabheri-ranjith-speech.jpg",
+    date: "డిసెంబర్ 2024",
+    description:
+      "విద్యార్థులు, యువత మరియు గ్రామ స్థాయి డిజిటల్ డేటా సమీకరణపై డా. రంజిత్ కుమార్ ప్రసంగం.",
+    region: "telangana",
+  },
+  {
+    id: "gal-public-stage",
+    type: "image",
+    title: "సికింద్రాబాద్ మహాసభ — విశాలమైన సభా వేదిక & జనసందోహం",
+    category: "సభలు",
+    thumbnail: "/sites/malamahanadu/media/ranabheri-public-stage.jpg",
+    src: "/sites/malamahanadu/media/ranabheri-public-stage.jpg",
+    date: "డిసెంబర్ 2024",
+    description:
+      "రాష్ట్రం నలుమూలల నుండి తరలివచ్చిన ప్రజలతో కిక్కిరిసిన సభా ప్రాంగణం.",
+    region: "central",
+  },
+  {
+    id: "gal-statue-group",
+    type: "image",
+    title: "ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం వద్ద నాయకుల సమగ్ర బృంద చిత్రం",
+    category: "సభలు",
+    thumbnail: "/sites/malamahanadu/media/simha-garjana-statue-group.jpg",
+    src: "/sites/malamahanadu/media/simha-garjana-statue-group.jpg",
+    date: "డిసెంబర్ 1, 2024",
+    description:
+      "సింహ గర్జన పోస్టర్ ఆవిష్కరణ కార్యక్రమంలో పాల్గొన్న రాష్ట్ర, జిల్లా కమిటీ సభ్యులు.",
+    region: "telangana",
+  },
+  {
+    id: "gal-ts-exec-meet",
+    type: "image",
+    title: "తెలంగాణ రాష్ట్ర కార్యవర్గ & జిల్లాల సమన్వయ సమావేశం",
+    category: "కార్యక్రమాలు",
+    thumbnail: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
+    src: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
+    date: "నవంబర్ 2024",
+    description:
+      "33 జిల్లాల అధ్యక్షులు మరియు రాష్ట్ర కార్యవర్గ సభ్యులతో వ్యూహ రచన సమావేశం.",
+    region: "telangana",
+  },
+  {
+    id: "gal-crane-welcome",
+    type: "image",
+    title: "గ్రామ, మండల స్థాయిలో కార్యకర్తల ఘనస్వాగతం & ర్యాలీ",
+    category: "సభలు",
+    thumbnail: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
+    src: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
+    date: "డిసెంబర్ 2024",
+    description:
+      "తెలుగు రాష్ట్రాలలో మాల మహానాడు పర్యటనల సందర్భంగా భారీ గజమాల స్వాగతం.",
+    region: "andhra_pradesh",
+  },
+  {
+    id: "gal-youth-bike-rally",
+    type: "image",
+    title: "యువజన విభాగం బైక్ ర్యాలీ & జై భీమ్ నినాదాలు",
+    category: "సభలు",
+    thumbnail: "/sites/malamahanadu/media/youth-bike-rally.jpg",
+    src: "/sites/malamahanadu/media/youth-bike-rally.jpg",
+    date: "డిసెంబర్ 2024",
+    description:
+      "నీలి జెండాలతో యువత నిర్వహించిన ఉత్సాహభరిత బైక్ ర్యాలీ.",
+    region: "central",
+  },
+  {
+    id: "gal-constitution-tribute",
+    type: "image",
+    title: "భారత రాజ్యాంగ ప్రతికి & బాబాసాహెబ్ విగ్రహానికి ఘన నివాళి",
+    category: "కార్యక్రమాలు",
+    thumbnail: "/sites/malamahanadu/media/constitution-book-tribute.jpg",
+    src: "/sites/malamahanadu/media/constitution-book-tribute.jpg",
+    date: "నవంబర్ 26, 2024",
+    description:
+      "రాజ్యాంగ దినోత్సవ వేడుకల్లో రాజ్యాంగ విలువల పరిరక్షణ ప్రతిజ్ఞ.",
+    region: "central",
+  },
+  {
+    id: "gal-press-chennaiah",
+    type: "image",
+    title: "సోమాజిగూడ ప్రెస్ క్లబ్ — జి. చెన్నయ్య గారి పత్రికా ప్రకటన",
+    category: "నాయకత్వం",
+    thumbnail: "/sites/malamahanadu/media/press-club-chennaiah-speech.jpg",
+    src: "/sites/malamahanadu/media/press-club-chennaiah-speech.jpg",
+    date: "నవంబర్ 2024",
+    description:
+      "ఎస్సీ రిజర్వేషన్ల అంశంపై మీడియా ప్రతినిధులకు సమగ్ర వివరణ.",
+    region: "central",
+  },
+  {
+    id: "gal-press-team",
+    type: "image",
+    title: "సమాజ డిమాండ్లతో నాయకుల సమష్టి పోస్టర్ ప్రదర్శన",
+    category: "కార్యక్రమాలు",
+    thumbnail: "/sites/malamahanadu/media/press-club-team-posters.jpg",
+    src: "/sites/malamahanadu/media/press-club-team-posters.jpg",
+    date: "నవంబర్ 2024",
+    description:
+      "హక్కుల సాధన కోసం సంఘటిత స్వరం వినిపించిన కమిటీ సభ్యులు.",
+    region: "central",
+  },
+  {
+    id: "gal-community-honour",
+    type: "image",
+    title: "నియామక పత్రాలు & సేవా ప్రశంసా పత్రాల ప్రదానోత్సవం",
+    category: "కార్యక్రమాలు",
+    thumbnail: "/sites/malamahanadu/media/community-certificate-honour.jpg",
+    src: "/sites/malamahanadu/media/community-certificate-honour.jpg",
+    date: "డిసెంబర్ 2024",
+    description:
+      "నూతన కార్యవర్గ సభ్యులకు నియామక పత్రాల అందజేత.",
+    region: "andhra_pradesh",
+  },
+  {
+    id: "gal-roundtable",
+    type: "image",
+    title: "ప్రజా సమస్యల సమీక్ష & న్యాయ సహాయ విభాగ రౌండ్‌టేబుల్ సమావేశం",
+    category: "కార్యక్రమాలు",
+    thumbnail: "/sites/malamahanadu/media/community-roundtable.jpg",
+    src: "/sites/malamahanadu/media/community-roundtable.jpg",
+    date: "డిసెంబర్ 2024",
+    description:
+      "విద్య, ఉద్యోగ, రైతు సమస్యల పరిష్కారంపై విస్తృత చర్చ.",
+    region: "central",
+  },
+];
 
 export const BANK_DETAILS = {
   bankName: "",

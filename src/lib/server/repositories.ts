@@ -1,6 +1,7 @@
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { getDb } from "@/lib/server/db";
 import type {
+  ApplicationTrackingResult,
   ComplaintRecord,
   ComplaintStatus,
   DonationRecord,
@@ -59,6 +60,9 @@ interface ComplaintRow {
   detailed_description: string;
   attachment_name: string | null;
   status: ComplaintStatus;
+  assigned_unit?: string;
+  action_note?: string;
+  updated_at?: string;
   created_at: string;
 }
 
@@ -126,6 +130,9 @@ function mapComplaintRow(r: ComplaintRow): ComplaintRecord {
     detailedDescription: r.detailed_description,
     attachmentName: r.attachment_name ?? undefined,
     status: r.status,
+    assignedUnit: r.assigned_unit || "24/7 Monitoring & Support Cell",
+    actionNote: r.action_note || "",
+    updatedAt: r.updated_at || r.created_at,
     createdAt: r.created_at,
   };
 }
@@ -319,20 +326,34 @@ export function createComplaint(
 ): ComplaintRecord {
   const db = getDb();
   const nextSeq = nextSequenceNumber("complaints", 401);
+  const now = new Date().toISOString();
+  const defaultUnit =
+    input.complaintType === "Education" || input.complaintType === "Scholarship"
+      ? "Education Cell & Monitoring Desk"
+      : input.complaintType === "Employment"
+        ? "Employment & Legal Aid Wing"
+        : input.complaintType === "Agriculture"
+          ? "Rural & Farmer Support Cell"
+          : input.complaintType === "Healthcare"
+            ? "Medical & Welfare Confidential Desk"
+            : "24/7 Monitoring & Support Cell";
   const record: ComplaintRecord = {
     ...input,
     id: `cmp-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
     referenceId: `MM-CMP-2026-${nextSeq}`,
     status: "pending",
-    createdAt: new Date().toISOString(),
+    assignedUnit: defaultUnit,
+    actionNote: "Application registered cleanly. Initial document verification queued.",
+    updatedAt: now,
+    createdAt: now,
   };
 
   db.prepare(`
     INSERT INTO complaints (
       id, reference_id, full_name, email_address, phone_number, address,
       complaint_type, subject, detailed_description, attachment_name,
-      status, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      status, assigned_unit, action_note, updated_at, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     record.id,
     record.referenceId,
@@ -345,6 +366,9 @@ export function createComplaint(
     record.detailedDescription,
     record.attachmentName ?? null,
     record.status,
+    record.assignedUnit ?? defaultUnit,
+    record.actionNote ?? "",
+    now,
     record.createdAt,
   );
 
@@ -354,16 +378,89 @@ export function createComplaint(
 export function setComplaintStatus(
   id: string,
   status: ComplaintStatus,
+  assignedUnit?: string,
+  actionNote?: string,
 ): ComplaintRecord | null {
   const db = getDb();
-  const res = db
-    .prepare("UPDATE complaints SET status = ? WHERE id = ?")
-    .run(status, id);
-  if (res.changes === 0) return null;
+  const existing = db
+    .prepare("SELECT * FROM complaints WHERE id = ?")
+    .get(id) as ComplaintRow | undefined;
+  if (!existing) return null;
+
+  const now = new Date().toISOString();
+  const nextUnit = assignedUnit?.trim() || existing.assigned_unit || "24/7 Monitoring & Support Cell";
+  const defaultStageNote =
+    status === "pending"
+      ? "Application recorded and queued for verification."
+      : status === "in_progress"
+        ? "Assigned reviewer is verifying supporting documents and coordinating next steps."
+        : status === "resolved"
+          ? "Necessary support or institutional follow-up action has been completed."
+          : "Case closed after verification and resolution.";
+  const nextNote = actionNote !== undefined ? actionNote.trim() : existing.action_note || defaultStageNote;
+
+  db.prepare(
+    "UPDATE complaints SET status = ?, assigned_unit = ?, action_note = ?, updated_at = ? WHERE id = ?",
+  ).run(status, nextUnit, nextNote, now, id);
+
   const row = db
     .prepare("SELECT * FROM complaints WHERE id = ?")
     .get(id) as ComplaintRow | undefined;
   return row ? mapComplaintRow(row) : null;
+}
+
+export function trackComplaintStatus(
+  referenceId: string,
+  phoneNumber: string,
+): ApplicationTrackingResult | null {
+  const cleanRef = referenceId.trim().toUpperCase();
+  const cleanPhone = phoneNumber.trim();
+  if (!cleanRef || !/^\d{10}$/.test(cleanPhone)) return null;
+
+  const row = getDb()
+    .prepare(
+      `SELECT reference_id, complaint_type, status, assigned_unit, action_note, updated_at, created_at
+       FROM complaints
+       WHERE UPPER(reference_id) = ? AND phone_number = ?
+       LIMIT 1`,
+    )
+    .get(cleanRef, cleanPhone) as
+    | {
+        reference_id: string;
+        complaint_type: ComplaintRecord["complaintType"];
+        status: ComplaintStatus;
+        assigned_unit?: string;
+        action_note?: string;
+        updated_at?: string;
+        created_at: string;
+      }
+    | undefined;
+
+  if (!row) return null;
+
+  const stageMap: Record<ComplaintStatus, 1 | 2 | 3 | 4> = {
+    pending: 2,
+    in_progress: 3,
+    resolved: 4,
+    closed: 4,
+  };
+  const fallbackActionMap: Record<ComplaintStatus, string> = {
+    pending: "Application received by the Monitoring Desk and queued for initial verification.",
+    in_progress: "Assigned unit is actively reviewing documents and coordinating support.",
+    resolved: "Requested guidance or support follow-up action has been completed.",
+    closed: "Application cycle completed and closed after resolution.",
+  };
+
+  return {
+    referenceId: row.reference_id,
+    category: row.complaint_type,
+    status: row.status,
+    currentStageIndex: stageMap[row.status] ?? 2,
+    assignedUnit: row.assigned_unit || "24/7 Monitoring & Support Cell",
+    actionNote: row.action_note?.trim() || fallbackActionMap[row.status],
+    submittedDate: row.created_at,
+    updatedDate: row.updated_at || row.created_at,
+  };
 }
 
 export function removeComplaint(id: string): boolean {

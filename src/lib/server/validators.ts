@@ -39,7 +39,9 @@ const PAYMENT_METHODS = new Set<DonationRecord["paymentMethod"]>([
 const COMPLAINT_TYPES = new Set<ComplaintRecord["complaintType"]>([
   "Healthcare",
   "Education",
+  "Scholarship",
   "Employment",
+  "Agriculture",
   "Infrastructure",
   "Social Welfare",
   "Other",

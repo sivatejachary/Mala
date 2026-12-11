@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { DigitalMovementSection } from "@/components/sites/malamahanadu/DigitalMovementSection";
@@ -93,7 +93,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#fffdf6] border border-amber-200 p-6 shadow-sm space-y-2">
+          <div className="rounded-2xl bg-[#fffdf6] border border-amber-200 p-6 shadow-sm space-y-3">
             <span className="inline-flex items-center gap-1.5 rounded bg-[#018141] px-3 py-1.5 text-xs font-bold leading-none text-white">
               <ShieldCheck className="size-3.5 shrink-0 text-[#ffcb05]" />
               <span>{content.visionMission.mission.title}</span>
@@ -104,6 +104,70 @@ export default function AboutPage() {
             <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
               {content.visionMission.mission.description}
             </p>
+            <ul className="space-y-2 pt-2 border-t border-amber-200/70">
+              {content.visionMission.missionPoints.map((pt) => (
+                <li
+                  key={pt}
+                  className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed"
+                >
+                  <CheckCircle2 className="size-4 text-[#018141] shrink-0 mt-0.5" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="core-activities" className="space-y-6">
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[#0747a6]">
+              {t.coreActivitiesHeading}
+            </h2>
+            <p className="text-sm text-slate-600 mt-1">{t.coreActivitiesSub}</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {content.coreActivities.map((act) => (
+              <div
+                key={act.id}
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-[#0747a6] transition-colors space-y-3"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="size-8 rounded-lg bg-[#0747a6] text-[#ffcb05] font-extrabold text-sm inline-flex items-center justify-center shrink-0">
+                    {act.badge}
+                  </span>
+                  <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#1a232c]">
+                    {act.title}
+                  </h3>
+                </div>
+                <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                  {act.bullets.map((bullet) => (
+                    <li key={bullet} className="flex items-start gap-2">
+                      <span className="text-[#018141] font-bold">•</span>
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-2xl bg-gradient-to-r from-[#1a1f37] via-[#0747a6] to-[#018141] p-6 sm:p-8 text-white flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-md">
+            <div className="space-y-2 max-w-3xl">
+              <span className="inline-flex items-center rounded-full bg-[#ffcb05] px-3 py-1 text-xs font-extrabold text-[#1a232c]">
+                {content.visionMission.summaryTitle}
+              </span>
+              <p className="text-sm sm:text-base text-blue-50 leading-relaxed font-medium">
+                {content.visionMission.summaryDescription}
+              </p>
+            </div>
+            <Link
+              href="/knowledge-centre"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#ffcb05] px-5 py-2.5 text-sm font-bold text-[#1a232c] hover:bg-[#f5b800] transition-colors shrink-0"
+            >
+              <span>{t.knowledgeCentreCta}</span>
+              <ArrowRight className="size-4" />
+            </Link>
           </div>
         </section>
 

@@ -200,7 +200,9 @@ export interface ComplaintRecord {
   complaintType:
     | "Healthcare"
     | "Education"
+    | "Scholarship"
     | "Employment"
+    | "Agriculture"
     | "Infrastructure"
     | "Social Welfare"
     | "Other";
@@ -208,7 +210,39 @@ export interface ComplaintRecord {
   detailedDescription: string;
   attachmentName?: string;
   status: ComplaintStatus;
+  assignedUnit?: string;
+  actionNote?: string;
+  updatedAt?: string;
   createdAt: string;
+}
+
+export interface ApplicationTrackingResult {
+  referenceId: string;
+  category: ComplaintRecord["complaintType"];
+  status: ComplaintStatus;
+  currentStageIndex: 1 | 2 | 3 | 4;
+  assignedUnit: string;
+  actionNote: string;
+  submittedDate: string;
+  updatedDate: string;
+}
+
+export interface CoreActivityGroup {
+  id: string;
+  badge: string;
+  title: string;
+  bullets: string[];
+}
+
+export interface KnowledgeCentreArticle {
+  id: string;
+  category: "rights" | "activities" | "education" | "legal" | "data";
+  badge: string;
+  title: string;
+  summary: string;
+  keyPoints: string[];
+  actionLabel?: string;
+  actionHref?: string;
 }
 
 export interface PollOption {
