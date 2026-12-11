@@ -26,7 +26,7 @@ export const SITE_BRAND = {
   description:
     "విద్య, సామాజిక న్యాయం మరియు ఆర్థిక అభివృద్ధి కార్యక్రమాల ద్వారా మాల సమాజ సంక్షేమం, హక్కుల పరిరక్షణ మరియు సాధికారత కోసం అంకితమైన ప్రజా సంస్థ.",
   copyright: "© 2026 మాల మహానాడు. సర్వ హక్కులు ప్రత్యేకించబడినవి.",
-  credits: "ప్రజా సేవ కోసం అంకితభావంతో రూపొందించబడింది",
+  credits: "Developed by NavaVeera Technologies",
 } as const;
 
 export const SITE_ASSETS = {

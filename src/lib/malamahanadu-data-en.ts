@@ -27,7 +27,7 @@ export const SITE_BRAND_EN = {
   description:
     "Dedicated to the welfare and empowerment of the Mala community through education, social justice, and economic development initiatives.",
   copyright: "© 2026 Mala Mahanadu. All rights reserved.",
-  credits: "Designed and developed for community service",
+  credits: "Developed by NavaVeera Technologies",
 } as const;
 
 export const CONTACT_INFO_EN = {

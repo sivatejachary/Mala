@@ -220,6 +220,9 @@ export function AdminShell({
         <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
           {children}
         </main>
+        <footer className="border-t border-slate-200 bg-white px-4 sm:px-6 py-3 text-center sm:text-right text-xs font-semibold text-slate-600">
+          Developed by <span className="font-bold text-[#0747a6]">NavaVeera Technologies</span>
+        </footer>
       </div>
     </div>
   );

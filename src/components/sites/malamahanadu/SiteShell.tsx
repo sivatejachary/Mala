@@ -784,7 +784,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
         </div>
 
         <div className="bg-[#ffcb05] text-[#1a232c] pt-3 pb-16 sm:pb-3 text-xs font-semibold">
-          <div className="mx-auto max-w-[1240px] px-4 sm:pr-16 xl:pr-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-center">
+          <div className="mx-auto max-w-[1240px] px-4 sm:pr-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center">
             <div className="flex flex-wrap items-center justify-center gap-3">
               <span>{data.brand.copyright}</span>
               <Link href="/privacy-policy" className="hover:underline">
@@ -799,7 +799,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                 {t.sitemapLabel}
               </Link>
             </div>
-            <span>{data.brand.credits}</span>
+            <span className="font-bold">{data.brand.credits}</span>
           </div>
         </div>
       </footer>
