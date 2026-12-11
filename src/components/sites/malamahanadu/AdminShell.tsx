@@ -82,7 +82,7 @@ export function AdminShell({
 
   return (
     <div className="min-h-screen flex bg-[#f4f6f9] text-[#1a232c]">
-      <aside className="hidden lg:flex w-64 flex-col bg-[#1a1f37] text-white shrink-0 border-r border-slate-800">
+      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto w-64 flex-col bg-[#1a1f37] text-white shrink-0 border-r border-slate-800">
         <div className="p-5 border-b border-slate-800 flex items-center gap-3">
           <img
             src={SITE_ASSETS.logo}
