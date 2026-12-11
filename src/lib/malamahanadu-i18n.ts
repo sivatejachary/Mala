@@ -330,9 +330,9 @@ export const UI_COPY = {
         { id: "andhra_pradesh" as const, label: "ఆంధ్రప్రదేశ్", shortLabel: "ఆంధ్రప్రదేశ్" },
       ],
       scopeHints: {
-        central: "అన్నీ • తెలంగాణ, ఆంధ్రప్రదేశ్ & సెంట్రల్",
-        telangana: "తెలంగాణ + సెంట్రల్ మాల పథకాలు & కార్యక్రమాలు",
-        andhra_pradesh: "ఆంధ్రప్రదేశ్ + సెంట్రల్ మాల పథకాలు & కార్యక్రమాలు",
+        central: "తెలంగాణ & ఆంధ్రప్రదేశ్",
+        telangana: "తెలంగాణ",
+        andhra_pradesh: "ఆంధ్రప్రదేశ్",
       },
     },
     shell: {
@@ -466,7 +466,7 @@ export const UI_COPY = {
       joinMembership: "సభ్యత్వంలో చేరండి",
       initiativesHeading: "కార్యక్రమాలు, సభలు & సంక్షేమ పథకాలు",
       initiativesSubtitle:
-        "అన్నీ (తెలంగాణ + ఆంధ్రప్రదేశ్ + సెంట్రల్), తెలంగాణ (+ సెంట్రల్) లేదా ఆంధ్రప్రదేశ్ (+ సెంట్రల్) ఎంచుకుని ప్రత్యేక కార్యక్రమాలు, సభలు & పథకాలు చూడండి",
+        "తెలంగాణ, ఆంధ్రప్రదేశ్ లేదా రెండింటినీ ఎంచుకుని ప్రత్యేక కార్యక్రమాలు, సభలు & సంక్షేమ పథకాలు చూడండి",
       initiativeTabs: [
         { id: "all" as const, label: "అన్నీ" },
         { id: "program" as const, label: "కార్యక్రమాలు" },
@@ -479,7 +479,7 @@ export const UI_COPY = {
         scheme: "సంక్షేమ పథకం",
       },
       regionBadges: {
-        central: "సెంట్రల్",
+        central: "మాల మహానాడు",
         telangana: "తెలంగాణ",
         andhra_pradesh: "ఆంధ్రప్రదేశ్",
       },
@@ -921,9 +921,9 @@ export const UI_COPY = {
         { id: "andhra_pradesh" as const, label: "Andhra Pradesh", shortLabel: "Andhra Pradesh" },
       ],
       scopeHints: {
-        central: "All • Telangana, Andhra Pradesh & Central",
-        telangana: "Telangana + Central Mala Schemes & Events",
-        andhra_pradesh: "Andhra Pradesh + Central Mala Schemes & Events",
+        central: "Telangana & Andhra Pradesh",
+        telangana: "Telangana",
+        andhra_pradesh: "Andhra Pradesh",
       },
     },
     shell: {
@@ -1058,7 +1058,7 @@ export const UI_COPY = {
       joinMembership: "Join Membership",
       initiativesHeading: "Programs, Events & Welfare Schemes",
       initiativesSubtitle:
-        "Switch between All (Telangana + Andhra Pradesh + Central), Telangana (+ Central), and Andhra Pradesh (+ Central) for tailored programs, events, and schemes",
+        "Select All (TS & AP), Telangana, or Andhra Pradesh to view tailored programs, events, and welfare schemes",
       initiativeTabs: [
         { id: "all" as const, label: "All" },
         { id: "program" as const, label: "Programs" },
@@ -1071,7 +1071,7 @@ export const UI_COPY = {
         scheme: "Welfare Scheme",
       },
       regionBadges: {
-        central: "Central",
+        central: "Mala Mahanadu",
         telangana: "Telangana",
         andhra_pradesh: "Andhra Pradesh",
       },

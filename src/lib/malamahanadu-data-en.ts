@@ -462,17 +462,17 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
   {
     id: "n16",
     slug: "central-sc-schemes-backlog-drive",
-    title: "Central SC Scholarships, Stand-Up India & Backlog Vacancy Action Plan",
-    category: "Central & National",
+    title: "National SC Scholarships, Stand-Up India & Backlog Vacancy Action Plan",
+    category: "National",
     categoryColor: "blue",
     date: "Dec 8, 2026",
     image: SITE_ASSETS.gathering1,
     excerpt:
-      "National committee monitoring Central Ministry scholarships, national fellowships, Stand-Up India loans, and PSU backlog drives.",
+      "National committee monitoring Ministry of Social Justice scholarships, national fellowships, Stand-Up India loans, and PSU backlog drives.",
     body: [
-      "A centralized national helpdesk helps applicants across both Telugu states access Ministry of Social Justice schemes and central recruitment updates.",
+      "A national helpdesk helps applicants across both Telugu states access Ministry of Social Justice schemes and recruitment updates.",
     ],
-    author: "Central Coordination Cell",
+    author: "National Coordination Cell",
     featured: true,
     region: "central",
   },
@@ -663,7 +663,7 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
       {
         heading: "Employee Rights & Representation",
         paragraphs: [
-          "P. Koteswara Rao unites central and state government, PSU, banking, and railway employees under the Mala Mahanadu National Employees Association banner.",
+          "P. Koteswara Rao unites national and state government, PSU, banking, and railway employees under the Mala Mahanadu National Employees Association banner.",
         ],
       },
       {
@@ -708,7 +708,7 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
     snippet:
       "Guiding youth entrepreneurship, residential gurukulam admissions, and legal protection desks across Vijayawada, Guntur, Tirupati & Kurnool.",
     cardSummary:
-      "Empowering Rayalaseema and Coastal AP families with SC Corporation loans and Central schemes.",
+      "Empowering Rayalaseema and Coastal AP families with SC Corporation loans and welfare schemes.",
     location: "NTR (Vijayawada), Andhra Pradesh",
     phone: "9876543232",
     email: "vijayawada@malamahanadu.org",
@@ -717,7 +717,7 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
       {
         heading: "Youth & Scheme Guidance",
         paragraphs: [
-          "Conducts district workshops on AP Ambedkar Overseas Vidyadharana, SC Corporation subsidies, and Central Ministry scholarships across Andhra Pradesh.",
+          "Conducts district workshops on AP Ambedkar Overseas Vidyadharana, SC Corporation subsidies, and national scholarships across Andhra Pradesh.",
         ],
       },
     ],
@@ -757,7 +757,7 @@ export const REGIONAL_INITIATIVES_EN: RegionalInitiativeItem[] = [
     region: "central",
     category: "program",
     title: "National Digital Membership & QR ID Drive (2026–2028)",
-    subtitle: "Central Membership Program",
+    subtitle: "Mala Mahanadu Membership",
     description: "Nationwide enrollment connecting Mala families across all states onto a unified digital directory with QR-verified Digital ID cards.",
     locationOrScope: "National • All States",
     scheduleOrBenefit: "Ongoing Enrollment • Valid Upto 31-12-2026",
@@ -780,8 +780,8 @@ export const REGIONAL_INITIATIVES_EN: RegionalInitiativeItem[] = [
     id: "ini-c3",
     region: "central",
     category: "scheme",
-    title: "Central SC Post-Matric Scholarship & National Fellowship Support",
-    subtitle: "Central Welfare Scheme",
+    title: "National SC Post-Matric Scholarship & Fellowship Support",
+    subtitle: "National Welfare Scheme",
     description: "Guidance desk for National Scholarship Portal (NSP) tuition waivers, M.Phil/Ph.D fellowships, and Babu Jagjivan Ram hostel seats.",
     locationOrScope: "Union Ministry of Social Justice",
     scheduleOrBenefit: "100% Tuition & Fellowship Guidance",
@@ -792,8 +792,8 @@ export const REGIONAL_INITIATIVES_EN: RegionalInitiativeItem[] = [
     id: "ini-c4",
     region: "central",
     category: "scheme",
-    title: "Stand-Up India & Central SC Entrepreneurship Loan Desk",
-    subtitle: "Central Economic Empowerment",
+    title: "Stand-Up India & SC Entrepreneurship Loan Desk",
+    subtitle: "SC Economic Empowerment",
     description: "Project proposal assistance enabling SC entrepreneurs and women-led enterprises to secure ₹10 Lakh to ₹1 Crore bank loans.",
     locationOrScope: "All Scheduled Commercial Banks",
     scheduleOrBenefit: "₹10L – ₹1Cr Enterprise Loan Guidance",
@@ -1064,7 +1064,7 @@ export const TESTIMONIALS_EN: TestimonialItem[] = [
     rating: 5,
     region: "andhra_pradesh",
     quote:
-      "Across Coastal Andhra and Rayalaseema, our district helpdesks connect families directly with AP Vidyadharana, residential schools, and Central SC schemes.",
+      "Across Coastal Andhra and Rayalaseema, our district helpdesks connect families directly with AP Vidyadharana, residential schools, and SC welfare schemes.",
   },
   {
     id: "test-5",
@@ -1167,7 +1167,7 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     date: "Dec 2026",
     region: "central",
     description:
-      "Special video broadcast on youth scholarships, constitutional safeguards, and Central–State schemes.",
+      "Special video broadcast on youth scholarships, constitutional safeguards, and state & national schemes.",
   },
   {
     id: "gal-8",

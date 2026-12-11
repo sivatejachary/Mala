@@ -34,6 +34,7 @@ import {
   bootstrapPublicStore,
   recordVisitorSession,
   useLocale,
+  useRegion,
 } from "@/lib/malamahanadu-store";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +54,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
   const [searchQuery, setSearchQuery] = useState("");
   const [toastDismissed, setToastDismissed] = useState(false);
   const locale = useLocale();
+  const region = useRegion();
   const ui = getUiCopy(locale);
   const t = ui.shell;
   const data = getPortalContent(locale);
@@ -64,6 +66,13 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
   useEffect(() => {
     recordVisitorSession();
     void bootstrapPublicStore();
+    if (window.sessionStorage.getItem("mm_force_top") === "1") {
+      window.sessionStorage.removeItem("mm_force_top");
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 180);
     };
@@ -150,37 +159,39 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    setMobileOpen(false);
+    setSearchOpen(false);
+    if (typeof window !== "undefined") {
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
+      }
+      window.sessionStorage.setItem("mm_force_top", "1");
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      if (pathname === "/") {
+        window.location.reload();
+      } else {
+        window.location.assign("/");
+      }
+    }
+  };
+
   const featuredHeadline = data.tickerHeadlines[0];
 
   return (
     <div id="Top" className="min-h-screen flex flex-col bg-white text-[#1a232c]">
-      {/* 1. TDP-style Top Utility Bar */}
+      {/* 1. Top Region Selection Bar */}
       <div className="no-print bg-white border-b border-slate-200 text-xs">
-        <div className="mx-auto max-w-[1240px] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/membership#id-card-preview"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3 py-1.5 text-[12px] font-bold leading-none text-[#1a232c] hover:bg-[#f5b800] transition-colors"
-            >
-              <IdCard className="size-3.5 shrink-0" />
-              <span>{t.topDigitalId}</span>
-            </Link>
-            <Link
-              href="/complaints"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3 py-1.5 text-[12px] font-bold leading-none text-[#1a232c] hover:bg-[#f5b800] transition-colors"
-            >
-              <FileWarning className="size-3.5 shrink-0" />
-              <span>{t.topComplaints}</span>
-            </Link>
-            <Link
-              href="/verify/MM-TS-STATE-0001"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#e5f0ff] px-3 py-1.5 text-[12px] font-semibold leading-none text-[#0747a6] hover:bg-[#d2e4ff] transition-colors"
-            >
-              <ShieldCheck className="size-3.5 shrink-0" />
-              <span>{t.topVerify}</span>
-            </Link>
-          </div>
-          <RegionSwitcher variant="compact" />
+        <div className="mx-auto max-w-[1240px] px-4 py-1.5 flex items-center justify-between gap-2">
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+            <MapPin className="size-3.5 text-[#0747a6] shrink-0" />
+            <span>{ui.regionSwitcher.scopeHints[region]}</span>
+          </span>
+          <RegionSwitcher variant="compact" className="ml-auto" />
         </div>
       </div>
 
@@ -188,7 +199,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
       <header className="no-print bg-gradient-to-r from-[#fffdf6] via-white to-[#eef5ff] border-b border-slate-200">
         <div className="mx-auto max-w-[1240px] px-4 py-3 md:py-4 flex flex-wrap items-center justify-between gap-4">
           {/* Left Emblem + Title */}
-          <Link href="/" className="flex items-center gap-3.5 group">
+          <Link href="/" onClick={handleHomeClick} className="flex items-center gap-3.5 group">
             <div className="relative size-14 sm:size-20 shrink-0 rounded-full border-2 border-[#0747a6] bg-white p-1 shadow-sm transition-transform group-hover:scale-105">
               <img
                 src={SITE_ASSETS.logo}
@@ -269,6 +280,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
           {isScrolled && (
             <Link
               href="/"
+              onClick={handleHomeClick}
               className="hidden lg:flex items-center gap-2 py-1.5 pr-2 shrink-0 border-r border-[#2463c0]"
             >
               <img
@@ -296,6 +308,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               </button>
               <Link
                 href="/"
+                onClick={handleHomeClick}
                 className="inline-flex items-center justify-center size-8 rounded-full bg-white text-[#0747a6]"
                 aria-label={t.breadcrumbHome}
               >
@@ -342,6 +355,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                 >
                   <Link
                     href={item.href}
+                    onClick={item.href === "/" ? handleHomeClick : undefined}
                     className={cn(
                       "flex items-center gap-1 px-2.5 xl:px-3 py-3 text-[13px] font-semibold tracking-wide transition-colors whitespace-nowrap",
                       isActive
@@ -424,7 +438,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
           />
           <aside className="relative z-10 w-[86%] max-w-[340px] bg-[#0747a6] text-white h-full overflow-y-auto flex flex-col shadow-2xl">
             <div className="flex items-center justify-between p-4 border-b border-[#2463c0] bg-[#0b4fa2]">
-              <div className="flex items-center gap-2.5">
+              <Link href="/" onClick={handleHomeClick} className="flex items-center gap-2.5">
                 <img
                   src={SITE_ASSETS.logo}
                   alt={data.brand.name}
@@ -435,7 +449,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                     {data.brand.name}
                   </p>
                 </div>
-              </div>
+              </Link>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
@@ -483,7 +497,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                     <div className="flex items-center justify-between">
                       <Link
                         href={item.href}
-                        onClick={() => setMobileOpen(false)}
+                        onClick={item.href === "/" ? handleHomeClick : () => setMobileOpen(false)}
                         className="flex-1 px-4 py-3 text-sm font-semibold text-white hover:bg-[#018141]"
                       >
                         {item.label}
@@ -648,19 +662,19 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
           <div className="mx-auto max-w-[1240px] px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Column 1 */}
             <div className="space-y-3">
-              <div className="flex items-center gap-3">
+              <Link href="/" onClick={handleHomeClick} className="flex items-center gap-3 group">
                 <img
                   src={SITE_ASSETS.logo}
                   alt={data.brand.name}
                   className="size-12 rounded-full bg-white p-1 object-contain"
                 />
                 <div>
-                  <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#ffcb05]">
+                  <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#ffcb05] group-hover:underline">
                     {data.brand.name}
                   </h3>
                   <p className="text-xs text-blue-100">{data.brand.tagline}</p>
                 </div>
-              </div>
+              </Link>
               <p className="text-sm text-blue-100 leading-relaxed">
                 {data.brand.description}
               </p>
@@ -740,6 +754,32 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                 </a>
               </p>
             </div>
+          </div>
+        </div>
+
+        <div className="bg-[#0b4fa2] border-t border-white/15 py-3">
+          <div className="mx-auto max-w-[1240px] px-4 flex flex-wrap items-center justify-center gap-2.5">
+            <Link
+              href="/membership#id-card-preview"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3.5 py-1.5 text-[12px] font-bold leading-none text-[#1a232c] hover:bg-[#f5b800] transition-colors"
+            >
+              <IdCard className="size-3.5 shrink-0" />
+              <span>{t.topDigitalId}</span>
+            </Link>
+            <Link
+              href="/complaints"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3.5 py-1.5 text-[12px] font-bold leading-none text-[#1a232c] hover:bg-[#f5b800] transition-colors"
+            >
+              <FileWarning className="size-3.5 shrink-0" />
+              <span>{t.topComplaints}</span>
+            </Link>
+            <Link
+              href="/verify/MM-TS-STATE-0001"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#e5f0ff] px-3.5 py-1.5 text-[12px] font-semibold leading-none text-[#0747a6] hover:bg-white transition-colors"
+            >
+              <ShieldCheck className="size-3.5 shrink-0" />
+              <span>{t.topVerify}</span>
+            </Link>
           </div>
         </div>
 
