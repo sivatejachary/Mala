@@ -201,12 +201,13 @@ function seedDatabase(db: DatabaseSync): void {
       }
     }
 
+    const insertGallery = db.prepare(`
+      INSERT OR IGNORE INTO gallery_items (
+        id, title, category, type, src, thumbnail, date, description, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
     if (getRowCount(db, "gallery_items") === 0) {
-      const insertGallery = db.prepare(`
-        INSERT OR IGNORE INTO gallery_items (
-          id, title, category, type, src, thumbnail, date, description, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `);
       INITIAL_GALLERY_ITEMS.forEach((item, idx) => {
         const createdAt = new Date(
           Date.UTC(2026, 11, Math.max(1, 20 - idx)),
@@ -223,7 +224,33 @@ function seedDatabase(db: DatabaseSync): void {
           createdAt,
         );
       });
+    } else {
+      const hasApSeed = db
+        .prepare(`SELECT value FROM site_metrics WHERE key = 'seed_gallery_ap_v1'`)
+        .get() as { value?: number } | undefined;
+      if (!hasApSeed) {
+        INITIAL_GALLERY_ITEMS.filter(
+          (item) => item.id === "gal-9" || item.id === "gal-10",
+        ).forEach((item, idx) => {
+          const createdAt = new Date(Date.UTC(2026, 11, 10 - idx)).toISOString();
+          insertGallery.run(
+            item.id,
+            item.title,
+            item.category,
+            item.type,
+            item.src,
+            item.thumbnail,
+            item.date,
+            item.description,
+            createdAt,
+          );
+        });
+      }
     }
+
+    db.prepare(`
+      INSERT OR IGNORE INTO site_metrics (key, value) VALUES ('seed_gallery_ap_v1', 1)
+    `).run();
 
     if (getRowCount(db, "poll_options") === 0) {
       const insertPoll = db.prepare(`

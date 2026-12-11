@@ -85,10 +85,6 @@ export function HomePortal() {
 
   const [heroIdx, setHeroIdx] = useState(0);
   const [initiativeCategory, setInitiativeCategory] = useState<"all" | InitiativeCategory>("all");
-
-  const scopedNews = filterByRegion(content.newsArticles, region);
-  const featuredPool = scopedNews.filter((n) => n.featured);
-  const featuredNews = featuredPool.length > 0 ? featuredPool : scopedNews.slice(0, 3);
   const [featuredIdx, setFeaturedIdx] = useState(0);
   const [leaderIdx, setLeaderIdx] = useState(0);
 
@@ -104,6 +100,25 @@ export function HomePortal() {
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
   const [activeArticleId, setActiveArticleId] = useState<string | null>(null);
   const [activeSocialTab, setActiveSocialTab] = useState<string>("facebook");
+
+  const [trackedRegion, setTrackedRegion] = useState<PortalRegion>(region);
+  if (trackedRegion !== region) {
+    setTrackedRegion(region);
+    setHeroIdx(0);
+    setFeaturedIdx(0);
+    setLeaderIdx(0);
+    setGalleryOffset(0);
+    setActiveVideoIdx(0);
+  }
+
+  const scopedHeroSlides = filterByRegion(content.heroSlides, region);
+  const scopedNews = filterByRegion(content.newsArticles, region);
+  const featuredPool = scopedNews.filter((n) => n.featured);
+  const featuredNews = featuredPool.length > 0 ? featuredPool : scopedNews.slice(0, 3);
+  const scopedLeaders = filterByRegion(content.keyLeaders, region);
+  const scopedGalleryPool = filterByRegion(galleryItems, region);
+  const scopedGallery = scopedGalleryPool.length > 0 ? scopedGalleryPool : galleryItems;
+  const scopedTestimonials = filterByRegion(content.testimonials, region).slice(0, 3);
 
   const [quickTitleIdx, setQuickTitleIdx] = useState(0);
   const [quickName, setQuickName] = useState("");
@@ -122,14 +137,15 @@ export function HomePortal() {
           ? t.quickErrAccept
           : "";
 
-  const slideCount = content.heroSlides.length;
+  const slideCount = Math.max(scopedHeroSlides.length, 1);
+  const safeHeroIdx = heroIdx % slideCount;
 
   useEffect(() => {
     const timer = setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % slideCount);
     }, 4000);
     return () => clearInterval(timer);
-  }, [heroIdx, slideCount]);
+  }, [safeHeroIdx, slideCount]);
 
   const handlePollSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,7 +186,9 @@ export function HomePortal() {
       ? regionInitiatives
       : regionInitiatives.filter((item) => item.category === initiativeCategory);
 
-  const activeLeader = content.keyLeaders[leaderIdx];
+  const leaderCount = Math.max(scopedLeaders.length, 1);
+  const safeLeaderIdx = leaderIdx % leaderCount;
+  const activeLeader = scopedLeaders[safeLeaderIdx] ?? content.keyLeaders[0];
   const safeFeaturedIdx = featuredIdx % Math.max(featuredNews.length, 1);
   const currentFeatured = featuredNews[safeFeaturedIdx] ?? content.newsArticles[0];
   const nonFeaturedPool = scopedNews.filter((n) => !n.featured);
@@ -257,8 +275,13 @@ export function HomePortal() {
             },
           ];
 
-  const videoItems = galleryItems.filter((g) => g.type === "video");
-  const currentVideo = videoItems[activeVideoIdx] ?? galleryItems[0];
+  const videoPool = scopedGallery.filter((g) => g.type === "video");
+  const videoItems =
+    videoPool.length > 0
+      ? videoPool
+      : galleryItems.filter((g) => g.type === "video");
+  const safeVideoIdx = activeVideoIdx % Math.max(videoItems.length, 1);
+  const currentVideo = videoItems[safeVideoIdx] ?? scopedGallery[0] ?? galleryItems[0];
   const activeSocial =
     content.socialChannels.find((s) => s.id === activeSocialTab) ??
     content.socialChannels[0];
@@ -270,9 +293,9 @@ export function HomePortal() {
     : null;
 
   const visibleGallery =
-    galleryItems.length > 0
-      ? Array.from({ length: Math.min(4, galleryItems.length) }).map(
-          (_, offset) => galleryItems[(galleryOffset + offset) % galleryItems.length],
+    scopedGallery.length > 0
+      ? Array.from({ length: Math.min(4, scopedGallery.length) }).map(
+          (_, offset) => scopedGallery[(galleryOffset + offset) % scopedGallery.length],
         )
       : [];
 
@@ -310,9 +333,9 @@ export function HomePortal() {
         <div className="relative w-full overflow-hidden">
           <div
             className="flex transition-transform duration-700 ease-in-out will-change-transform"
-            style={{ transform: `translateX(-${heroIdx * 100}%)` }}
+            style={{ transform: `translateX(-${safeHeroIdx * 100}%)` }}
           >
-            {content.heroSlides.map((slide) => (
+            {scopedHeroSlides.map((slide) => (
               <Link
                 key={slide.id}
                 href={slide.href}
@@ -360,7 +383,7 @@ export function HomePortal() {
             <ChevronLeft className="size-4" />
           </button>
           <div className="flex items-center justify-center gap-2">
-            {content.heroSlides.map((s, idx) => (
+            {scopedHeroSlides.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
@@ -368,7 +391,7 @@ export function HomePortal() {
                 aria-label={`${t.slideAriaPrefix} ${idx + 1}`}
                 className={cn(
                   "h-2.5 rounded-full transition-all cursor-pointer",
-                  idx === heroIdx
+                  idx === safeHeroIdx
                     ? "w-7 bg-[#0747a6]"
                     : "w-2.5 bg-slate-300 hover:bg-slate-400",
                 )}
@@ -503,7 +526,7 @@ export function HomePortal() {
             <div className="bg-[#0747a6] text-white px-4 py-2.5 flex items-center justify-between border-b border-white/15">
               <h2 className="text-base font-bold tracking-wide">{t.leadershipHeading}</h2>
               <span className="rounded bg-[#ffcb05] px-2 py-0.5 text-[11px] font-extrabold text-[#1a232c]">
-                {leaderIdx + 1} / {content.keyLeaders.length}
+                {safeLeaderIdx + 1} / {scopedLeaders.length}
               </span>
             </div>
 
@@ -511,7 +534,7 @@ export function HomePortal() {
               <button
                 type="button"
                 onClick={() =>
-                  setLeaderIdx((i) => (i - 1 + content.keyLeaders.length) % content.keyLeaders.length)
+                  setLeaderIdx((i) => (i - 1 + leaderCount) % leaderCount)
                 }
                 aria-label={t.prevLeaderAria}
                 className="absolute left-3 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/15 border border-white/30 text-white shadow inline-flex items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
@@ -520,7 +543,7 @@ export function HomePortal() {
               </button>
               <button
                 type="button"
-                onClick={() => setLeaderIdx((i) => (i + 1) % content.keyLeaders.length)}
+                onClick={() => setLeaderIdx((i) => (i + 1) % leaderCount)}
                 aria-label={t.nextLeaderAria}
                 className="absolute right-3 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/15 border border-white/30 text-white shadow inline-flex items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
               >
@@ -564,9 +587,9 @@ export function HomePortal() {
                   )}
                 </div>
 
-                <div className="flex items-center justify-center gap-2 pt-0.5">
-                  {content.keyLeaders.map((leader, idx) => {
-                    const selected = idx === leaderIdx;
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+                  {scopedLeaders.map((leader, idx) => {
+                    const selected = idx === safeLeaderIdx;
                     return (
                       <button
                         key={leader.id}
@@ -594,7 +617,7 @@ export function HomePortal() {
 
               <div className="pt-2 border-t border-amber-200/70 flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold text-[#0747a6]">
-                  {content.keyLeaders.length} {locale === "en" ? "Key Leaders" : "ప్రధాన నాయకులు"}
+                  {scopedLeaders.length} {locale === "en" ? "Key Leaders" : "ప్రధాన నాయకులు"}
                 </span>
                 <Link
                   href="/key-persons"
@@ -955,7 +978,7 @@ export function HomePortal() {
                     onClick={() => setActiveVideoIdx(idx)}
                     className={cn(
                       "w-full text-left rounded-md px-2.5 py-2 text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer",
-                      activeVideoIdx === idx
+                      safeVideoIdx === idx
                         ? "bg-[#e5f0ff] text-[#0747a6]"
                         : "hover:bg-slate-50 text-slate-700",
                     )}
@@ -1094,7 +1117,7 @@ export function HomePortal() {
                 type="button"
                 onClick={() =>
                   setGalleryOffset(
-                    (o) => (o - 1 + Math.max(galleryItems.length, 1)) % Math.max(galleryItems.length, 1),
+                    (o) => (o - 1 + Math.max(scopedGallery.length, 1)) % Math.max(scopedGallery.length, 1),
                   )
                 }
                 aria-label={t.prevBannerAria}
@@ -1105,7 +1128,7 @@ export function HomePortal() {
               <button
                 type="button"
                 onClick={() =>
-                  setGalleryOffset((o) => (o + 1) % Math.max(galleryItems.length, 1))
+                  setGalleryOffset((o) => (o + 1) % Math.max(scopedGallery.length, 1))
                 }
                 aria-label={t.nextBannerAria}
                 className="size-7 rounded bg-white/20 inline-flex items-center justify-center hover:bg-white/30 cursor-pointer"
@@ -1343,7 +1366,7 @@ export function HomePortal() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {content.testimonials.map((item) => (
+            {scopedTestimonials.map((item) => (
               <div
                 key={item.id}
                 className="rounded-xl border border-slate-200 bg-[#fffdf6] p-5 shadow-sm flex flex-col justify-between"

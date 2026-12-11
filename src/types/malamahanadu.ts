@@ -17,6 +17,14 @@ export interface RegionalInitiativeItem {
   ctaLabel: string;
 }
 
+export interface HeroSlideItem {
+  id: string;
+  title: string;
+  image: string;
+  href: string;
+  region?: PortalRegion;
+}
+
 export interface NavLinkItem {
   label: string;
   href: string;
@@ -67,6 +75,7 @@ export interface KeyLeader {
   location?: string;
   phone?: string;
   email?: string;
+  region?: PortalRegion;
   modalSections: LeaderModalSection[];
 }
 
@@ -88,6 +97,7 @@ export interface TestimonialItem {
   role: string;
   rating: number;
   quote: string;
+  region?: PortalRegion;
 }
 
 export interface HistoricalAccordionItem {
@@ -117,6 +127,7 @@ export interface GalleryMediaItem {
   thumbnail: string;
   date: string;
   description: string;
+  region?: PortalRegion;
 }
 
 export type MemberStatus = "pending" | "approved" | "rejected" | "cancelled";

@@ -143,13 +143,19 @@ export function getPortalContent(locale: PortalLocale) {
 export function filterByRegion<T extends { region?: PortalRegion }>(
   items: readonly T[],
   region: PortalRegion,
+  includeCentralForState = true,
 ): T[] {
   if (region === "central") {
-    const central = items.filter((item) => item.region === "central");
-    const rest = items.filter((item) => item.region !== "central");
+    const central = items.filter((item) => item.region === "central" || !item.region);
+    const rest = items.filter((item) => item.region && item.region !== "central");
     return [...central, ...rest];
   }
-  return items.filter((item) => item.region === region);
+  const stateSpecific = items.filter((item) => item.region === region);
+  if (!includeCentralForState) {
+    return stateSpecific;
+  }
+  const centralItems = items.filter((item) => item.region === "central" || !item.region);
+  return [...stateSpecific, ...centralItems];
 }
 
 export function mapLocaleValue(
@@ -319,14 +325,14 @@ export const UI_COPY = {
       label: "ప్రాంతం:",
       ariaLabel: "ప్రాంతం ఎంచుకోండి",
       options: [
-        { id: "central" as const, label: "అన్నీ (సెంట్రల్)", shortLabel: "సెంట్రల్" },
+        { id: "central" as const, label: "అన్నీ (TS & AP)", shortLabel: "అన్నీ" },
         { id: "telangana" as const, label: "తెలంగాణ", shortLabel: "తెలంగాణ" },
         { id: "andhra_pradesh" as const, label: "ఆంధ్రప్రదేశ్", shortLabel: "ఆంధ్రప్రదేశ్" },
       ],
       scopeHints: {
-        central: "కేంద్రం • తెలంగాణ & ఆంధ్రప్రదేశ్ అన్నీ",
-        telangana: "తెలంగాణ కార్యక్రమాలు, సభలు & పథకాలు",
-        andhra_pradesh: "ఆంధ్రప్రదేశ్ కార్యక్రమాలు, సభలు & పథకాలు",
+        central: "అన్నీ • తెలంగాణ, ఆంధ్రప్రదేశ్ & సెంట్రల్",
+        telangana: "తెలంగాణ + సెంట్రల్ మాల పథకాలు & కార్యక్రమాలు",
+        andhra_pradesh: "ఆంధ్రప్రదేశ్ + సెంట్రల్ మాల పథకాలు & కార్యక్రమాలు",
       },
     },
     shell: {
@@ -460,7 +466,7 @@ export const UI_COPY = {
       joinMembership: "సభ్యత్వంలో చేరండి",
       initiativesHeading: "కార్యక్రమాలు, సభలు & సంక్షేమ పథకాలు",
       initiativesSubtitle:
-        "సెంట్రల్ (అన్నీ), తెలంగాణ మరియు ఆంధ్రప్రదేశ్ ప్రాంతాలకు ప్రత్యేక కార్యక్రమాలు, సభలు & ప్రభుత్వ పథకాల సహాయం",
+        "అన్నీ (తెలంగాణ + ఆంధ్రప్రదేశ్ + సెంట్రల్), తెలంగాణ (+ సెంట్రల్) లేదా ఆంధ్రప్రదేశ్ (+ సెంట్రల్) ఎంచుకుని ప్రత్యేక కార్యక్రమాలు, సభలు & పథకాలు చూడండి",
       initiativeTabs: [
         { id: "all" as const, label: "అన్నీ" },
         { id: "program" as const, label: "కార్యక్రమాలు" },
@@ -910,14 +916,14 @@ export const UI_COPY = {
       label: "Region:",
       ariaLabel: "Select regional view",
       options: [
-        { id: "central" as const, label: "All (Central)", shortLabel: "Central" },
+        { id: "central" as const, label: "All (TS & AP)", shortLabel: "All" },
         { id: "telangana" as const, label: "Telangana", shortLabel: "Telangana" },
         { id: "andhra_pradesh" as const, label: "Andhra Pradesh", shortLabel: "Andhra Pradesh" },
       ],
       scopeHints: {
-        central: "Central • All Telangana & AP Highlights",
-        telangana: "Telangana Programs, Events & Welfare Schemes",
-        andhra_pradesh: "Andhra Pradesh Programs, Events & Welfare Schemes",
+        central: "All • Telangana, Andhra Pradesh & Central",
+        telangana: "Telangana + Central Mala Schemes & Events",
+        andhra_pradesh: "Andhra Pradesh + Central Mala Schemes & Events",
       },
     },
     shell: {
@@ -1052,7 +1058,7 @@ export const UI_COPY = {
       joinMembership: "Join Membership",
       initiativesHeading: "Programs, Events & Welfare Schemes",
       initiativesSubtitle:
-        "Switch between All (Central), Telangana, and Andhra Pradesh to view tailored community programs, events, and welfare schemes",
+        "Switch between All (Telangana + Andhra Pradesh + Central), Telangana (+ Central), and Andhra Pradesh (+ Central) for tailored programs, events, and schemes",
       initiativeTabs: [
         { id: "all" as const, label: "All" },
         { id: "program" as const, label: "Programs" },

@@ -23,7 +23,7 @@ export default function DistrictPersonsPage() {
   const [selectedDistrictId, setSelectedDistrictId] = useState<string>("__ALL__");
 
   const regionPresidents = useMemo(
-    () => filterByRegion(content.districtPresidents, region),
+    () => filterByRegion(content.districtPresidents, region, false),
     [content.districtPresidents, region],
   );
 

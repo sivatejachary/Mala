@@ -3,6 +3,7 @@ import type {
   DistrictPresident,
   DonationRecord,
   GalleryMediaItem,
+  HeroSlideItem,
   HistoricalAccordionItem,
   KeyLeader,
   MemberRecord,
@@ -50,6 +51,8 @@ export const SITE_ASSETS = {
   heroBanner2: "/sites/malamahanadu/hero-banner-2.png",
   heroBanner3: "/sites/malamahanadu/hero-banner-3.png",
   heroBanner4: "/sites/malamahanadu/hero-banner-4.png",
+  heroBannerTs: "/sites/malamahanadu/hero-banner-ts.png",
+  heroBannerAp: "/sites/malamahanadu/hero-banner-ap.png",
 } as const;
 
 export const CONTACT_INFO = {
@@ -184,30 +187,48 @@ export const TICKER_HEADLINES = [
   },
 ];
 
-export const HERO_SLIDES = [
+export const HERO_SLIDES: HeroSlideItem[] = [
   {
     id: "banner-1",
     title: "మాల మహానాడు — 2026–28 డిజిటల్ ఐడీ సభ్యత్వ నమోదు కార్యక్రమం",
     image: SITE_ASSETS.heroBanner1,
     href: "/membership",
+    region: "central",
+  },
+  {
+    id: "banner-ts",
+    title: "తెలంగాణ మాల మహానాడు — 33 జిల్లాల సాధికారత & సంక్షేమ ప్రస్థానం",
+    image: SITE_ASSETS.heroBannerTs,
+    href: "/district-persons",
+    region: "telangana",
+  },
+  {
+    id: "banner-ap",
+    title: "ఆంధ్రప్రదేశ్ మాల మహానాడు — కోస్తా & రాయలసీమ ఐక్యతా సదస్సు",
+    image: SITE_ASSETS.heroBannerAp,
+    href: "/district-persons",
+    region: "andhra_pradesh",
   },
   {
     id: "banner-2",
     title: "దళిత ఐక్యత — సమాన హక్కులు & రాజ్యాంగ పరిరక్షణ",
     image: SITE_ASSETS.heroBanner2,
     href: "/key-persons",
+    region: "central",
   },
   {
     id: "banner-3",
     title: "విద్య, వ్యవసాయం, మహిళా శక్తి & యువత ఉపాధి ప్రగతి",
     image: SITE_ASSETS.heroBanner3,
     href: "/about",
+    region: "central",
   },
   {
     id: "banner-4",
     title: "వ్యవస్థాపక స్ఫూర్తి పి.వి. రావు — ప్రజా సేవా, విరాళాలు & ఐడీ తనిఖీ",
     image: SITE_ASSETS.heroBanner4,
     href: "/donations",
+    region: "central",
   },
 ];
 
@@ -492,6 +513,7 @@ export const KEY_LEADERS: KeyLeader[] = [
     location: "బంజారా హిల్స్, హైదరాబాద్",
     phone: "+91 63039 77720",
     email: "info@malamahanadu.org",
+    region: "central",
     modalSections: [
       {
         heading: "నాయకత్వం & బాధ్యత",
@@ -543,6 +565,7 @@ export const KEY_LEADERS: KeyLeader[] = [
     location: "హైదరాబాద్, తెలంగాణ",
     phone: "+91 63039 77720",
     email: "info@malamahanadu.org",
+    region: "telangana",
     modalSections: [
       {
         heading: "రాష్ట్ర స్థాయి సంస్థాగత సారథ్యం",
@@ -574,6 +597,7 @@ export const KEY_LEADERS: KeyLeader[] = [
     location: "హైదరాబాద్, తెలంగాణ",
     phone: "+91 63039 77720",
     email: "info@malamahanadu.org",
+    region: "telangana",
     modalSections: [
       {
         heading: "ప్రాథమిక & ఉన్నత పాఠశాల విద్య",
@@ -620,6 +644,7 @@ export const KEY_LEADERS: KeyLeader[] = [
     location: "బంజారా హిల్స్, హైదరాబాద్",
     phone: "9876543210",
     email: "hyderabad@malamahanadu.org",
+    region: "telangana",
     modalSections: [
       {
         heading: "బాల్యం & విద్యాభ్యాసం",
@@ -654,6 +679,7 @@ export const KEY_LEADERS: KeyLeader[] = [
     location: "హైదరాబాద్ & న్యూఢిల్లీ సమన్వయం",
     phone: "+91 63039 77720",
     email: "info@malamahanadu.org",
+    region: "central",
     modalSections: [
       {
         heading: "ఉద్యోగుల హక్కుల పరిరక్షణ",
@@ -667,6 +693,52 @@ export const KEY_LEADERS: KeyLeader[] = [
           "నియామకాలు మరియు పదోన్నతులలో రాజ్యాంగబద్ధమైన రిజర్వేషన్ రోస్టర్ రక్షణ.",
           "ఉద్యోగ సభ్యులకు సర్వీసు నిబంధనలు మరియు న్యాయ సలహాలు.",
           "ఉద్యోగ విభాగాల ద్వారా గ్రామీణ విద్యార్థులకు స్కాలర్‌షిప్ ప్రోత్సాహం.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "kolluru-rambabu-ap",
+    name: "కొల్లూరు రాంబాబు",
+    role: "ఆంధ్రప్రదేశ్ రాష్ట్ర సమన్వయకర్త – మాల మహానాడు",
+    shortRole: "ఆంధ్రప్రదేశ్ సమన్వయకర్త",
+    image: SITE_ASSETS.chennaiah,
+    snippet:
+      "కోస్తా ఆంధ్ర & ఉత్తరాంధ్ర జిల్లాలలో విద్యార్థి విదేశీ విద్యాధరణ, ఫీజు రీయింబర్స్‌మెంట్ మరియు SC కార్పొరేషన్ సహాయ కార్యక్రమాలను నడిపిస్తున్నారు.",
+    cardSummary:
+      "విశాఖపట్నం, తూర్పు గోదావరి మరియు విజయవాడ ప్రాంతాల ప్రజా సేవా సారథ్యం.",
+    location: "విశాఖపట్నం & విజయవాడ, ఆంధ్రప్రదేశ్",
+    phone: "9876543231",
+    email: "visakhapatnam@malamahanadu.org",
+    region: "andhra_pradesh",
+    modalSections: [
+      {
+        heading: "ఆంధ్రప్రదేశ్ జిల్లాల సమన్వయం",
+        paragraphs: [
+          "విశాఖపట్నం, తూర్పు గోదావరి, కాకినాడ మరియు విజయవాడ కేంద్రంగా ఆంధ్రప్రదేశ్ మాల సమాజ విద్యార్థులు, యువత మరియు కార్మికుల హక్కుల సాధనకు కృషి చేస్తున్నారు.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "m-nagaraju-ap",
+    name: "ఎం. నాగరాజు",
+    role: "ఆంధ్రప్రదేశ్ యువజన & న్యాయ సహాయ విభాగం – మాల మహానాడు",
+    shortRole: "AP యువజన & న్యాయ విభాగం",
+    image: SITE_ASSETS.ranjithKumar,
+    snippet:
+      "విజయవాడ, గుంటూరు, తిరుపతి మరియు కర్నూలు జిల్లాలలో యువత ఉపాధి శిక్షణ, గురుకుల ప్రవేశాలు మరియు పౌర హక్కుల రక్షణను సమన్వయం చేస్తున్నారు.",
+    cardSummary:
+      "రాయలసీమ & కోస్తా జిల్లాలలో యువత, విద్య మరియు SC కార్పొరేషన్ పథకాల సహాయం.",
+    location: "ఎన్టీఆర్ (విజయవాడ), ఆంధ్రప్రదేశ్",
+    phone: "9876543232",
+    email: "vijayawada@malamahanadu.org",
+    region: "andhra_pradesh",
+    modalSections: [
+      {
+        heading: "యువత & సంక్షేమ పథకాల మార్గదర్శనం",
+        paragraphs: [
+          "ఆంధ్రప్రదేశ్ అంబేద్కర్ విదేశీ విద్యాధరణ, గురుకుల సీట్లు, AP SC కార్పొరేషన్ రాయితీ రుణాలు మరియు కేంద్ర ఎస్సీ స్కాలర్‌షిప్‌లపై జిల్లాల స్థాయి అవగాహన శిబిరాలు నిర్వహిస్తున్నారు.",
         ],
       },
     ],
@@ -981,6 +1053,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     name: "జి. చెన్నయ్య",
     role: "జాతీయ అధ్యక్షులు",
     rating: 5,
+    region: "central",
     quote:
       "మా బలం ఐక్యత మరియు సమిష్టి కార్యాచరణలోనే ఉంది. మాల సమాజంలోని ప్రతి ఒక్కరూ తమ పూర్తి సామర్థ్యాన్ని సాధించి దేశ ప్రగతిలో భాగస్వాములయ్యే భవిష్యత్తును నిర్మిస్తున్నాము.",
   },
@@ -988,8 +1061,9 @@ export const TESTIMONIALS: TestimonialItem[] = [
     id: "test-2",
     initial: "న",
     name: "నరేంద్ర",
-    role: "సమాజ నాయకులు",
+    role: "సమాజ నాయకులు (తెలంగాణ)",
     rating: 5,
+    region: "telangana",
     quote:
       "విద్యయే సాధికారతకు నిజమైన తాళం చెవి. మన పిల్లలకు నాణ్యమైన విద్య మరియు ఉన్నత అవకాశాలు అందేలా మనం నిరంతరం కృషి చేయాలి.",
   },
@@ -997,10 +1071,31 @@ export const TESTIMONIALS: TestimonialItem[] = [
     id: "test-3",
     initial: "గో",
     name: "గోపాల్",
-    role: "సామాజిక కార్యకర్త",
+    role: "సామాజిక కార్యకర్త (తెలంగాణ)",
     rating: 5,
+    region: "telangana",
     quote:
       "సామాజిక న్యాయం మరియు సమానత్వం కేవలం ఆదర్శాలు మాత్రమే కాదు, అవి మనం ప్రతిరోజూ కాపాడుకోవాల్సిన రాజ్యాంగ హక్కులు.",
+  },
+  {
+    id: "test-4",
+    initial: "రా",
+    name: "కొల్లూరు రాంబాబు",
+    role: "ఆంధ్రప్రదేశ్ సమన్వయకర్త",
+    rating: 5,
+    region: "andhra_pradesh",
+    quote:
+      "కోస్తా మరియు రాయలసీమ జిల్లాల విద్యార్థులకు విదేశీ విద్యాధరణ, గురుకులాలు మరియు కేంద్ర ఎస్సీ పథకాల ఫలాలు చేరేలా మేము క్షేత్రస్థాయిలో అండగా నిలుస్తున్నాం.",
+  },
+  {
+    id: "test-5",
+    initial: "ము",
+    name: "పి. మురళీధర్",
+    role: "తిరుపతి జిల్లా అధ్యక్షులు (AP)",
+    rating: 5,
+    region: "andhra_pradesh",
+    quote:
+      "ఆంధ్రప్రదేశ్ జిల్లాలలోని యువతకు SC కార్పొరేషన్ రుణాలు, నైపుణ్యాభివృద్ధి మరియు న్యాయ సహాయ కేంద్రాలు కొత్త ఆత్మవిశ్వాసాన్ని ఇస్తున్నాయి.",
   },
 ];
 
@@ -1023,6 +1118,7 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     src: SITE_ASSETS.gathering1,
     thumbnail: SITE_ASSETS.gathering1,
     date: "డిసెంబర్ 2026",
+    region: "telangana",
     description:
       "జై భీమ్ మరియు మాల మహానాడు జెండాలతో వేలాది మందితో కలిసి నడుస్తున్న జాతీయ మరియు రాష్ట్ర నాయకులు.",
   },
@@ -1034,8 +1130,9 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     src: SITE_ASSETS.gathering2,
     thumbnail: SITE_ASSETS.gathering2,
     date: "నవంబర్ 2026",
+    region: "central",
     description:
-      "రాష్ట్ర ప్రధాన కార్యదర్శి డా. మంద రంజిత్ కుమార్ మరియు నాయకులు బాబాసాహెబ్ విగ్రహానికి పూలమాల వేస్తున్న దృశ్యం.",
+      "నాయకులు మరియు సమాజ సభ్యులు బాబాసాహెబ్ విగ్రహానికి పూలమాల వేస్తున్న దృశ్యం.",
   },
   {
     id: "gal-3",
@@ -1045,6 +1142,7 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     src: SITE_ASSETS.chennaiah,
     thumbnail: SITE_ASSETS.chennaiah,
     date: "నవంబర్ 2026",
+    region: "central",
     description: "మాల మహానాడు జాతీయ అధ్యక్షులు జి. చెన్నయ్య అధికారిక చిత్రం.",
   },
   {
@@ -1055,6 +1153,7 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     src: SITE_ASSETS.ranjithKumar,
     thumbnail: SITE_ASSETS.ranjithKumar,
     date: "నవంబర్ 2026",
+    region: "telangana",
     description: "విద్యార్థి మరియు యువజన సదస్సులో ప్రసంగిస్తున్న డా. మంద రంజిత్ కుమార్.",
   },
   {
@@ -1065,6 +1164,7 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     src: SITE_ASSETS.venkateswarlu,
     thumbnail: SITE_ASSETS.venkateswarlu,
     date: "అక్టోబర్ 2026",
+    region: "telangana",
     description: "తెలంగాణ జిల్లాల కమిటీల సమన్వయ సారథి బూరుగుల వెంకటేశ్వర్లు.",
   },
   {
@@ -1075,6 +1175,7 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     src: SITE_ASSETS.pvRao,
     thumbnail: SITE_ASSETS.pvRao,
     date: "చారిత్రక చిత్రం",
+    region: "central",
     description: "మాల మహానాడు వ్యవస్థాపక స్ఫూర్తిదాత పి.వి. రావు.",
   },
   {
@@ -1085,19 +1186,43 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     src: "https://www.youtube.com/embed/5qap5aO4i9A",
     thumbnail: SITE_ASSETS.gathering2,
     date: "డిసెంబర్ 2026",
+    region: "central",
     description:
-      "యువత స్కాలర్‌షిప్‌లు, రాజ్యాంగ హక్కులు మరియు జిల్లాల ప్రజా సేవలపై ప్రత్యేక వీడియో ప్రసారం.",
+      "యువత స్కాలర్‌షిప్‌లు, రాజ్యాంగ హక్కులు మరియు కేంద్ర–రాష్ట్ర పథకాలపై ప్రత్యేక వీడియో ప్రసారం.",
   },
   {
     id: "gal-8",
-    title: "జిల్లాల అధ్యక్షుల సమన్వయ సదస్సు విశేషాలు",
+    title: "తెలంగాణ & ఆంధ్రప్రదేశ్ జిల్లాల సమన్వయ సదస్సు విశేషాలు",
     category: "వీడియోలు",
     type: "video",
     src: "https://www.youtube.com/embed/jfKfPfyJRdk",
     thumbnail: SITE_ASSETS.gathering1,
     date: "నవంబర్ 2026",
+    region: "central",
     description:
-      "బంజారా హిల్స్ కేంద్ర కార్యాలయంలో జరిగిన జిల్లాల అధ్యక్షుల సమీక్షా సమావేశ దృశ్యాలు.",
+      "రెండు తెలుగు రాష్ట్రాల జిల్లాల అధ్యక్షుల సమీక్షా సమావేశ దృశ్యాలు.",
+  },
+  {
+    id: "gal-9",
+    title: "విజయవాడ కోస్తా ఆంధ్ర ఐక్యతా సదస్సు",
+    category: "సభలు",
+    type: "image",
+    src: SITE_ASSETS.gathering2,
+    thumbnail: SITE_ASSETS.gathering2,
+    date: "నవంబర్ 2026",
+    region: "andhra_pradesh",
+    description: "కోస్తా మరియు రాయలసీమ జిల్లాల నాయకులు, యువతతో నిర్వహించిన రాష్ట్ర సదస్సు.",
+  },
+  {
+    id: "gal-10",
+    title: "ఆంధ్రప్రదేశ్ విదేశీ విద్యాధరణ & SC కార్పొరేషన్ సహాయ శిబిరం",
+    category: "కార్యక్రమాలు",
+    type: "image",
+    src: SITE_ASSETS.ranjithKumar,
+    thumbnail: SITE_ASSETS.ranjithKumar,
+    date: "డిసెంబర్ 2026",
+    region: "andhra_pradesh",
+    description: "విశాఖపట్నం, తిరుపతి మరియు గుంటూరు విద్యార్థులు & యువత కోసం ప్రత్యేక పథకాల సహాయ శిబిరం.",
   },
 ];
 

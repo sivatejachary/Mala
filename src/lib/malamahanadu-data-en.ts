@@ -3,6 +3,7 @@ import type {
   DistrictPresident,
   DonationRecord,
   GalleryMediaItem,
+  HeroSlideItem,
   HistoricalAccordionItem,
   KeyLeader,
   MemberRecord,
@@ -165,30 +166,48 @@ export const TICKER_HEADLINES_EN = [
   },
 ];
 
-export const HERO_SLIDES_EN = [
+export const HERO_SLIDES_EN: HeroSlideItem[] = [
   {
     id: "banner-1",
     title: "Mala Mahanadu — Digital ID Membership Drive (2026–2028)",
     image: "/sites/malamahanadu/hero-banner-en-1.png",
     href: "/membership",
+    region: "central",
+  },
+  {
+    id: "banner-ts",
+    title: "Telangana Mala Mahanadu — 33 Districts Unity & Welfare Drive",
+    image: "/sites/malamahanadu/hero-banner-en-ts.png",
+    href: "/district-persons",
+    region: "telangana",
+  },
+  {
+    id: "banner-ap",
+    title: "Andhra Pradesh Mala Mahanadu — Coastal & Rayalaseema Conclave",
+    image: "/sites/malamahanadu/hero-banner-en-ap.png",
+    href: "/district-persons",
+    region: "andhra_pradesh",
   },
   {
     id: "banner-2",
     title: "Dalit Unity, Equal Rights & Constitutional Safeguards",
     image: "/sites/malamahanadu/hero-banner-en-2.png",
     href: "/key-persons",
+    region: "central",
   },
   {
     id: "banner-3",
     title: "Education, Agriculture, Women's Dignity & Youth Jobs",
     image: "/sites/malamahanadu/hero-banner-en-3.png",
     href: "/about",
+    region: "central",
   },
   {
     id: "banner-4",
     title: "Founder Legacy P.V. Rao — Donations, Grievances & QR Verification",
     image: "/sites/malamahanadu/hero-banner-en-4.png",
     href: "/donations",
+    region: "central",
   },
 ];
 
@@ -473,6 +492,7 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
     location: "Banjara Hills, Hyderabad",
     phone: "+91 63039 77720",
     email: "info@malamahanadu.org",
+    region: "central",
     modalSections: [
       {
         heading: "Role & Leadership",
@@ -524,6 +544,7 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
     location: "Hyderabad, Telangana",
     phone: "+91 63039 77720",
     email: "info@malamahanadu.org",
+    region: "telangana",
     modalSections: [
       {
         heading: "Statewide Organizational Leadership",
@@ -555,6 +576,7 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
     location: "Hyderabad, Telangana",
     phone: "+91 63039 77720",
     email: "info@malamahanadu.org",
+    region: "telangana",
     modalSections: [
       {
         heading: "Primary & Secondary Education",
@@ -601,6 +623,7 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
     location: "Banjara Hills, Hyderabad",
     phone: "9876543210",
     email: "hyderabad@malamahanadu.org",
+    region: "telangana",
     modalSections: [
       {
         heading: "Early Life & Education",
@@ -635,6 +658,7 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
     location: "Hyderabad & New Delhi Coordination",
     phone: "+91 63039 77720",
     email: "info@malamahanadu.org",
+    region: "central",
     modalSections: [
       {
         heading: "Employee Rights & Representation",
@@ -648,6 +672,52 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
           "Safeguarding constitutional reservation rosters in recruitment and promotions.",
           "Providing service-rule advisory and legal assistance for employee members.",
           "Supporting rural student scholarships and hostel welfare through employee chapters.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "kolluru-rambabu-ap",
+    name: "Kolluru Rambabu",
+    role: "Andhra Pradesh State Coordinator – Mala Mahanadu",
+    shortRole: "Andhra Pradesh Coordinator",
+    image: SITE_ASSETS.chennaiah,
+    snippet:
+      "Leading AP Overseas Vidyadharana scholarship drives, fee reimbursement outreach, and SC Corporation aid centers across Coastal Andhra.",
+    cardSummary:
+      "Coordinating civic support and educational drives across Visakhapatnam, East Godavari & Vijayawada.",
+    location: "Visakhapatnam & Vijayawada, Andhra Pradesh",
+    phone: "9876543231",
+    email: "visakhapatnam@malamahanadu.org",
+    region: "andhra_pradesh",
+    modalSections: [
+      {
+        heading: "Andhra Pradesh State Coordination",
+        paragraphs: [
+          "Operating from Visakhapatnam and Vijayawada, Kolluru Rambabu leads student scholarship facilitation, coastal district committees, and worker welfare drives.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "m-nagaraju-ap",
+    name: "M. Nagaraju",
+    role: "AP Youth & Legal Aid Wing Coordinator – Mala Mahanadu",
+    shortRole: "AP Youth & Legal Wing",
+    image: SITE_ASSETS.ranjithKumar,
+    snippet:
+      "Guiding youth entrepreneurship, residential gurukulam admissions, and legal protection desks across Vijayawada, Guntur, Tirupati & Kurnool.",
+    cardSummary:
+      "Empowering Rayalaseema and Coastal AP families with SC Corporation loans and Central schemes.",
+    location: "NTR (Vijayawada), Andhra Pradesh",
+    phone: "9876543232",
+    email: "vijayawada@malamahanadu.org",
+    region: "andhra_pradesh",
+    modalSections: [
+      {
+        heading: "Youth & Scheme Guidance",
+        paragraphs: [
+          "Conducts district workshops on AP Ambedkar Overseas Vidyadharana, SC Corporation subsidies, and Central Ministry scholarships across Andhra Pradesh.",
         ],
       },
     ],
@@ -962,6 +1032,7 @@ export const TESTIMONIALS_EN: TestimonialItem[] = [
     name: "Chennaiah",
     role: "National President",
     rating: 5,
+    region: "central",
     quote:
       "Our strength lies in unity and collective action. Together, we are building a future where every member of the Mala community can achieve their full potential and contribute to the nation's progress.",
   },
@@ -969,8 +1040,9 @@ export const TESTIMONIALS_EN: TestimonialItem[] = [
     id: "test-2",
     initial: "N",
     name: "Narendra",
-    role: "Community Leader",
+    role: "Community Leader (Telangana)",
     rating: 5,
+    region: "telangana",
     quote:
       "Education is the key to empowerment. We must ensure that our children have access to quality education and opportunities that will enable them to break barriers and reach new heights.",
   },
@@ -978,10 +1050,31 @@ export const TESTIMONIALS_EN: TestimonialItem[] = [
     id: "test-3",
     initial: "G",
     name: "Gopal",
-    role: "Social Activist",
+    role: "Social Activist (Telangana)",
     rating: 5,
+    region: "telangana",
     quote:
       "Social justice and equality are not just ideals, they are rights we must fight for every day. Our community's progress depends on our commitment to these fundamental values.",
+  },
+  {
+    id: "test-4",
+    initial: "R",
+    name: "Kolluru Rambabu",
+    role: "Andhra Pradesh Coordinator",
+    rating: 5,
+    region: "andhra_pradesh",
+    quote:
+      "Across Coastal Andhra and Rayalaseema, our district helpdesks connect families directly with AP Vidyadharana, residential schools, and Central SC schemes.",
+  },
+  {
+    id: "test-5",
+    initial: "M",
+    name: "P. Muralidhar",
+    role: "Tirupati District President (AP)",
+    rating: 5,
+    region: "andhra_pradesh",
+    quote:
+      "AP SC Corporation subsidy loans, legal protection desks, and youth skill camps are empowering families across every district in Andhra Pradesh.",
   },
 ];
 
@@ -1004,6 +1097,7 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     src: SITE_ASSETS.gathering1,
     thumbnail: SITE_ASSETS.gathering1,
     date: "Dec 2026",
+    region: "telangana",
     description:
       "National and state leaders leading thousands of community members carrying Jai Bhim and Mala Mahanadu flags.",
   },
@@ -1015,8 +1109,9 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     src: SITE_ASSETS.gathering2,
     thumbnail: SITE_ASSETS.gathering2,
     date: "Nov 2026",
+    region: "central",
     description:
-      "State General Secretary Dr. Manda Ranjith Kumar and community leaders paying floral tribute to Babasaheb.",
+      "State leaders and community families paying floral tribute to Babasaheb.",
   },
   {
     id: "gal-3",
@@ -1026,6 +1121,7 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     src: SITE_ASSETS.chennaiah,
     thumbnail: SITE_ASSETS.chennaiah,
     date: "Nov 2026",
+    region: "central",
     description: "Official portrait of Mala Mahanadu National President G. Chennaiah.",
   },
   {
@@ -1036,6 +1132,7 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     src: SITE_ASSETS.ranjithKumar,
     thumbnail: SITE_ASSETS.ranjithKumar,
     date: "Nov 2026",
+    region: "telangana",
     description: "Addressing youth and educational empowerment conventions.",
   },
   {
@@ -1046,6 +1143,7 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     src: SITE_ASSETS.venkateswarlu,
     thumbnail: SITE_ASSETS.venkateswarlu,
     date: "Oct 2026",
+    region: "telangana",
     description: "Coordinating district committees and welfare drives across Telangana.",
   },
   {
@@ -1056,6 +1154,7 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     src: SITE_ASSETS.pvRao,
     thumbnail: SITE_ASSETS.pvRao,
     date: "Archive",
+    region: "central",
     description: "Founder and guiding inspiration of Mala Mahanadu.",
   },
   {
@@ -1066,19 +1165,45 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     src: "https://www.youtube.com/embed/5qap5aO4i9A",
     thumbnail: SITE_ASSETS.gathering2,
     date: "Dec 2026",
+    region: "central",
     description:
-      "Special video broadcast on youth scholarships, constitutional safeguards, and district outreach.",
+      "Special video broadcast on youth scholarships, constitutional safeguards, and Central–State schemes.",
   },
   {
     id: "gal-8",
-    title: "District Presidents Coordination Conclave Highlights",
+    title: "Telangana & AP District Coordination Conclave Highlights",
     category: "Videos",
     type: "video",
     src: "https://www.youtube.com/embed/jfKfPfyJRdk",
     thumbnail: SITE_ASSETS.gathering1,
     date: "Nov 2026",
+    region: "central",
     description:
-      "Coverage from the Banjara Hills headquarters executive review meet.",
+      "Highlights from the joint Telangana and Andhra Pradesh district leadership review meet.",
+  },
+  {
+    id: "gal-9",
+    title: "Vijayawada Coastal Andhra Solidarity Conclave",
+    category: "Rallies",
+    type: "image",
+    src: SITE_ASSETS.gathering2,
+    thumbnail: SITE_ASSETS.gathering2,
+    date: "Nov 2026",
+    region: "andhra_pradesh",
+    description:
+      "Coastal AP & Rayalaseema delegates uniting around residential schools and Dalit rights.",
+  },
+  {
+    id: "gal-10",
+    title: "Andhra Pradesh Overseas Vidyadharana & SC Corporation Camp",
+    category: "Events",
+    type: "image",
+    src: SITE_ASSETS.ranjithKumar,
+    thumbnail: SITE_ASSETS.ranjithKumar,
+    date: "Dec 2026",
+    region: "andhra_pradesh",
+    description:
+      "Scheme facilitation camp supporting students and youth across Visakhapatnam, Tirupati & Guntur.",
   },
 ];
 

@@ -4,13 +4,17 @@ import React, { useState } from "react";
 import { Mail, MapPin, Phone, Quote, UserCheck, X } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
-import { useLocale } from "@/lib/malamahanadu-store";
-import { getPortalContent, getUiCopy } from "@/lib/malamahanadu-i18n";
+import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
+import { useLocale, useRegion } from "@/lib/malamahanadu-store";
+import { filterByRegion, getPortalContent, getUiCopy } from "@/lib/malamahanadu-i18n";
 
 export default function KeyPersonsPage() {
   const locale = useLocale();
-  const t = getUiCopy(locale).keyPersons;
+  const region = useRegion();
+  const ui = getUiCopy(locale);
+  const t = ui.keyPersons;
   const content = getPortalContent(locale);
+  const scopedLeaders = filterByRegion(content.keyLeaders, region);
   const [selectedLeaderId, setSelectedLeaderId] = useState<string | null>(null);
   const selectedLeader = selectedLeaderId
     ? content.keyLeaders.find((l) => l.id === selectedLeaderId) ?? null
@@ -25,9 +29,21 @@ export default function KeyPersonsPage() {
         badge={t.badge}
       />
 
-      <div className="mx-auto max-w-[1240px] px-4 py-10 space-y-10">
+      <div className="mx-auto max-w-[1240px] px-4 py-10 space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-slate-200 bg-[#fffdf6] px-4 py-3.5 shadow-2xs">
+          <div className="space-y-0.5">
+            <p className="text-xs font-bold text-[#0747a6]">
+              {ui.regionSwitcher.scopeHints[region]}
+            </p>
+            <p className="text-xs text-slate-600">
+              {scopedLeaders.length} {locale === "en" ? "leaders visible in current view" : "ప్రస్తుత విభాగంలో ప్రధాన నాయకులు"}
+            </p>
+          </div>
+          <RegionSwitcher variant="prominent" />
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {content.keyLeaders.map((leader) => (
+          {scopedLeaders.map((leader) => (
             <article
               key={leader.id}
               className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md hover:border-[#0747a6] transition-all flex flex-col justify-between"

@@ -4,26 +4,35 @@ import React, { useState } from "react";
 import { Images, Play, Video, X } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
-import { useGalleryItems, useLocale } from "@/lib/malamahanadu-store";
-import { getUiCopy, localizeGalleryItem } from "@/lib/malamahanadu-i18n";
+import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
+import { useGalleryItems, useLocale, useRegion } from "@/lib/malamahanadu-store";
+import { filterByRegion, getUiCopy, localizeGalleryItem } from "@/lib/malamahanadu-i18n";
 import { cn } from "@/lib/utils";
 
 export default function GalleryPage() {
   const locale = useLocale();
-  const t = getUiCopy(locale).gallery;
+  const region = useRegion();
+  const ui = getUiCopy(locale);
+  const t = ui.gallery;
   const rawItems = useGalleryItems();
   const [activeCategory, setActiveCategory] = useState<string>("__ALL__");
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
-  const items = rawItems.map((item) => ({
-    canonicalCategory: localizeGalleryItem(item, "en").category,
-    item: localizeGalleryItem(item, locale),
-  }));
+  const items = rawItems.map((item) => {
+    const localized = localizeGalleryItem(item, locale);
+    return {
+      canonicalCategory: localizeGalleryItem(item, "en").category,
+      item: localized,
+      region: localized.region,
+    };
+  });
+  const scopedEntries = filterByRegion(items, region);
+  const visibleEntries = scopedEntries.length > 0 ? scopedEntries : items;
 
   const filtered =
     activeCategory === "__ALL__"
-      ? items.map((entry) => entry.item)
-      : items
+      ? visibleEntries.map((entry) => entry.item)
+      : visibleEntries
           .filter((entry) => entry.canonicalCategory === activeCategory)
           .map((entry) => entry.item);
 
@@ -41,6 +50,13 @@ export default function GalleryPage() {
       />
 
       <div className="mx-auto max-w-[1240px] px-4 py-10 space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-slate-200 bg-[#fffdf6] px-4 py-3.5 shadow-2xs">
+          <p className="text-xs font-bold text-[#0747a6]">
+            {ui.regionSwitcher.scopeHints[region]}
+          </p>
+          <RegionSwitcher variant="prominent" />
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div className="flex flex-wrap gap-2">
             {t.categories.map((cat) => (
