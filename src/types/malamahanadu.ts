@@ -300,6 +300,37 @@ export interface TickerHeadlineItem {
   href: string;
 }
 
+export interface GoogleFormItem {
+  id: string;
+  title: string;
+  badge: string;
+  description: string;
+  formUrl: string;
+  region: PortalRegion;
+  active: boolean;
+  ctaLabel: string;
+}
+
+export interface AdBannerItem {
+  id: string;
+  sponsorName: string;
+  headline: string;
+  description: string;
+  imageUrl: string;
+  linkUrl: string;
+  ctaLabel: string;
+  placement: "top_banner" | "mid_feed" | "sidebar_card";
+  region: PortalRegion;
+  active: boolean;
+}
+
+export interface PollConfigState {
+  question: string;
+  questionTe: string;
+  active: boolean;
+  options: PollOption[];
+}
+
 export type CmsSectionKey =
   | "newsArticles"
   | "governmentSchemes"
@@ -311,7 +342,9 @@ export type CmsSectionKey =
   | "visionMission"
   | "digitalMovement"
   | "coreActivities"
-  | "knowledgeCentre";
+  | "knowledgeCentre"
+  | "googleForms"
+  | "ads";
 
 export type CmsLocaleOverrides = Partial<{
   newsArticles: NewsArticle[];
@@ -325,6 +358,8 @@ export type CmsLocaleOverrides = Partial<{
   digitalMovement: DigitalMovementCharter;
   coreActivities: CoreActivityGroup[];
   knowledgeCentre: KnowledgeCentreArticle[];
+  googleForms: GoogleFormItem[];
+  ads: AdBannerItem[];
 }>;
 
 export interface CmsOverridesState {

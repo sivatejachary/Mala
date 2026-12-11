@@ -12,6 +12,7 @@ import type {
   GalleryMediaItem,
   MemberRecord,
   MemberStatus,
+  PollConfigState,
   PollOption,
   PortalLocale,
   PortalRegion,
@@ -31,6 +32,7 @@ const KEYS = {
   complaints: "mm_portal_complaints_v3",
   gallery: "mm_portal_gallery_v4",
   poll: "mm_portal_poll_v3",
+  pollConfig: "mm_portal_poll_cfg_v1",
   pollVoted: "mm_portal_poll_voted_v3",
   visitorCount: "mm_portal_visitors_v3",
   cmsOverrides: "mm_portal_cms_v1",
@@ -210,6 +212,21 @@ export function usePollOptions(): PollOption[] {
   );
 }
 
+const EMPTY_POLL_CONFIG: PollConfigState = {
+  question: "",
+  questionTe: "",
+  active: false,
+  options: [],
+};
+
+export function usePollConfig(): PollConfigState {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => getCachedRead<PollConfigState>(KEYS.pollConfig, EMPTY_POLL_CONFIG),
+    () => EMPTY_POLL_CONFIG,
+  );
+}
+
 export function usePollVotedOption(): string | null {
   return useSyncExternalStore(
     subscribeStore,
@@ -264,16 +281,26 @@ export async function bootstrapPublicStore(): Promise<void> {
   try {
     const [galleryRes, pollRes, sessionRes, contentRes] = await Promise.all([
       apiRequest<{ items: GalleryMediaItem[] }>("/api/gallery"),
-      apiRequest<{ options: PollOption[]; votedOption: string | null }>("/api/poll"),
+      apiRequest<PollConfigState & { votedOption: string | null }>("/api/poll"),
       apiRequest<{ authenticated: boolean }>("/api/auth/session"),
       apiRequest<{ overrides: CmsOverridesState }>("/api/content"),
     ]);
 
     safeWrite(KEYS.gallery, galleryRes.items);
     safeWrite(KEYS.poll, pollRes.options);
+    safeWrite(KEYS.pollConfig, {
+      question: pollRes.question || "",
+      questionTe: pollRes.questionTe || "",
+      active: Boolean(pollRes.active),
+      options: pollRes.options ?? [],
+    });
     safeWrite(KEYS.cmsOverrides, contentRes.overrides);
     if (pollRes.votedOption) {
       safeWrite(KEYS.pollVoted, pollRes.votedOption);
+    } else if (typeof window !== "undefined") {
+      window.localStorage.removeItem(KEYS.pollVoted);
+      snapshotCache.delete(KEYS.pollVoted);
+      emitStoreChange();
     }
     if (sessionRes.authenticated) {
       window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
@@ -299,13 +326,14 @@ export async function bootstrapAdminStore(): Promise<boolean> {
     }
 
     window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
-    const [membersRes, donationsRes, complaintsRes, galleryRes, contentRes] =
+    const [membersRes, donationsRes, complaintsRes, galleryRes, contentRes, pollRes] =
       await Promise.all([
         apiRequest<{ members: MemberRecord[] }>("/api/members"),
         apiRequest<{ donations: DonationRecord[] }>("/api/donations"),
         apiRequest<{ complaints: ComplaintRecord[] }>("/api/complaints"),
         apiRequest<{ items: GalleryMediaItem[] }>("/api/gallery"),
         apiRequest<{ overrides: CmsOverridesState }>("/api/content"),
+        apiRequest<PollConfigState & { votedOption: string | null }>("/api/poll"),
       ]);
 
     safeWrite(KEYS.members, membersRes.members);
@@ -313,6 +341,13 @@ export async function bootstrapAdminStore(): Promise<boolean> {
     safeWrite(KEYS.complaints, complaintsRes.complaints);
     safeWrite(KEYS.gallery, galleryRes.items);
     safeWrite(KEYS.cmsOverrides, contentRes.overrides);
+    safeWrite(KEYS.poll, pollRes.options);
+    safeWrite(KEYS.pollConfig, {
+      question: pollRes.question || "",
+      questionTe: pollRes.questionTe || "",
+      active: Boolean(pollRes.active),
+      options: pollRes.options ?? [],
+    });
     return true;
   } catch {
     return false;
@@ -604,19 +639,78 @@ export async function deleteGalleryItem(id: string): Promise<GalleryMediaItem[]>
 export async function voteInPoll(optionId: string): Promise<PollOption[]> {
   const current = getCachedRead<PollOption[]>(KEYS.poll, INITIAL_POLL.options);
   try {
-    const res = await apiRequest<{
-      options: PollOption[];
-      votedOption: string;
-    }>("/api/poll", {
-      method: "POST",
-      body: JSON.stringify({ optionId }),
-    });
+    const res = await apiRequest<PollConfigState & { votedOption: string }>(
+      "/api/poll",
+      {
+        method: "POST",
+        body: JSON.stringify({ optionId }),
+      },
+    );
     safeWrite(KEYS.poll, res.options);
+    safeWrite(KEYS.pollConfig, {
+      question: res.question || "",
+      questionTe: res.questionTe || "",
+      active: Boolean(res.active),
+      options: res.options ?? [],
+    });
     safeWrite(KEYS.pollVoted, res.votedOption);
     return res.options;
   } catch {
     return current;
   }
+}
+
+export async function saveAdminPollConfig(payload: {
+  question: string;
+  questionTe: string;
+  active: boolean;
+  options: { id?: string; label: string }[];
+  resetVotes?: boolean;
+}): Promise<PollConfigState> {
+  const res = await apiRequest<PollConfigState & { votedOption: string | null }>(
+    "/api/poll",
+    {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    },
+  );
+  const next: PollConfigState = {
+    question: res.question || "",
+    questionTe: res.questionTe || "",
+    active: Boolean(res.active),
+    options: res.options ?? [],
+  };
+  safeWrite(KEYS.poll, next.options);
+  safeWrite(KEYS.pollConfig, next);
+  if (payload.resetVotes && typeof window !== "undefined") {
+    window.localStorage.removeItem(KEYS.pollVoted);
+    snapshotCache.delete(KEYS.pollVoted);
+    emitStoreChange();
+  }
+  return next;
+}
+
+export async function resetOrClearAdminPoll(
+  mode: "reset" | "clear",
+): Promise<PollConfigState> {
+  const res = await apiRequest<PollConfigState & { votedOption: string | null }>(
+    `/api/poll?mode=${mode}`,
+    { method: "DELETE" },
+  );
+  const next: PollConfigState = {
+    question: res.question || "",
+    questionTe: res.questionTe || "",
+    active: Boolean(res.active),
+    options: res.options ?? [],
+  };
+  safeWrite(KEYS.poll, next.options);
+  safeWrite(KEYS.pollConfig, next);
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem(KEYS.pollVoted);
+    snapshotCache.delete(KEYS.pollVoted);
+    emitStoreChange();
+  }
+  return next;
 }
 
 export function recordVisitorSession(): void {

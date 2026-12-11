@@ -1,10 +1,12 @@
 import type {
+  AdBannerItem,
   ComplaintRecord,
   CoreActivityGroup,
   DigitalMovementCharter,
   DistrictPresident,
   DonationRecord,
   GalleryMediaItem,
+  GoogleFormItem,
   GovernmentSchemeItem,
   HeroSlideItem,
   HistoricalAccordionItem,
@@ -1056,6 +1058,10 @@ export const INITIAL_POLL = {
   questionTe: "",
   options: [] as PollOption[],
 };
+
+export const GOOGLE_FORMS: GoogleFormItem[] = [];
+
+export const AD_BANNERS: AdBannerItem[] = [];
 
 export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
   {

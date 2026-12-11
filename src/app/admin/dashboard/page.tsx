@@ -65,8 +65,26 @@ export default function AdminDashboardPage() {
               <ArrowRight className="size-4" />
             </Link>
             <Link
+              href="/admin/content?tab=google_forms"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/40 bg-white/10 hover:bg-white/20 px-3.5 py-2.5 text-xs font-bold text-white transition-colors"
+            >
+              <span>{locale === "en" ? "Google Forms" : "గూగుల్ ఫారమ్స్"}</span>
+            </Link>
+            <Link
+              href="/admin/content?tab=polling"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/40 bg-white/10 hover:bg-white/20 px-3.5 py-2.5 text-xs font-bold text-white transition-colors"
+            >
+              <span>{locale === "en" ? "Run Poll" : "పోలింగ్"}</span>
+            </Link>
+            <Link
+              href="/admin/content?tab=ads"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/40 bg-white/10 hover:bg-white/20 px-3.5 py-2.5 text-xs font-bold text-white transition-colors"
+            >
+              <span>{locale === "en" ? "Ads" : "యాడ్స్"}</span>
+            </Link>
+            <Link
               href="/admin/gallery"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 hover:bg-white/20 px-3.5 py-2.5 text-xs font-bold text-white transition-colors"
             >
               <Images className="size-4" />
               <span>{t.nav.gallery}</span>

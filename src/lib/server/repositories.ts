@@ -11,6 +11,7 @@ import type {
   GalleryMediaItem,
   MemberRecord,
   MemberStatus,
+  PollConfigState,
   PollOption,
   PortalLocale,
 } from "@/types/malamahanadu";
@@ -597,7 +598,118 @@ export function listPollOptions(): PollOption[] {
   }));
 }
 
+export function getPollState(): PollConfigState {
+  const db = getDb();
+  const options = listPollOptions();
+  const row = db
+    .prepare(
+      "SELECT payload_json FROM site_content WHERE locale = 'global' AND section = 'poll_meta'",
+    )
+    .get() as { payload_json?: string } | undefined;
+
+  let question = "";
+  let questionTe = "";
+  let active = options.length > 0;
+
+  if (row?.payload_json) {
+    try {
+      const parsed = JSON.parse(row.payload_json) as {
+        question?: string;
+        questionTe?: string;
+        active?: boolean;
+      };
+      question = parsed.question || "";
+      questionTe = parsed.questionTe || "";
+      active = parsed.active !== false;
+    } catch {
+      // Fallback to empty defaults
+    }
+  }
+
+  return {
+    question,
+    questionTe,
+    active,
+    options,
+  };
+}
+
+export function saveAdminPoll(input: {
+  question: string;
+  questionTe: string;
+  active: boolean;
+  options: { id?: string; label: string }[];
+  resetVotes?: boolean;
+}): PollConfigState {
+  const db = getDb();
+  const cleanOptions = input.options
+    .map((opt, idx) => ({
+      id: (opt.id || `opt-${idx + 1}`).trim() || `opt-${idx + 1}`,
+      label: opt.label.trim(),
+    }))
+    .filter((o) => o.label.length > 0);
+
+  const existingVotes = new Map(
+    listPollOptions().map((o) => [o.id, o.votes]),
+  );
+
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    db.prepare(
+      `INSERT INTO site_content (locale, section, payload_json, updated_at)
+       VALUES ('global', 'poll_meta', ?, ?)
+       ON CONFLICT(locale, section)
+       DO UPDATE SET payload_json = excluded.payload_json, updated_at = excluded.updated_at`,
+    ).run(
+      JSON.stringify({
+        question: input.question.trim(),
+        questionTe: input.questionTe.trim(),
+        active: Boolean(input.active),
+      }),
+      new Date().toISOString(),
+    );
+
+    db.exec("DELETE FROM poll_options;");
+    const insertOpt = db.prepare(
+      "INSERT INTO poll_options (id, label, votes, sort_order) VALUES (?, ?, ?, ?)",
+    );
+    cleanOptions.forEach((opt, idx) => {
+      const votes = input.resetVotes ? 0 : (existingVotes.get(opt.id) ?? 0);
+      insertOpt.run(opt.id, opt.label, votes, idx);
+    });
+    db.exec("COMMIT;");
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
+
+  return getPollState();
+}
+
+export function resetPollVotes(): PollConfigState {
+  getDb().prepare("UPDATE poll_options SET votes = 0").run();
+  return getPollState();
+}
+
+export function clearAdminPoll(): PollConfigState {
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    db.exec("DELETE FROM poll_options;");
+    db.prepare(
+      "DELETE FROM site_content WHERE locale = 'global' AND section = 'poll_meta'",
+    ).run();
+    db.exec("COMMIT;");
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
+  return getPollState();
+}
+
 export function incrementPollVote(optionId: string): PollOption[] | null {
+  const state = getPollState();
+  if (!state.active) return null;
   const db = getDb();
   const res = db
     .prepare("UPDATE poll_options SET votes = votes + 1 WHERE id = ?")

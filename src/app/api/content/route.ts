@@ -28,6 +28,8 @@ const ALLOWED_SECTIONS = new Set<CmsSectionKey>([
   "digitalMovement",
   "coreActivities",
   "knowledgeCentre",
+  "googleForms",
+  "ads",
 ]);
 
 export async function GET() {

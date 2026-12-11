@@ -11,6 +11,7 @@ import type {
   PortalRegion,
 } from "@/types/malamahanadu";
 import {
+  AD_BANNERS,
   ADMIN_STATES,
   ANDHRA_PRADESH_DISTRICTS,
   ANDHRA_PRADESH_MANDALS_BY_DISTRICT,
@@ -24,6 +25,7 @@ import {
   DIGITAL_MOVEMENT_CHARTER,
   DISTRICT_PRESIDENTS,
   DONATION_IMPACT_CARDS,
+  GOOGLE_FORMS,
   HERO_SLIDES,
   HISTORICAL_ACCORDIONS,
   INITIAL_GALLERY_ITEMS,
@@ -51,6 +53,7 @@ import {
   VISION_MISSION,
 } from "@/lib/malamahanadu-data";
 import {
+  AD_BANNERS_EN,
   ADMIN_STATES_EN,
   ANDHRA_PRADESH_DISTRICTS_EN,
   ANDHRA_PRADESH_MANDALS_BY_DISTRICT_EN,
@@ -64,6 +67,7 @@ import {
   DIGITAL_MOVEMENT_CHARTER_EN,
   DISTRICT_PRESIDENTS_EN,
   DONATION_IMPACT_CARDS_EN,
+  GOOGLE_FORMS_EN,
   HERO_SLIDES_EN,
   HISTORICAL_ACCORDIONS_EN,
   INITIAL_GALLERY_ITEMS_EN,
@@ -116,6 +120,8 @@ export function getPortalContent(
           historicalAccordions: HISTORICAL_ACCORDIONS_EN,
           governmentSchemes: GOVERNMENT_SCHEMES_EN,
           regionalInitiatives: REGIONAL_INITIATIVES_EN,
+          googleForms: GOOGLE_FORMS_EN,
+          ads: AD_BANNERS_EN,
           testimonials: TESTIMONIALS_EN,
           poll: INITIAL_POLL_EN,
           galleryItems: INITIAL_GALLERY_ITEMS_EN,
@@ -161,6 +167,8 @@ export function getPortalContent(
           historicalAccordions: HISTORICAL_ACCORDIONS,
           governmentSchemes: GOVERNMENT_SCHEMES,
           regionalInitiatives: REGIONAL_INITIATIVES,
+          googleForms: GOOGLE_FORMS,
+          ads: AD_BANNERS,
           testimonials: TESTIMONIALS,
           poll: INITIAL_POLL,
           galleryItems: INITIAL_GALLERY_ITEMS,
@@ -203,6 +211,8 @@ export function getPortalContent(
     knowledgeCentre: custom.knowledgeCentre ?? base.knowledgeCentre,
     governmentSchemes: custom.governmentSchemes ?? base.governmentSchemes,
     regionalInitiatives: custom.regionalInitiatives ?? base.regionalInitiatives,
+    googleForms: custom.googleForms ?? base.googleForms,
+    ads: custom.ads ?? base.ads,
     digitalMovement: custom.digitalMovement ?? base.digitalMovement,
   };
 }

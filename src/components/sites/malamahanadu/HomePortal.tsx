@@ -29,12 +29,17 @@ import {
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { GovernmentSchemesBoard } from "@/components/sites/malamahanadu/GovernmentSchemesBoard";
 import { DigitalMovementSection } from "@/components/sites/malamahanadu/DigitalMovementSection";
+import {
+  AdBannerFeedSection,
+  GoogleFormsEmbedSection,
+} from "@/components/sites/malamahanadu/HomeAdsAndForms";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import {
   getMembershipDraft,
   saveMembershipDraft,
   useGalleryItems,
   useLocale,
+  usePollConfig,
   usePollOptions,
   usePollVotedOption,
   usePortalContent,
@@ -75,9 +80,15 @@ export function HomePortal() {
   const [featuredIdx, setFeaturedIdx] = useState(0);
   const [leaderIdx, setLeaderIdx] = useState(0);
 
-  const pollOptions = usePollOptions();
+  const livePollConfig = usePollConfig();
+  const storePollOptions = usePollOptions();
+  const pollOptions =
+    livePollConfig.options.length > 0 ? livePollConfig.options : storePollOptions;
   const votedOption = usePollVotedOption();
-  const [selectedPollOption, setSelectedPollOption] = useState<string>("edu");
+  const [selectedPollOption, setSelectedPollOption] = useState<string>("");
+  const effectiveSelectedOption = pollOptions.some((o) => o.id === selectedPollOption)
+    ? selectedPollOption
+    : (pollOptions[0]?.id ?? "");
 
   const rawGalleryItems = useGalleryItems();
   const galleryItems = rawGalleryItems.map((item) => localizeGalleryItem(item, locale));
@@ -106,6 +117,28 @@ export function HomePortal() {
   const scopedGalleryPool = filterByRegion(galleryItems, region);
   const scopedGallery = scopedGalleryPool.length > 0 ? scopedGalleryPool : galleryItems;
   const scopedTestimonials = filterByRegion(content.testimonials, region).slice(0, 3);
+  const scopedForms = filterByRegion(content.googleForms, region).filter((f) => f.active);
+  const scopedAds = filterByRegion(content.ads, region).filter((a) => a.active);
+  const topAds = scopedAds.filter((a) => a.placement === "top_banner");
+  const midAds = scopedAds.filter(
+    (a) => a.placement === "mid_feed" || a.placement === "sidebar_card",
+  );
+  const activePollQuestion =
+    locale === "en"
+      ? livePollConfig.question || livePollConfig.questionTe || content.poll.question
+      : livePollConfig.questionTe || livePollConfig.question || content.poll.questionTe;
+  const activePollSubQuestion =
+    locale === "en"
+      ? livePollConfig.questionTe && livePollConfig.questionTe !== activePollQuestion
+        ? livePollConfig.questionTe
+        : ""
+      : livePollConfig.question && livePollConfig.question !== activePollQuestion
+        ? livePollConfig.question
+        : "";
+  const isPollOpen =
+    livePollConfig.options.length > 0
+      ? livePollConfig.active
+      : Boolean(content.poll.question);
 
   const [quickTitleIdx, setQuickTitleIdx] = useState(0);
   const [quickName, setQuickName] = useState("");
@@ -136,8 +169,8 @@ export function HomePortal() {
 
   const handlePollSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (votedOption) return;
-    voteInPoll(selectedPollOption);
+    if (votedOption || !effectiveSelectedOption || !isPollOpen) return;
+    voteInPoll(effectiveSelectedOption);
   };
 
   const totalVotes = pollOptions.reduce((sum, opt) => sum + opt.votes, 0);
@@ -425,6 +458,8 @@ export function HomePortal() {
           </button>
         </div>
       </section>
+
+      <AdBannerFeedSection ads={topAds} locale={locale} variant="top_banner" />
 
       {/* 3. YSRCP + TDP 3-Column Row: Featured Carousel + 4 Stacked Bulletins + Circular Leader Carousel */}
       <section id="news-bulletins" className="mx-auto max-w-[1240px] px-4 py-6">
@@ -902,7 +937,7 @@ export function HomePortal() {
                 <Vote className="size-4" />
                 <span>{t.pollBadge}</span>
               </div>
-              {pollOptions.length === 0 || !content.poll.question ? (
+              {pollOptions.length === 0 || !activePollQuestion ? (
                 <div className="rounded-xl border border-dashed border-white/30 bg-white/5 p-6 text-center space-y-2 my-4">
                   <Vote className="size-7 text-[#ffcb05] mx-auto" />
                   <h3 className="text-sm sm:text-base font-bold text-white">
@@ -915,13 +950,15 @@ export function HomePortal() {
               ) : (
                 <>
                   <h3 className="text-base sm:text-lg font-bold leading-snug mb-1.5">
-                    {content.poll.question}
+                    {activePollQuestion}
                   </h3>
-                  <p className="text-xs text-blue-100 mb-4">
-                    {content.poll.questionTe}
-                  </p>
+                  {activePollSubQuestion && (
+                    <p className="text-xs text-blue-100 mb-4">
+                      {activePollSubQuestion}
+                    </p>
+                  )}
 
-                  <form onSubmit={handlePollSubmit} className="space-y-3">
+                  <form onSubmit={handlePollSubmit} className="space-y-3 mt-3">
                     {pollOptions.map((option) => {
                       const pct =
                         totalVotes > 0
@@ -936,7 +973,7 @@ export function HomePortal() {
                           key={option.id}
                           className={cn(
                             "block rounded-lg border p-3 transition-colors cursor-pointer",
-                            isChosen || selectedPollOption === option.id
+                            isChosen || effectiveSelectedOption === option.id
                               ? "border-[#ffcb05] bg-white/15"
                               : "border-white/25 bg-white/5 hover:bg-white/10",
                           )}
@@ -946,14 +983,14 @@ export function HomePortal() {
                               type="radio"
                               name="community-poll"
                               value={option.id}
-                              checked={(votedOption ?? selectedPollOption) === option.id}
-                              disabled={Boolean(votedOption)}
+                              checked={(votedOption ?? effectiveSelectedOption) === option.id}
+                              disabled={Boolean(votedOption) || !isPollOpen}
                               onChange={() => setSelectedPollOption(option.id)}
                               className="mt-0.5 accent-[#ffcb05]"
                             />
                             <span className="flex-1">{localizedLabel}</span>
                           </div>
-                          {votedOption && (
+                          {(votedOption || !isPollOpen) && (
                             <div className="mt-2">
                               <div className="flex justify-between text-[11px] text-[#ffcb05] font-semibold mb-1">
                                 <span>{option.votes} {t.votesUnit}</span>
@@ -974,10 +1011,16 @@ export function HomePortal() {
                     <div className="pt-2 flex items-center justify-between gap-2">
                       <button
                         type="submit"
-                        disabled={Boolean(votedOption)}
+                        disabled={Boolean(votedOption) || !isPollOpen}
                         className="rounded-md bg-[#2caaa6] hover:bg-[#238f8b] disabled:bg-white/20 px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
                       >
-                        {votedOption ? t.votedBtn : t.voteSubmitBtn}
+                        {!isPollOpen
+                          ? locale === "en"
+                            ? "Poll Closed"
+                            : "పోలింగ్ ముగిసింది"
+                          : votedOption
+                            ? t.votedBtn
+                            : t.voteSubmitBtn}
                       </button>
                       <span className="text-xs text-blue-100">
                         {t.totalResponsesPrefix} {totalVotes} {t.totalResponsesSuffix}
@@ -1445,6 +1488,10 @@ export function HomePortal() {
           </div>
         </div>
       </section>
+
+      <AdBannerFeedSection ads={midAds} locale={locale} variant="mid_feed" />
+
+      <GoogleFormsEmbedSection forms={scopedForms} locale={locale} />
 
       {/* 10. Testimonials + About Mala Mahanadu */}
       <section id="testimonials" className="mx-auto max-w-[1240px] px-4 py-8 space-y-8">

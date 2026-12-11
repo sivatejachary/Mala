@@ -1,18 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   BookOpen,
   CheckCircle2,
+  ClipboardList,
   FileEdit,
   Globe,
   Images,
   Landmark,
   Layers,
+  Megaphone,
   Newspaper,
   Sparkles,
   Users,
+  Vote,
 } from "lucide-react";
 import { AdminShell } from "@/components/sites/malamahanadu/AdminShell";
 import {
@@ -26,6 +30,11 @@ import {
   KnowledgeCentreEditor,
   VisionActivitiesFaqEditor,
 } from "@/components/sites/malamahanadu/cms/CmsSectionsEditors";
+import {
+  AdsEditor,
+  GoogleFormsEditor,
+  PollAdminEditor,
+} from "@/components/sites/malamahanadu/cms/CmsEngagementEditors";
 import { getPortalContent } from "@/lib/malamahanadu-i18n";
 import {
   resetCmsSectionToDefault,
@@ -38,6 +47,9 @@ import { cn } from "@/lib/utils";
 
 type CmsTab =
   | "news"
+  | "google_forms"
+  | "polling"
+  | "ads"
   | "schemes"
   | "initiatives"
   | "banners"
@@ -45,12 +57,29 @@ type CmsTab =
   | "vision_faq"
   | "knowledge";
 
-export default function AdminContentPage() {
+const VALID_TABS = new Set<CmsTab>([
+  "news",
+  "google_forms",
+  "polling",
+  "ads",
+  "schemes",
+  "initiatives",
+  "banners",
+  "leaders",
+  "vision_faq",
+  "knowledge",
+]);
+
+function AdminContentWorkspace() {
   const uiLocale = useLocale();
+  const searchParams = useSearchParams();
   const overrides = useCmsOverrides();
 
+  const initialTabParam = searchParams.get("tab") as CmsTab | null;
   const [editLocale, setEditLocale] = useState<PortalLocale>("te");
-  const [activeTab, setActiveTab] = useState<CmsTab>("news");
+  const [activeTab, setActiveTab] = useState<CmsTab>(() =>
+    initialTabParam && VALID_TABS.has(initialTabParam) ? initialTabParam : "news",
+  );
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -93,6 +122,16 @@ export default function AdminContentPage() {
     }
   };
 
+  const handleNotify = (msg: string, isError = false) => {
+    if (isError) {
+      setErrorMessage(msg);
+      setStatusMessage("");
+    } else {
+      setStatusMessage(msg);
+      setErrorMessage("");
+    }
+  };
+
   const tabs: {
     id: CmsTab;
     labelTe: string;
@@ -100,11 +139,14 @@ export default function AdminContentPage() {
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: "news", labelTe: "వార్తలు & పోస్టులు", labelEn: "News & Posts", icon: Newspaper },
+    { id: "google_forms", labelTe: "గూగుల్ ఫారమ్‌లు", labelEn: "Google Forms", icon: ClipboardList },
+    { id: "polling", labelTe: "లైవ్ పోలింగ్", labelEn: "Live Polling", icon: Vote },
+    { id: "ads", labelTe: "యాడ్స్ & స్పాన్సర్లు", labelEn: "Ads & Banners", icon: Megaphone },
     { id: "schemes", labelTe: "ప్రభుత్వ పథకాలు", labelEn: "Govt Schemes", icon: Landmark },
     { id: "initiatives", labelTe: "కార్యక్రమాలు & సభలు", labelEn: "Programs & Events", icon: Layers },
     { id: "banners", labelTe: "బ్యానర్లు & టిక్కర్", labelEn: "Banners & Ticker", icon: Images },
     { id: "leaders", labelTe: "నాయకులు & జిల్లాలు", labelEn: "Leaders & Districts", icon: Users },
-    { id: "vision_faq", labelTe: "విజన్, మిషన్ & 8 Q&As", labelEn: "Vision, Mission & 8 Q&As", icon: Sparkles },
+    { id: "vision_faq", labelTe: "విజన్, మిషన్ & Q&As", labelEn: "Vision, Mission & Q&As", icon: Sparkles },
     { id: "knowledge", labelTe: "విజ్ఞాన కేంద్రం", labelEn: "Knowledge Centre", icon: BookOpen },
   ];
 
@@ -112,17 +154,16 @@ export default function AdminContentPage() {
     <AdminShell
       title={
         uiLocale === "en"
-          ? "Website Content & Posts CMS"
-          : "వెబ్‌సైట్ పోస్టులు, వార్తలు, పథకాలు & సెక్షన్ల నిర్వహణ (CMS)"
+          ? "Website Content, Google Forms, Polling & Ads CMS"
+          : "వెబ్‌సైట్ పోస్టులు, గూగుల్ ఫారమ్‌లు, పోలింగ్ & యాడ్స్ నిర్వహణ (CMS)"
       }
       subtitle={
         uiLocale === "en"
-          ? "Upload photos, publish/edit/delete news posts, welfare schemes, hero banners, leaders, FAQs, and page sections"
-          : "అడ్మిన్ లాగిన్‌తో ఫోటోలు, పోస్టులు, వార్తలు, పథకాలు, బ్యానర్లు, నాయకులు మరియు Q&As సులభంగా అప్‌డేట్ లేదా తొలగించండి"
+          ? "Publish posts, embed Google Forms, run live polls, upload ad banners, and update any website section"
+          : "ఫోటోలు/పోస్టులు అప్‌లోడ్, గూగుల్ ఫారమ్‌లు, ప్రజా పోలింగ్, ప్రకటనలు (Ads) & అన్ని సెక్షన్లను అడ్మిన్ సులభంగా నిర్వహించండి"
       }
     >
       <div className="space-y-6">
-        {/* Top Editing Locale Bar + Quick Link to Gallery */}
         <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0747a6]">
@@ -187,7 +228,6 @@ export default function AdminContentPage() {
           </div>
         </div>
 
-        {/* Status Feedback */}
         {statusMessage && (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-center gap-2 text-xs sm:text-sm font-bold text-[#018141]">
             <CheckCircle2 className="size-4 shrink-0" />
@@ -200,7 +240,6 @@ export default function AdminContentPage() {
           </div>
         )}
 
-        {/* Section Selector Tabs */}
         <div className="flex flex-wrap gap-2">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -213,6 +252,7 @@ export default function AdminContentPage() {
                 onClick={() => {
                   setActiveTab(tab.id);
                   setStatusMessage("");
+                  setErrorMessage("");
                 }}
                 className={cn(
                   "inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer",
@@ -228,12 +268,41 @@ export default function AdminContentPage() {
           })}
         </div>
 
-        {/* Active Section Editor */}
         <div className="rounded-2xl border border-slate-200 bg-[#f8fafc] p-4 sm:p-6">
           {activeTab === "news" && (
             <NewsArticlesEditor
               key={`news-${editLocale}`}
               items={editedContent.newsArticles}
+              locale={editLocale}
+              saving={saving}
+              onSaveSection={handleSaveSection}
+              onResetSection={handleResetSection}
+            />
+          )}
+
+          {activeTab === "google_forms" && (
+            <GoogleFormsEditor
+              key={`gf-${editLocale}`}
+              items={editedContent.googleForms}
+              locale={editLocale}
+              saving={saving}
+              onSaveSection={handleSaveSection}
+              onResetSection={handleResetSection}
+            />
+          )}
+
+          {activeTab === "polling" && (
+            <PollAdminEditor
+              key={`poll-${editLocale}`}
+              locale={editLocale}
+              onNotify={handleNotify}
+            />
+          )}
+
+          {activeTab === "ads" && (
+            <AdsEditor
+              key={`ads-${editLocale}`}
+              items={editedContent.ads}
               locale={editLocale}
               saving={saving}
               onSaveSection={handleSaveSection}
@@ -313,5 +382,13 @@ export default function AdminContentPage() {
         </div>
       </div>
     </AdminShell>
+  );
+}
+
+export default function AdminContentPage() {
+  return (
+    <Suspense fallback={null}>
+      <AdminContentWorkspace />
+    </Suspense>
   );
 }
