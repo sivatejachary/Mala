@@ -498,22 +498,23 @@ export function HomePortal() {
             </div>
           </div>
 
-          {/* Right Column: YSRCP Circular Portrait Leadership Carousel */}
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-gradient-to-b from-[#fffdf6] to-white shadow-sm overflow-hidden flex flex-col">
-            <div className="bg-[#0747a6] text-white px-4 py-2.5 flex items-center justify-between">
+          {/* Right Column: Royal-Blue Leadership Showcase Stage */}
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+            <div className="bg-[#0747a6] text-white px-4 py-2.5 flex items-center justify-between border-b border-white/15">
               <h2 className="text-base font-bold tracking-wide">{t.leadershipHeading}</h2>
-              <span className="text-xs text-[#ffcb05] font-semibold">
+              <span className="rounded bg-[#ffcb05] px-2 py-0.5 text-[11px] font-extrabold text-[#1a232c]">
                 {leaderIdx + 1} / {content.keyLeaders.length}
               </span>
             </div>
-            <div className="relative p-5 flex-1 flex flex-col items-center justify-between text-center">
+
+            <div className="relative bg-gradient-to-br from-[#0747a6] via-[#0b4fa2] to-[#1a1f37] px-5 pt-5 pb-4 border-b-4 border-[#ffcb05] text-center text-white">
               <button
                 type="button"
                 onClick={() =>
                   setLeaderIdx((i) => (i - 1 + content.keyLeaders.length) % content.keyLeaders.length)
                 }
                 aria-label={t.prevLeaderAria}
-                className="absolute left-3 top-24 size-8 rounded-full bg-[#0747a6] text-white shadow inline-flex items-center justify-center hover:bg-[#018141] transition-colors cursor-pointer"
+                className="absolute left-3 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/15 border border-white/30 text-white shadow inline-flex items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="size-4" />
               </button>
@@ -521,39 +522,88 @@ export function HomePortal() {
                 type="button"
                 onClick={() => setLeaderIdx((i) => (i + 1) % content.keyLeaders.length)}
                 aria-label={t.nextLeaderAria}
-                className="absolute right-3 top-24 size-8 rounded-full bg-[#0747a6] text-white shadow inline-flex items-center justify-center hover:bg-[#018141] transition-colors cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/15 border border-white/30 text-white shadow inline-flex items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
               >
                 <ChevronRight className="size-4" />
               </button>
 
-              <div className="space-y-3">
-                <div className="mx-auto size-36 rounded-full border-4 border-white ring-4 ring-[#0747a6]/25 overflow-hidden shadow-lg bg-slate-100">
-                  <img
-                    src={activeLeader.image}
-                    alt={activeLeader.name}
-                    className="size-full object-cover object-top"
-                  />
-                </div>
-                <div>
-                  <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0747a6]">
-                    {activeLeader.name}
-                  </h3>
-                  <p className="text-xs font-bold text-[#d71920] mt-0.5">
-                    {activeLeader.shortRole}
-                  </p>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
-                  {activeLeader.snippet}
-                </p>
+              <div className="mx-auto size-32 sm:size-36 rounded-full border-4 border-[#ffcb05] ring-4 ring-white/20 overflow-hidden shadow-xl bg-white">
+                <img
+                  src={activeLeader.image}
+                  alt={activeLeader.name}
+                  className="size-full object-cover object-top"
+                />
               </div>
 
-              <Link
-                href="/key-persons"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#0747a6] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#018141] transition-colors"
-              >
-                {t.leadersDetailBtn}
-                <ArrowRight className="size-3.5" />
-              </Link>
+              <div className="mt-3 px-6 space-y-1">
+                <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-white leading-tight drop-shadow-xs">
+                  {activeLeader.name}
+                </h3>
+                <div className="inline-block rounded-full bg-[#ed1c24] px-3 py-0.5 text-[11px] font-bold text-white shadow-xs">
+                  {activeLeader.shortRole}
+                </div>
+                {activeLeader.location && (
+                  <p className="flex items-center justify-center gap-1 text-[11px] text-blue-100 pt-0.5">
+                    <MapPin className="size-3 text-[#ffcb05] shrink-0" />
+                    <span>{activeLeader.location}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="p-4 flex-1 flex flex-col justify-between gap-3 bg-[#fffdf6]">
+              <div className="space-y-3">
+                <div className="rounded-lg bg-white border border-slate-200 border-l-4 border-l-[#0747a6] p-3 text-left shadow-2xs">
+                  <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed line-clamp-3">
+                    {activeLeader.snippet}
+                  </p>
+                  {activeLeader.cardSummary && (
+                    <p className="mt-1.5 text-[11px] font-semibold text-[#018141]">
+                      {activeLeader.cardSummary}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-center gap-2 pt-0.5">
+                  {content.keyLeaders.map((leader, idx) => {
+                    const selected = idx === leaderIdx;
+                    return (
+                      <button
+                        key={leader.id}
+                        type="button"
+                        onClick={() => setLeaderIdx(idx)}
+                        aria-label={leader.name}
+                        title={`${leader.name} — ${leader.shortRole}`}
+                        className={cn(
+                          "size-10 rounded-full overflow-hidden border-2 transition-all cursor-pointer bg-white",
+                          selected
+                            ? "border-[#ffcb05] ring-2 ring-[#0747a6] scale-110 shadow-sm"
+                            : "border-slate-300 opacity-75 hover:opacity-100 hover:border-[#0747a6]",
+                        )}
+                      >
+                        <img
+                          src={leader.image}
+                          alt={leader.name}
+                          className="size-full object-cover object-top"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-amber-200/70 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-[#0747a6]">
+                  {content.keyLeaders.length} {locale === "en" ? "Key Leaders" : "ప్రధాన నాయకులు"}
+                </span>
+                <Link
+                  href="/key-persons"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#0747a6] hover:bg-[#018141] px-4 py-2 text-xs font-bold text-white transition-colors"
+                >
+                  {t.leadersDetailBtn}
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
