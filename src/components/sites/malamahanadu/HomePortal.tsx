@@ -29,6 +29,7 @@ import {
   YoutubeIcon,
 } from "@/components/sites/malamahanadu/SocialIcons";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
+import { GovernmentSchemesBoard } from "@/components/sites/malamahanadu/GovernmentSchemesBoard";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import {
   getMembershipDraft,
@@ -768,6 +769,9 @@ export function HomePortal() {
           )}
         </div>
       </section>
+
+      {/* 3.7 Government Welfare Schemes & Notifications Bulletin (APPSC-style Scroll Feed) */}
+      <GovernmentSchemesBoard />
 
       {/* 4. TDP Row 2: Regional & Welfare 3-Column Sand Surface (#D7D0B6) */}
       <section className="mx-auto max-w-[1240px] px-4 py-4">

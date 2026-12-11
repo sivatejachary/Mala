@@ -4,6 +4,24 @@ export type PortalRegion = "central" | "telangana" | "andhra_pradesh";
 
 export type InitiativeCategory = "program" | "event" | "scheme";
 
+export type GovernmentSchemeCategory = "education" | "employment" | "welfare" | "housing";
+
+export interface GovernmentSchemeItem {
+  id: string;
+  region: PortalRegion;
+  category: GovernmentSchemeCategory;
+  prefix: string;
+  headline: string;
+  notificationNo: string;
+  publishedDate: string;
+  department: string;
+  eligibility: string;
+  benefitSummary: string;
+  requiredDocs: string[];
+  officialUrl: string;
+  officialPortalLabel: string;
+}
+
 export interface RegionalInitiativeItem {
   id: string;
   region: PortalRegion;
