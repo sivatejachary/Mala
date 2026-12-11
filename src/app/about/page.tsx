@@ -7,14 +7,14 @@ import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { DigitalMovementSection } from "@/components/sites/malamahanadu/DigitalMovementSection";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
-import { useLocale } from "@/lib/malamahanadu-store";
-import { getPortalContent, getUiCopy } from "@/lib/malamahanadu-i18n";
+import { useLocale, usePortalContent } from "@/lib/malamahanadu-store";
+import { getUiCopy } from "@/lib/malamahanadu-i18n";
 import { cn } from "@/lib/utils";
 
 export default function AboutPage() {
   const locale = useLocale();
   const t = getUiCopy(locale).about;
-  const content = getPortalContent(locale);
+  const content = usePortalContent();
   const [openAccordion, setOpenAccordion] = useState<string>(
     content.historicalAccordions[0]?.id ?? "origin",
   );

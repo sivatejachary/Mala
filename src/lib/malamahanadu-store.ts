@@ -1,8 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type {
   ApplicationTrackingResult,
+  CmsOverridesState,
+  CmsSectionKey,
   ComplaintRecord,
   ComplaintStatus,
   DonationRecord,
@@ -14,6 +16,7 @@ import type {
   PortalLocale,
   PortalRegion,
 } from "@/types/malamahanadu";
+import { getPortalContent } from "@/lib/malamahanadu-i18n";
 import {
   INITIAL_GALLERY_ITEMS,
   INITIAL_POLL,
@@ -30,6 +33,7 @@ const KEYS = {
   poll: "mm_portal_poll_v3",
   pollVoted: "mm_portal_poll_voted_v3",
   visitorCount: "mm_portal_visitors_v3",
+  cmsOverrides: "mm_portal_cms_v1",
   membershipDraft: "membership_form_te",
   adminToken: "adminToken",
   locale: "mm_portal_lang_v1",
@@ -225,6 +229,22 @@ export function useVisitorCount(): number {
   );
 }
 
+const EMPTY_CMS_OVERRIDES: CmsOverridesState = { te: {}, en: {} };
+
+export function useCmsOverrides(): CmsOverridesState {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => getCachedRead<CmsOverridesState>(KEYS.cmsOverrides, EMPTY_CMS_OVERRIDES),
+    () => EMPTY_CMS_OVERRIDES,
+  );
+}
+
+export function usePortalContent() {
+  const locale = useLocale();
+  const overrides = useCmsOverrides();
+  return useMemo(() => getPortalContent(locale, overrides), [locale, overrides]);
+}
+
 export function useAdminAuthenticated(): boolean {
   return useSyncExternalStore(
     subscribeStore,
@@ -242,14 +262,16 @@ export async function bootstrapPublicStore(): Promise<void> {
   publicBootstrapped = true;
 
   try {
-    const [galleryRes, pollRes, sessionRes] = await Promise.all([
+    const [galleryRes, pollRes, sessionRes, contentRes] = await Promise.all([
       apiRequest<{ items: GalleryMediaItem[] }>("/api/gallery"),
       apiRequest<{ options: PollOption[]; votedOption: string | null }>("/api/poll"),
       apiRequest<{ authenticated: boolean }>("/api/auth/session"),
+      apiRequest<{ overrides: CmsOverridesState }>("/api/content"),
     ]);
 
     safeWrite(KEYS.gallery, galleryRes.items);
     safeWrite(KEYS.poll, pollRes.options);
+    safeWrite(KEYS.cmsOverrides, contentRes.overrides);
     if (pollRes.votedOption) {
       safeWrite(KEYS.pollVoted, pollRes.votedOption);
     }
@@ -277,18 +299,20 @@ export async function bootstrapAdminStore(): Promise<boolean> {
     }
 
     window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
-    const [membersRes, donationsRes, complaintsRes, galleryRes] =
+    const [membersRes, donationsRes, complaintsRes, galleryRes, contentRes] =
       await Promise.all([
         apiRequest<{ members: MemberRecord[] }>("/api/members"),
         apiRequest<{ donations: DonationRecord[] }>("/api/donations"),
         apiRequest<{ complaints: ComplaintRecord[] }>("/api/complaints"),
         apiRequest<{ items: GalleryMediaItem[] }>("/api/gallery"),
+        apiRequest<{ overrides: CmsOverridesState }>("/api/content"),
       ]);
 
     safeWrite(KEYS.members, membersRes.members);
     safeWrite(KEYS.donations, donationsRes.donations);
     safeWrite(KEYS.complaints, complaintsRes.complaints);
     safeWrite(KEYS.gallery, galleryRes.items);
+    safeWrite(KEYS.cmsOverrides, contentRes.overrides);
     return true;
   } catch {
     return false;
@@ -489,6 +513,82 @@ export async function addGalleryItem(
   const updated = [created, ...getGalleryItems()];
   safeWrite(KEYS.gallery, updated);
   return updated;
+}
+
+export async function updateGalleryItemRecord(
+  id: string,
+  item: Omit<GalleryMediaItem, "id">,
+): Promise<GalleryMediaItem[]> {
+  const { item: saved } = await apiRequest<{ item: GalleryMediaItem }>(
+    `/api/gallery/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(item),
+    },
+  );
+  const updated = getGalleryItems().map((g) => (g.id === id ? saved : g));
+  safeWrite(KEYS.gallery, updated);
+  return updated;
+}
+
+export async function uploadMediaFile(file: File): Promise<{
+  url: string;
+  filename: string;
+  mediaType: "image" | "video";
+}> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    credentials: "same-origin",
+    body: formData,
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    url?: string;
+    filename?: string;
+    mediaType?: "image" | "video";
+    error?: string;
+  };
+  if (!res.ok || !data.url) {
+    throw new Error(data.error || `Upload failed (${res.status})`);
+  }
+  return {
+    url: data.url,
+    filename: data.filename || file.name,
+    mediaType: data.mediaType === "video" ? "video" : "image",
+  };
+}
+
+export async function saveCmsSection<T>(
+  locale: PortalLocale,
+  section: CmsSectionKey,
+  data: T,
+): Promise<CmsOverridesState> {
+  const { overrides } = await apiRequest<{ overrides: CmsOverridesState }>(
+    "/api/content",
+    {
+      method: "PUT",
+      body: JSON.stringify({ locale, section, data }),
+    },
+  );
+  safeWrite(KEYS.cmsOverrides, overrides);
+  return overrides;
+}
+
+export async function resetCmsSectionToDefault(
+  locale: PortalLocale,
+  section: CmsSectionKey,
+): Promise<CmsOverridesState> {
+  const { overrides } = await apiRequest<{ overrides: CmsOverridesState }>(
+    "/api/content",
+    {
+      method: "DELETE",
+      body: JSON.stringify({ locale, section }),
+    },
+  );
+  safeWrite(KEYS.cmsOverrides, overrides);
+  return overrides;
 }
 
 export async function deleteGalleryItem(id: string): Promise<GalleryMediaItem[]> {

@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
-import { getPortalContent, getUiCopy } from "@/lib/malamahanadu-i18n";
-import { useLocale } from "@/lib/malamahanadu-store";
+import { getUiCopy } from "@/lib/malamahanadu-i18n";
+import { useLocale, usePortalContent } from "@/lib/malamahanadu-store";
 
 export default function NoticeDetailPage({
   params,
@@ -31,7 +31,7 @@ export default function NoticeDetailPage({
   const ui = getUiCopy(locale);
   const t = ui.noticePage;
   const s = ui.schemesBoard;
-  const content = getPortalContent(locale);
+  const content = usePortalContent();
 
   const govScheme =
     content.governmentSchemes.find((item) => item.id === decodedId) ?? null;

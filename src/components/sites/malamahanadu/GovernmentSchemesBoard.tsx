@@ -4,10 +4,9 @@ import React, { useState } from "react";
 import { Landmark } from "lucide-react";
 import {
   filterByRegion,
-  getPortalContent,
   getUiCopy,
 } from "@/lib/malamahanadu-i18n";
-import { useLocale, useRegion } from "@/lib/malamahanadu-store";
+import { useLocale, usePortalContent, useRegion } from "@/lib/malamahanadu-store";
 import type { GovernmentSchemeCategory } from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +26,7 @@ export function GovernmentSchemesBoard() {
   const region = useRegion();
   const ui = getUiCopy(locale);
   const t = ui.schemesBoard;
-  const content = getPortalContent(locale);
+  const content = usePortalContent();
 
   const [categoryFilter, setCategoryFilter] = useState<
     "all" | GovernmentSchemeCategory

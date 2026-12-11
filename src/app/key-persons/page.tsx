@@ -5,15 +5,15 @@ import { Mail, MapPin, Phone, Quote, UserCheck, X } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
-import { useLocale, useRegion } from "@/lib/malamahanadu-store";
-import { filterByRegion, getPortalContent, getUiCopy } from "@/lib/malamahanadu-i18n";
+import { useLocale, usePortalContent, useRegion } from "@/lib/malamahanadu-store";
+import { filterByRegion, getUiCopy } from "@/lib/malamahanadu-i18n";
 
 export default function KeyPersonsPage() {
   const locale = useLocale();
   const region = useRegion();
   const ui = getUiCopy(locale);
   const t = ui.keyPersons;
-  const content = getPortalContent(locale);
+  const content = usePortalContent();
   const scopedLeaders = filterByRegion(content.keyLeaders, region);
   const [selectedLeaderId, setSelectedLeaderId] = useState<string | null>(null);
   const selectedLeader = selectedLeaderId

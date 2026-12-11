@@ -29,11 +29,12 @@ import {
 import { LanguageSwitchButton } from "@/components/sites/malamahanadu/LanguageSwitchButton";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
-import { getPortalContent, getUiCopy, syncDocumentLocale } from "@/lib/malamahanadu-i18n";
+import { getUiCopy, syncDocumentLocale } from "@/lib/malamahanadu-i18n";
 import {
   bootstrapPublicStore,
   recordVisitorSession,
   useLocale,
+  usePortalContent,
   useRegion,
 } from "@/lib/malamahanadu-store";
 import { cn } from "@/lib/utils";
@@ -57,7 +58,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
   const region = useRegion();
   const ui = getUiCopy(locale);
   const t = ui.shell;
-  const data = getPortalContent(locale);
+  const data = usePortalContent();
 
   useEffect(() => {
     return syncDocumentLocale(pathname, locale);

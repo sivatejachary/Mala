@@ -18,8 +18,7 @@ import {
   Target,
 } from "lucide-react";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
-import { useLocale } from "@/lib/malamahanadu-store";
-import { getPortalContent } from "@/lib/malamahanadu-i18n";
+import { useLocale, usePortalContent } from "@/lib/malamahanadu-store";
 import type { DigitalMovementSectionCard } from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +61,7 @@ const TONE_STYLES: Record<
 
 export function DigitalMovementSection() {
   const locale = useLocale();
-  const charter = getPortalContent(locale).digitalMovement;
+  const charter = usePortalContent().digitalMovement;
   const [openQuestionId, setOpenQuestionId] = useState<string | null>(null);
 
   const toggleQuestion = (id: string) => {

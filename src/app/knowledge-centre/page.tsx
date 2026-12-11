@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
-import { getPortalContent, getUiCopy } from "@/lib/malamahanadu-i18n";
-import { useLocale } from "@/lib/malamahanadu-store";
+import { getUiCopy } from "@/lib/malamahanadu-i18n";
+import { useLocale, usePortalContent } from "@/lib/malamahanadu-store";
 import { cn } from "@/lib/utils";
 import type { KnowledgeCentreArticle } from "@/types/malamahanadu";
 
@@ -20,7 +20,7 @@ type TopicFilter = "all" | KnowledgeCentreArticle["category"];
 
 export default function KnowledgeCentrePage() {
   const locale = useLocale();
-  const content = getPortalContent(locale);
+  const content = usePortalContent();
   const t = getUiCopy(locale).knowledgeCentre;
 
   const [query, setQuery] = useState("");

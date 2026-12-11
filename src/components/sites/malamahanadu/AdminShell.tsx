@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  FileEdit,
   FileWarning,
   HeartHandshake,
   Home,
@@ -60,6 +61,7 @@ export function AdminShell({
 
   const adminNav = [
     { label: t.nav.dashboard, href: "/admin/dashboard", icon: LayoutDashboard },
+    { label: t.nav.content, href: "/admin/content", icon: FileEdit },
     { label: t.nav.members, href: "/admin/members", icon: Users },
     { label: t.nav.donations, href: "/admin/donations", icon: HeartHandshake },
     { label: t.nav.complaints, href: "/admin/complaints", icon: FileWarning },

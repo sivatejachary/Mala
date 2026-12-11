@@ -275,3 +275,59 @@ export interface DigitalMovementCharter {
   signedName: string;
   signedRoles: string[];
 }
+
+export interface VisionMissionData {
+  aboutHeading: string;
+  aboutDescription: string;
+  orgHeading: string;
+  orgDescription: string;
+  vision: {
+    title: string;
+    description: string;
+  };
+  mission: {
+    title: string;
+    description: string;
+  };
+  missionPoints: string[];
+  summaryTitle: string;
+  summaryDescription: string;
+}
+
+export interface TickerHeadlineItem {
+  id: string;
+  label: string;
+  href: string;
+}
+
+export type CmsSectionKey =
+  | "newsArticles"
+  | "governmentSchemes"
+  | "regionalInitiatives"
+  | "tickerHeadlines"
+  | "heroSlides"
+  | "keyLeaders"
+  | "districtPresidents"
+  | "visionMission"
+  | "digitalMovement"
+  | "coreActivities"
+  | "knowledgeCentre";
+
+export type CmsLocaleOverrides = Partial<{
+  newsArticles: NewsArticle[];
+  governmentSchemes: GovernmentSchemeItem[];
+  regionalInitiatives: RegionalInitiativeItem[];
+  tickerHeadlines: TickerHeadlineItem[];
+  heroSlides: HeroSlideItem[];
+  keyLeaders: KeyLeader[];
+  districtPresidents: DistrictPresident[];
+  visionMission: VisionMissionData;
+  digitalMovement: DigitalMovementCharter;
+  coreActivities: CoreActivityGroup[];
+  knowledgeCentre: KnowledgeCentreArticle[];
+}>;
+
+export interface CmsOverridesState {
+  te: CmsLocaleOverrides;
+  en: CmsLocaleOverrides;
+}

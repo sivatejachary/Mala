@@ -5,10 +5,9 @@ import { Building2, Mail, MapPin, Phone, Search, User } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
-import { useLocale, useRegion } from "@/lib/malamahanadu-store";
+import { useLocale, usePortalContent, useRegion } from "@/lib/malamahanadu-store";
 import {
   filterByRegion,
-  getPortalContent,
   getUiCopy,
 } from "@/lib/malamahanadu-i18n";
 
@@ -17,7 +16,7 @@ export default function DistrictPersonsPage() {
   const region = useRegion();
   const ui = getUiCopy(locale);
   const t = ui.districtPersons;
-  const content = getPortalContent(locale);
+  const content = usePortalContent();
 
   const [query, setQuery] = useState("");
   const [selectedDistrictId, setSelectedDistrictId] = useState<string>("__ALL__");

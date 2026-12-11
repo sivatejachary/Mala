@@ -37,12 +37,12 @@ import {
   useLocale,
   usePollOptions,
   usePollVotedOption,
+  usePortalContent,
   useRegion,
   voteInPoll,
 } from "@/lib/malamahanadu-store";
 import {
   filterByRegion,
-  getPortalContent,
   getUiCopy,
   localizeGalleryItem,
 } from "@/lib/malamahanadu-i18n";
@@ -68,7 +68,7 @@ export function HomePortal() {
   const ui = getUiCopy(locale);
   const t = ui.home;
   const regionCopy = ui.regionSwitcher;
-  const content = getPortalContent(locale);
+  const content = usePortalContent();
 
   const [heroIdx, setHeroIdx] = useState(0);
   const [initiativeCategory, setInitiativeCategory] = useState<"all" | InitiativeCategory>("all");

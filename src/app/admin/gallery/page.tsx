@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Edit3, Plus, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/sites/malamahanadu/AdminShell";
+import { AdminMediaUploader } from "@/components/sites/malamahanadu/AdminMediaUploader";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import {
   addGalleryItem,
   deleteGalleryItem,
+  updateGalleryItemRecord,
   useGalleryItems,
   useLocale,
 } from "@/lib/malamahanadu-store";
@@ -21,42 +23,74 @@ export default function AdminGalleryPage() {
   const items = useGalleryItems().map((item) => localizeGalleryItem(item, locale));
   const [tab, setTab] = useState<"__ALL__" | "image" | "video">("__ALL__");
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<GalleryMediaItem["category"]>("Rallies");
   const [type, setType] = useState<GalleryMediaItem["type"]>("image");
   const [src, setSrc] = useState<string>(SITE_ASSETS.gathering1);
+  const [thumbnail, setThumbnail] = useState<string>("");
   const [description, setDescription] = useState("");
 
-  const filtered = items.filter((i) => {
-    if (tab === "image") return i.type === "image";
-    if (tab === "video") return i.type === "video";
-    return true;
-  });
+  const openAddModal = () => {
+    setEditingId(null);
+    setTitle("");
+    setCategory("Rallies");
+    setType("image");
+    setSrc(SITE_ASSETS.gathering1);
+    setThumbnail("");
+    setDescription("");
+    setModalOpen(true);
+  };
+
+  const openEditModal = (item: GalleryMediaItem) => {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setCategory(item.category);
+    setType(item.type);
+    setSrc(item.src);
+    setThumbnail(item.thumbnail);
+    setDescription(item.description);
+    setModalOpen(true);
+  };
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    await addGalleryItem({
+    const cleanSrc = src.trim() || SITE_ASSETS.gathering1;
+    const cleanThumb =
+      type === "image"
+        ? cleanSrc
+        : thumbnail.trim() || SITE_ASSETS.gathering2;
+    const payload = {
       title: title.trim(),
       category: type === "video" ? "Videos" : category,
       type,
-      src: src.trim() || SITE_ASSETS.gathering1,
-      thumbnail:
-        type === "image"
-          ? src.trim() || SITE_ASSETS.gathering1
-          : SITE_ASSETS.gathering2,
+      src: cleanSrc,
+      thumbnail: cleanThumb,
       date: locale === "en" ? "Dec 2026" : "డిసెంబర్ 2026",
       description:
         description.trim() ||
         (locale === "en"
           ? "Mala Mahanadu public program details."
           : "మాల మహానాడు ప్రజా కార్యక్రమ వివరాలు."),
-    });
+    };
+    if (editingId) {
+      await updateGalleryItemRecord(editingId, payload);
+    } else {
+      await addGalleryItem(payload);
+    }
     setModalOpen(false);
+    setEditingId(null);
     setTitle("");
     setDescription("");
   };
+
+  const filtered = items.filter((i) => {
+    if (tab === "image") return i.type === "image";
+    if (tab === "video") return i.type === "video";
+    return true;
+  });
 
   const tabOptions: { key: "__ALL__" | "image" | "video"; label: string }[] = [
     { key: "__ALL__", label: gCopy.allLabel },
@@ -90,7 +124,7 @@ export default function AdminGalleryPage() {
           </div>
           <button
             type="button"
-            onClick={() => setModalOpen(true)}
+            onClick={openAddModal}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#018141] hover:bg-[#00a651] px-4 py-2 text-xs font-bold text-white cursor-pointer"
           >
             <Plus className="size-4" />
@@ -129,7 +163,15 @@ export default function AdminGalleryPage() {
                     </p>
                   </div>
                 </div>
-                <div className="px-4 pb-4 flex justify-end">
+                <div className="px-4 pb-4 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(item)}
+                    className="inline-flex items-center gap-1 rounded bg-[#0747a6] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                  >
+                    <Edit3 className="size-3.5" />
+                    {locale === "en" ? "Edit" : "సవరించండి"}
+                  </button>
                   <button
                     type="button"
                     onClick={() => deleteGalleryItem(item.id)}
@@ -146,10 +188,16 @@ export default function AdminGalleryPage() {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <div className="w-full max-w-md rounded-2xl bg-white overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
+          <div className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl my-8">
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
-              <h3 className="text-base font-bold">{t.addModalTitle}</h3>
+              <h3 className="text-base font-bold">
+                {editingId
+                  ? locale === "en"
+                    ? "Edit Gallery Item"
+                    : "గ్యాలరీ అంశాన్ని సవరించండి"
+                  : t.addModalTitle}
+              </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
@@ -215,17 +263,33 @@ export default function AdminGalleryPage() {
                   </select>
                 </div>
               </div>
-              <div>
-                <label className="block text-xs font-bold mb-1">
-                  {locale === "en" ? "Image URL / Video Embed URL" : "చిత్రం మార్గం / వీడియో లింక్"}
-                </label>
-                <input
-                  type="text"
-                  value={src}
-                  onChange={(e) => setSrc(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono"
+              <AdminMediaUploader
+                label={
+                  locale === "en"
+                    ? "Upload Photo / MP4 Video (or paste URL)"
+                    : "ఫోటో / MP4 వీడియో అప్‌లోడ్ చేయండి (లేదా లింక్ ఇవ్వండి)"
+                }
+                value={src}
+                onChange={(url, detectedType) => {
+                  setSrc(url);
+                  if (detectedType) setType(detectedType);
+                }}
+                locale={locale}
+              />
+
+              {type === "video" && (
+                <AdminMediaUploader
+                  label={
+                    locale === "en"
+                      ? "Video Thumbnail Photo (Optional)"
+                      : "వీడియో థంబ్‌నెయిల్ ఫోటో (ఐచ్ఛికం)"
+                  }
+                  value={thumbnail}
+                  onChange={(url) => setThumbnail(url)}
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  locale={locale}
                 />
-              </div>
+              )}
               <div>
                 <label className="block text-xs font-bold mb-1">
                   {locale === "en" ? "Description" : "వివరణ"}

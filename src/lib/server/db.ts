@@ -14,11 +14,15 @@ declare global {
   var __mmSqliteInitialized: boolean | undefined;
 }
 
-function getDatabasePath(): string {
+export function getDatabasePath(): string {
   return (
     process.env.MALAMAHANADU_DB_PATH ||
     path.join(process.cwd(), "data", "malamahanadu.sqlite")
   );
+}
+
+export function getUploadsDir(): string {
+  return path.join(path.dirname(getDatabasePath()), "uploads");
 }
 
 function ensureSchema(db: DatabaseSync): void {
@@ -106,6 +110,14 @@ function ensureSchema(db: DatabaseSync): void {
     CREATE TABLE IF NOT EXISTS site_metrics (
       key TEXT PRIMARY KEY,
       value INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS site_content (
+      locale TEXT NOT NULL,
+      section TEXT NOT NULL,
+      payload_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (locale, section)
     );
   `);
 

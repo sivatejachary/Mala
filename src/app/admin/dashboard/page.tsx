@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  FileEdit,
   FileWarning,
   HeartHandshake,
   Images,
@@ -43,6 +44,36 @@ export default function AdminDashboardPage() {
       subtitle={t.dashSub}
     >
       <div className="space-y-8">
+        <div className="rounded-2xl bg-gradient-to-r from-[#1a1f37] via-[#0747a6] to-[#018141] p-5 sm:p-6 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-md">
+          <div className="space-y-1">
+            <p className="text-xs font-extrabold text-[#ffcb05]">
+              {locale === "en" ? "FULL WEBSITE CMS ACCESS" : "పూర్తి వెబ్‌సైట్ నిర్వహణ (CMS)"}
+            </p>
+            <h2 className="text-lg sm:text-xl font-bold">
+              {locale === "en"
+                ? "Upload Posts, Edit News, Update Schemes, Hero Banners, Leaders & FAQs"
+                : "పోస్టులు అప్‌లోడ్, వార్తలు, పథకాలు, బ్యానర్లు, నాయకులు & అన్ని సెక్షన్లను మార్చండి"}
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Link
+              href="/admin/content"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#ffcb05] hover:bg-[#f5b800] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#1a232c] transition-colors"
+            >
+              <FileEdit className="size-4" />
+              <span>{t.nav.content}</span>
+              <ArrowRight className="size-4" />
+            </Link>
+            <Link
+              href="/admin/gallery"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition-colors"
+            >
+              <Images className="size-4" />
+              <span>{t.nav.gallery}</span>
+            </Link>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[
             {

@@ -2,6 +2,8 @@ import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { getDb } from "@/lib/server/db";
 import type {
   ApplicationTrackingResult,
+  CmsOverridesState,
+  CmsSectionKey,
   ComplaintRecord,
   ComplaintStatus,
   DonationRecord,
@@ -10,6 +12,7 @@ import type {
   MemberRecord,
   MemberStatus,
   PollOption,
+  PortalLocale,
 } from "@/types/malamahanadu";
 
 interface MemberRow {
@@ -501,9 +504,86 @@ export function createGalleryItem(
   return record;
 }
 
+export function updateGalleryItem(
+  id: string,
+  item: Omit<GalleryMediaItem, "id">,
+): GalleryMediaItem | null {
+  const db = getDb();
+  const res = db
+    .prepare(
+      `UPDATE gallery_items
+       SET title = ?, category = ?, type = ?, src = ?, thumbnail = ?, date = ?, description = ?
+       WHERE id = ?`,
+    )
+    .run(
+      item.title,
+      item.category,
+      item.type,
+      item.src,
+      item.thumbnail,
+      item.date,
+      item.description,
+      id,
+    );
+  if (Number(res.changes) === 0) return null;
+  const row = db
+    .prepare("SELECT * FROM gallery_items WHERE id = ?")
+    .get(id) as GalleryRow | undefined;
+  return row ? mapGalleryRow(row) : null;
+}
+
 export function removeGalleryItem(id: string): boolean {
   const res = getDb().prepare("DELETE FROM gallery_items WHERE id = ?").run(id);
   return Number(res.changes) > 0;
+}
+
+export function getCmsOverrides(): CmsOverridesState {
+  const rows = getDb()
+    .prepare("SELECT locale, section, payload_json FROM site_content")
+    .all() as unknown as {
+    locale: PortalLocale;
+    section: CmsSectionKey;
+    payload_json: string;
+  }[];
+
+  const state: CmsOverridesState = { te: {}, en: {} };
+  for (const row of rows) {
+    if (row.locale !== "te" && row.locale !== "en") continue;
+    try {
+      (state[row.locale] as Record<string, unknown>)[row.section] = JSON.parse(
+        row.payload_json,
+      );
+    } catch {
+      // Ignore malformed stored section JSON
+    }
+  }
+  return state;
+}
+
+export function upsertCmsSection(
+  locale: PortalLocale,
+  section: CmsSectionKey,
+  data: unknown,
+): CmsOverridesState {
+  getDb()
+    .prepare(
+      `INSERT INTO site_content (locale, section, payload_json, updated_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(locale, section)
+       DO UPDATE SET payload_json = excluded.payload_json, updated_at = excluded.updated_at`,
+    )
+    .run(locale, section, JSON.stringify(data), new Date().toISOString());
+  return getCmsOverrides();
+}
+
+export function resetCmsSection(
+  locale: PortalLocale,
+  section: CmsSectionKey,
+): CmsOverridesState {
+  getDb()
+    .prepare("DELETE FROM site_content WHERE locale = ? AND section = ?")
+    .run(locale, section);
+  return getCmsOverrides();
 }
 
 export function listPollOptions(): PollOption[] {
