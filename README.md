@@ -1,6 +1,6 @@
 # Mala
 
-Mala Mahanadu (మాల మహానాడు — Reg. No. 2377/1997) bilingual civic portal (Telugu default with dynamic English toggle) powered by Next.js 16 (App Router, React 19, TypeScript) and a Node.js backend using native `node:sqlite` and `node:crypto`.
+Mala Mahanadu (మాల మహానాడు) bilingual civic portal (Telugu default with dynamic English toggle) powered by Next.js 16 (App Router, React 19, TypeScript) and a Node.js backend using native `node:sqlite` and `node:crypto`.
 
 ## Features
 

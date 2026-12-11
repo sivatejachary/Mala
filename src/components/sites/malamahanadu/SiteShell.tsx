@@ -201,9 +201,6 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                 <span className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-black tracking-tight text-[#0747a6]">
                   {data.brand.name}
                 </span>
-                <span className="hidden sm:inline-block rounded bg-[#ffcb05] px-2 py-0.5 text-[11px] font-bold tracking-wider text-[#1a232c]">
-                  {data.brand.regNumber}
-                </span>
               </div>
               <p className="text-xs sm:text-sm font-semibold text-[#018141]">
                 {data.brand.tagline} — {data.brand.slogan}
@@ -437,7 +434,6 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                   <p className="font-[family-name:var(--font-display)] font-bold text-base text-[#ffcb05]">
                     {data.brand.name}
                   </p>
-                  <p className="text-[11px] text-blue-100">{data.brand.regNumber}</p>
                 </div>
               </div>
               <button

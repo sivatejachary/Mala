@@ -18,7 +18,7 @@ import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 export const SITE_BRAND_EN = {
   name: "Mala Mahanadu",
   shortName: "Mala Mahanadu",
-  regNumber: "Reg. No. 2377/1997",
+  regNumber: "",
   tagline: "Empowering Communities",
   slogan: "Rising With Dignity, Leading With Strength",
   sloganSub: "Educate! Agitate! Organise! — Jai Bhim",
@@ -318,7 +318,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     date: "Nov 22, 2026",
     image: SITE_ASSETS.pvRao,
     excerpt:
-      "Honoring the founding vision under Reg. No. 2377/1997 that united lakhs of Mala families behind constitutional self-respect.",
+      "Honoring the founding vision of Mala Mahanadu that united lakhs of Mala families behind constitutional self-respect.",
     body: [
       "Nearly three decades since 1997, Mala Mahanadu continues Late Sri P.V. Rao Garu's peaceful, constitutional path toward empowerment.",
     ],
@@ -921,9 +921,9 @@ export const HISTORICAL_ACCORDIONS_EN: HistoricalAccordionItem[] = [
   {
     id: "political-participation-and-activism",
     title: "Political Participation and Activism",
-    subtitle: "From grassroots constitutional awakening to Mala Mahanadu (Reg. 2377/1997)",
+    subtitle: "From grassroots constitutional awakening to Mala Mahanadu",
     content: [
-      "During the combined Andhra Pradesh era, Mala Mahanadu (Reg. No. 2377/1997) was established under Sri P.V. Rao Garu's visionary stewardship to defend equitable SC constitutional safeguards.",
+      "During the combined Andhra Pradesh era, Mala Mahanadu was established under Sri P.V. Rao Garu's visionary stewardship to defend equitable SC constitutional safeguards.",
       "Through peaceful demonstrations, legal petitions, student activism, and active district units, Mala Mahanadu continues championing social justice across political boundaries.",
     ],
   },
@@ -1056,7 +1056,7 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     src: SITE_ASSETS.pvRao,
     thumbnail: SITE_ASSETS.pvRao,
     date: "Archive",
-    description: "Founder and guiding inspiration of Mala Mahanadu (Reg. 2377/1997).",
+    description: "Founder and guiding inspiration of Mala Mahanadu.",
   },
   {
     id: "gal-7",

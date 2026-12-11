@@ -421,7 +421,7 @@ export const UI_COPY = {
       founderSubheading: "భారతరత్న డా. బి.ఆర్. అంబేద్కర్ & స్వర్గీయ పి.వి. రావు గారు",
       founderCaption: "“చదువుకోండి, పోరాడండి, సంఘటితం కండి” — మాల మహానాడు శాశ్వత స్ఫూర్తి",
       pvRaoName: "స్వర్గీయ పి.వి. రావు గారు",
-      pvRaoRole: "వ్యవస్థాపకులు • మాల మహానాడు (రిజి. 2377/1997)",
+      pvRaoRole: "వ్యవస్థాపకులు • మాల మహానాడు",
       pvRaoBio:
         "1997లో మాల సమాజ ఆత్మగౌరవం మరియు రాజ్యాంగ హక్కుల పరిరక్షణ కోసం మాల మహానాడు ఉద్యమానికి పునాది వేశారు.",
       pillarsHeading: "కోట్లాది జీవితాల్లో వెలుగులు నింపే సంకల్పం",
@@ -494,7 +494,7 @@ export const UI_COPY = {
       mobileLabel: "మొబైల్ :",
       defaultDesignation: "సభ్యుడు",
       defaultState: "తెలంగాణ",
-      regLine: "రిజి. 2377/1997",
+      regLine: "జై భీమ్ • మాల మహానాడు",
       signLabel: "అధికారిక సంతకం",
       backHeader: "మాల మహానాడు — సభ్యుని వివరాలు",
       fatherLabel: "తండ్రి / భర్త పేరు :",
@@ -509,7 +509,7 @@ export const UI_COPY = {
       bannerTitle: "మాల మహానాడు గురించి",
       bannerSub: "మా ప్రయాణం, మా ఆశయం, మా సమాజ సేవా నిబద్ధత",
       breadcrumb: "మన గురించి",
-      badge: "రిజి. 2377/1997",
+      badge: "1997 నుండి ప్రజా సేవ",
       joinBtn: "సభ్యత్వం తీసుకోండి",
       meetLeadersBtn: "ప్రధాన నాయకులను కలవండి",
       visionHeading: "రాజ్యాంగ హక్కులు & ఆత్మగౌరవం",
@@ -860,7 +860,7 @@ export const UI_COPY = {
       termsSub: "సమాజ పోర్టల్ వినియోగ మార్గదర్శకాలు, సభ్యత్వ నియమాలు మరియు డిజిటల్ ఐడీ కార్డు నిబంధనలు",
       terms1Heading: "1. సభ్యత్వం & ఐడీ కార్డు యాజమాన్యం",
       terms1Body:
-        "జారీ చేయబడిన మాల మహానాడు గుర్తింపు కార్డులు మాల మహానాడు (రిజి. 2377/1997) ఆస్తి. ఈ కార్డును ఇతరులకు బదిలీ చేయరాదు. ఎవరికైనా దొరికిన పక్షంలో బంజారా హిల్స్, హైదరాబాద్‌లోని కేంద్ర కార్యాలయానికి తిరిగి ఇవ్వవలెను.",
+        "జారీ చేయబడిన మాల మహానాడు గుర్తింపు కార్డులు మాల మహానాడు సంస్థ ఆస్తి. ఈ కార్డును ఇతరులకు బదిలీ చేయరాదు. ఎవరికైనా దొరికిన పక్షంలో బంజారా హిల్స్, హైదరాబాద్‌లోని కేంద్ర కార్యాలయానికి తిరిగి ఇవ్వవలెను.",
       terms2Heading: "2. క్రమశిక్షణా నియమాలు",
       terms3Heading: "3. ఫిర్యాదుల సమర్పణ",
       terms3Body:
@@ -1012,7 +1012,7 @@ export const UI_COPY = {
       founderSubheading: "Bharat Ratna Dr. B.R. Ambedkar & Late Sri P.V. Rao Garu",
       founderCaption: "“Educate, Agitate, Organise” — Eternal Inspiration of Mala Mahanadu",
       pvRaoName: "Late Sri P.V. Rao Garu",
-      pvRaoRole: "Founder • Mala Mahanadu (Reg. No. 2377/1997)",
+      pvRaoRole: "Founder • Mala Mahanadu",
       pvRaoBio:
         "Laid the foundation for the Mala Mahanadu movement in 1997 to protect Mala community dignity and constitutional safeguards.",
       pillarsHeading: "Empowering Millions With Dignity & Strength",
@@ -1086,7 +1086,7 @@ export const UI_COPY = {
       mobileLabel: "Mobile :",
       defaultDesignation: "Member",
       defaultState: "Telangana",
-      regLine: "Reg. 2377/1997",
+      regLine: "Jai Bhim • Mala Mahanadu",
       signLabel: "Authorized Signatory",
       backHeader: "MALA MAHANADU — MEMBER DETAILS",
       fatherLabel: "Father's / Spouse Name :",
@@ -1101,7 +1101,7 @@ export const UI_COPY = {
       bannerTitle: "About Mala Mahanadu",
       bannerSub: "Our Journey, Our Mission, Our Commitment",
       breadcrumb: "About Us",
-      badge: "Reg. No. 2377/1997",
+      badge: "Serving Since 1997",
       joinBtn: "Become a Member",
       meetLeadersBtn: "Meet Key Persons",
       visionHeading: "Constitutional Rights & Dignity",
@@ -1453,7 +1453,7 @@ export const UI_COPY = {
       termsSub: "Guidelines governing use of the Mala Mahanadu community portal and ID cards",
       terms1Heading: "1. Membership & ID Card Ownership",
       terms1Body:
-        "Issued Mala Mahanadu identity cards remain the property of Mala Mahanadu (Reg. 2377/1997). Cards are non-transferable and if found must be returned to the Banjara Hills, Hyderabad office.",
+        "Issued Mala Mahanadu identity cards remain the property of Mala Mahanadu. Cards are non-transferable and if found must be returned to the Banjara Hills, Hyderabad office.",
       terms2Heading: "2. Disciplinary Standards",
       terms3Heading: "3. Complaints Submission",
       terms3Body:
