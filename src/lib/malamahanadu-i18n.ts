@@ -255,11 +255,30 @@ const ALL_MANDALS_EN: Record<string, string[]> = {
   ...ANDHRA_PRADESH_MANDALS_BY_DISTRICT_EN,
 };
 
+const LEGACY_DISTRICT_ALIASES_TO_EN: Record<string, string> = {
+  "వరంగల్ గ్రామీణ": "Warangal",
+  "Warangal Rural": "Warangal",
+  "వరంగల్ పట్టణ": "Hanumakonda",
+  "Warangal Urban": "Hanumakonda",
+  "హన్మకొండ": "Hanumakonda",
+  Hanamkonda: "Hanumakonda",
+  "Ranga Reddy": "Rangareddy",
+  "Kumuram Bheem Asifabad": "Komaram Bheem Asifabad",
+  "కొమురంభీం": "Komaram Bheem Asifabad",
+  Ananthapuramu: "Anantapur",
+  "Sri Potti Sriramulu Nellore": "SPSR Nellore",
+  "Sri Potti Sri Ramulu Nellore": "SPSR Nellore",
+  "Dr. B. R. Ambedkar Konaseema": "Dr. B.R. Ambedkar Konaseema",
+  NTR: "NTR (Vijayawada)",
+};
+
 export function normalizeDistrictForLocale(district: string, locale: PortalLocale): string {
   if (!district) return "";
+  const canonicalEn = LEGACY_DISTRICT_ALIASES_TO_EN[district];
+  const resolved = canonicalEn ?? district;
   return locale === "en"
-    ? mapLocaleValue(district, ALL_DISTRICTS_TE, ALL_DISTRICTS_EN)
-    : mapLocaleValue(district, ALL_DISTRICTS_EN, ALL_DISTRICTS_TE);
+    ? mapLocaleValue(resolved, ALL_DISTRICTS_TE, ALL_DISTRICTS_EN)
+    : mapLocaleValue(resolved, ALL_DISTRICTS_EN, ALL_DISTRICTS_TE);
 }
 
 export function normalizeMandalForLocale(
@@ -268,8 +287,8 @@ export function normalizeMandalForLocale(
   locale: PortalLocale,
 ): string {
   if (!district || !mandal) return mandal;
-  const teDistrict = mapLocaleValue(district, ALL_DISTRICTS_EN, ALL_DISTRICTS_TE);
-  const enDistrict = mapLocaleValue(district, ALL_DISTRICTS_TE, ALL_DISTRICTS_EN);
+  const teDistrict = normalizeDistrictForLocale(district, "te");
+  const enDistrict = normalizeDistrictForLocale(district, "en");
 
   const srcMandals =
     locale === "en"
@@ -753,7 +772,7 @@ export const UI_COPY = {
       stateValue: "తెలంగాణ",
       stateValueAp: "ఆంధ్రప్రదేశ్",
       district: "జిల్లా * (33 జిల్లాలు)",
-      districtAp: "జిల్లా * (26 జిల్లాలు)",
+      districtAp: "జిల్లా * (28 జిల్లాలు)",
       selectDistrict: "జిల్లాను ఎంచుకోండి",
       mandal: "మండలం *",
       selectMandal: "మండలాన్ని ఎంచుకోండి",
@@ -1467,7 +1486,7 @@ export const UI_COPY = {
       stateValue: "Telangana",
       stateValueAp: "Andhra Pradesh",
       district: "District * (33 Districts)",
-      districtAp: "District * (26 Districts)",
+      districtAp: "District * (28 Districts)",
       selectDistrict: "Select district",
       mandal: "Mandal *",
       selectMandal: "Select mandal",
