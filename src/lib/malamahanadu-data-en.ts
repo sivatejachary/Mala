@@ -187,53 +187,59 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [];
 export const KEY_LEADERS_EN: KeyLeader[] = [
   {
     id: "chennaiah",
-    name: "Chennaiah",
+    name: "G. Chennaiah",
     role: "National President – Mala Mahanadu",
     shortRole: "National President",
     image: SITE_ASSETS.chennaiah,
     snippet:
-      "G. Chennaiah serves as the National President of Mala Mahanadu across Andhra Pradesh and Telangana, leading Ambedkarite social justice movements.",
+      "G. Chennaiah serves as the National President of Mala Mahanadu, an organisation committed to the social, educational, economic and political empowerment of the Mala community across Telangana and Andhra Pradesh.",
     cardSummary:
-      "Leading the national organization with vision and dedication for community development.",
+      "Guided by social justice, equality, self-respect and the constitutional ideals of Dr. B. R. Ambedkar.",
     location: "Banjara Hills, Hyderabad",
     phone: "+91 63039 77720",
     email: "info@malamahanadu.org",
     region: "central",
     modalSections: [
       {
-        heading: "Role & Leadership",
+        heading: "Leadership and Vision",
         paragraphs: [
-          "G. Chennaiah serves as the National President of Mala Mahanadu, a prominent organisation dedicated to the upliftment, rights, and welfare of the Mala (SC) community across Andhra Pradesh and Telangana. He is widely recognised for his strong organisational leadership and commitment to Ambedkarite social justice.",
+          "G. Chennaiah serves as the National President of Mala Mahanadu, an organisation committed to the social, educational, economic and political empowerment of the Mala community across Telangana and Andhra Pradesh. His leadership is guided by the principles of social justice, equality, self-respect and the constitutional ideals of Dr. B. R. Ambedkar.",
         ],
       },
       {
-        heading: "Advocacy & Public Work",
-        intro: "Chennaiah is an active voice in state-level movements and SC community struggles. His work centres on:",
+        heading: "Advocacy and Social Commitment",
+        intro:
+          "As a community leader, G. Chennaiah is associated with initiatives and advocacy concerning the rights, representation and welfare of Scheduled Caste communities. His areas of focus include:",
         bullets: [
-          "Protecting SC/ST reservations and constitutional safeguards.",
-          "Demanding fair implementation of welfare schemes.",
-          "Promoting education and empowerment of marginalised communities.",
-          "Mobilising youth, community leaders, and district units.",
-          "Leading awareness campaigns and solidarity marches across both states.",
+          "Safeguarding constitutional rights and SC/ST reservation provisions.",
+          "Advocating the effective implementation of welfare and development programmes.",
+          "Promoting access to quality education and employment opportunities.",
+          "Encouraging youth participation, leadership development and community involvement.",
+          "Strengthening organisational networks at state, district and grassroots levels.",
+          "Creating awareness about social equality, dignity and constitutional protections.",
         ],
       },
       {
-        heading: "Public Positions & Initiatives",
-        intro: "He has consistently:",
-        bullets: [
-          "Warned political parties against any dilution of SC rights.",
-          "Supported educational reforms beneficial to the poor and marginalised.",
-          "Called for transparency in beneficiary-based schemes.",
-          "Insisted on stronger representation of Mala communities in political and administrative spaces.",
+        heading: "Public Initiatives and Key Priorities",
+        paragraphs: [
+          "His organisational priorities include strengthening the voice of the Mala community in public and policy discussions, seeking equitable access to education and employment, promoting transparency in welfare programmes, and encouraging greater participation in political, administrative and social institutions.",
+          "He emphasises the importance of unity, collective responsibility and constructive engagement to address the challenges faced by marginalised communities.",
+        ],
+      },
+      {
+        heading: "Ambedkarite Ideology and Social Vision",
+        paragraphs: [
+          "Inspired by the ideals of Dr. B. R. Ambedkar, his public outlook centres on education, organisation and collective progress. He advocates a society in which every individual has equal opportunities, dignity, representation and access to justice.",
+        ],
+      },
+      {
+        heading: "Organisational Role and Community Engagement",
+        paragraphs: [
+          "As National President, G. Chennaiah's role is focused on strengthening Mala Mahanadu's organisational presence, encouraging coordination among community representatives, and advancing initiatives that contribute to the welfare and empowerment of the community.",
+          "Through organisational engagement, public meetings and community-oriented initiatives, Mala Mahanadu seeks to build a more informed, united and empowered society.",
         ],
         closing:
-          "His speeches highlight equality, human dignity, constitutional rights, and Dr. B.R. Ambedkar's ideals.",
-      },
-      {
-        heading: "Media & Organisational Presence",
-        paragraphs: [
-          "Chennaiah frequently appears in news media, press conferences, rallies, and community events. Through social media and public engagement, he amplifies community issues and unites diverse groups under the Mala Mahanadu banner.",
-        ],
+          "Our Vision: An educated, united, economically empowered and socially respected Mala community, guided by constitutional values and committed to equality and justice.",
       },
     ],
   },

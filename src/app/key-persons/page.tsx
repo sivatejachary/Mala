@@ -181,7 +181,9 @@ export default function KeyPersonsPage() {
                     </ul>
                   )}
                   {sec.closing && (
-                    <p className="text-sm font-medium text-[#018141]">{sec.closing}</p>
+                    <p className="text-sm font-semibold text-[#0747a6] bg-[#fffdf6] border-l-4 border-[#ffcb05] rounded-r-lg px-3.5 py-2.5 mt-2">
+                      {sec.closing}
+                    </p>
                   )}
                 </div>
               ))}
