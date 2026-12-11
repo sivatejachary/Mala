@@ -304,6 +304,9 @@ export function HomePortal() {
 
   return (
     <div className="bg-white">
+      <h1 className="sr-only">
+        మాల మహానాడు (Mala Mahanadu) — తెలంగాణ మరియు ఆంధ్రప్రదేశ్ అధికారిక డిజిటల్ సభ్యత్వం, మాల జాతి డేటా ప్లాట్‌ఫామ్, 24/7 ప్రజా సేవలు &amp; ప్రభుత్వ సంక్షేమ వేదిక
+      </h1>
       {/* 1. YSRCP Breaking News Ticker */}
       <section aria-label={t.breakingLabel} className="bg-[#f4f6f9] border-b border-slate-200 py-2">
         <div className="mx-auto max-w-[1240px] px-4 flex items-center gap-3">
