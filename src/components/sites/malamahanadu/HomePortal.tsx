@@ -304,7 +304,7 @@ export function HomePortal() {
       {/* 1. YSRCP Breaking News Ticker */}
       <section aria-label={t.breakingLabel} className="bg-[#f4f6f9] border-b border-slate-200 py-2">
         <div className="mx-auto max-w-[1240px] px-4 flex items-center gap-3">
-          <span className="shrink-0 rounded bg-[#ed1c24] px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-white">
+          <span className="shrink-0 inline-flex items-center rounded bg-[#ed1c24] px-2.5 py-1.5 text-[11px] font-extrabold leading-none tracking-wider text-white">
             {t.breakingLabel}
           </span>
           <div className="ticker-wrapper flex-1 overflow-hidden rounded-md bg-white border border-slate-200 px-3 py-1">
@@ -449,7 +449,7 @@ export function HomePortal() {
                     alt={currentFeatured.title}
                     className="size-full object-cover"
                   />
-                  <span className="absolute top-2.5 left-2.5 rounded bg-[#0747a6] px-2 py-0.5 text-[11px] font-bold text-white">
+                  <span className="absolute top-2.5 left-2.5 inline-flex items-center rounded bg-[#0747a6] px-2.5 py-1 text-[11px] font-bold leading-none text-white">
                     {currentFeatured.category}
                   </span>
                 </div>
@@ -479,7 +479,7 @@ export function HomePortal() {
           <div className="lg:col-span-4 rounded-xl border border-[#ffcb05] bg-[#ffcb05]/25 shadow-sm overflow-hidden flex flex-col">
             <div className="bg-[#ed1c24] text-white px-4 py-2.5 flex items-center justify-between">
               <h2 className="text-base font-bold tracking-wide">{t.recentHeading}</h2>
-              <span className="rounded bg-[#ffcb05] px-2 py-0.5 text-[10px] font-extrabold text-[#1a232c]">
+              <span className="inline-flex items-center rounded bg-[#ffcb05] px-2 py-1 text-[10px] font-extrabold leading-none text-[#1a232c]">
                 {t.liveBadge}
               </span>
             </div>
@@ -536,7 +536,7 @@ export function HomePortal() {
                 >
                   <ChevronLeft className="size-4" />
                 </button>
-                <span className="rounded bg-[#ffcb05] px-2 py-0.5 text-[11px] font-extrabold text-[#1a232c]">
+                <span className="inline-flex items-center rounded bg-[#ffcb05] px-2 py-1 text-[11px] font-extrabold leading-none text-[#1a232c]">
                   {safeLeaderIdx + 1} / {scopedLeaders.length}
                 </span>
                 <button
@@ -564,7 +564,7 @@ export function HomePortal() {
                   <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-white leading-tight drop-shadow-xs">
                     {activeLeader.name}
                   </h3>
-                  <div className="inline-block rounded-full bg-[#ed1c24] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
+                  <div className="inline-flex items-center rounded-full bg-[#ed1c24] px-3 py-1 text-[11px] font-bold leading-none text-white shadow-xs">
                     {activeLeader.shortRole}
                   </div>
                   <p className="text-[11px] sm:text-xs text-blue-100/95 leading-snug line-clamp-2">
@@ -641,8 +641,8 @@ export function HomePortal() {
         <div className="rounded-2xl border border-[#0747a6]/20 bg-gradient-to-br from-[#fffdf6] via-white to-[#eef5ff] p-5 sm:p-6 shadow-sm space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#0747a6] px-3 py-0.5 text-[11px] font-bold text-[#ffcb05]">
-                <MapPin className="size-3.5" />
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0747a6] px-3.5 py-1.5 text-[11px] font-bold leading-none text-[#ffcb05]">
+                <MapPin className="size-3.5 shrink-0" />
                 <span>{regionCopy.scopeHints[region]}</span>
               </div>
               <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[#0747a6]">
@@ -670,7 +670,7 @@ export function HomePortal() {
                   data-testid={`initiative-tab-${tab.id}`}
                   onClick={() => setInitiativeCategory(tab.id)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer",
+                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold leading-none border transition-colors cursor-pointer",
                     active
                       ? "bg-[#ffcb05] text-[#1a232c] border-[#eab308] shadow-xs"
                       : "bg-white text-slate-700 border-slate-200 hover:border-[#0747a6] hover:text-[#0747a6]",
@@ -679,7 +679,7 @@ export function HomePortal() {
                   <span>{tab.label}</span>
                   <span
                     className={cn(
-                      "rounded-full px-1.5 py-0.2 text-[10px]",
+                      "inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none",
                       active
                         ? "bg-[#1a232c]/15 text-[#1a232c]"
                         : "bg-slate-100 text-slate-600",
@@ -710,7 +710,7 @@ export function HomePortal() {
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <span
                           className={cn(
-                            "rounded-full px-2.5 py-0.5 text-[10px] font-extrabold",
+                            "inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-extrabold leading-none",
                             REGION_BADGE_CLASS[item.region],
                           )}
                         >
@@ -718,12 +718,12 @@ export function HomePortal() {
                         </span>
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold",
+                            "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-bold leading-none",
                             CATEGORY_BADGE_CLASS[item.category],
                           )}
                         >
-                          <CategoryIcon className="size-3" />
-                          {t.categoryLabels[item.category]}
+                          <CategoryIcon className="size-3 shrink-0" />
+                          <span>{t.categoryLabels[item.category]}</span>
                         </span>
                       </div>
 
@@ -822,7 +822,7 @@ export function HomePortal() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-4 space-y-4">
             <div className="rounded-xl bg-[#fffdf6] border border-amber-200 p-5 shadow-sm">
-              <span className="inline-block rounded bg-[#0747a6] px-2.5 py-0.5 text-[11px] font-bold text-white mb-2">
+              <span className="inline-flex items-center rounded bg-[#0747a6] px-2.5 py-1 text-[11px] font-bold leading-none text-white mb-2">
                 {content.visionMission.vision.title}
               </span>
               <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#1e3a8a] mb-2">
@@ -833,7 +833,7 @@ export function HomePortal() {
               </p>
             </div>
             <div className="rounded-xl bg-[#fffdf6] border border-amber-200 p-5 shadow-sm">
-              <span className="inline-block rounded bg-[#018141] px-2.5 py-0.5 text-[11px] font-bold text-white mb-2">
+              <span className="inline-flex items-center rounded bg-[#018141] px-2.5 py-1 text-[11px] font-bold leading-none text-white mb-2">
                 {content.visionMission.mission.title}
               </span>
               <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#1e3a8a] mb-2">
@@ -1079,7 +1079,7 @@ export function HomePortal() {
                 <div>
                   <span
                     className={cn(
-                      "inline-block rounded-md px-2.5 py-1 text-[11px] font-bold tracking-wide text-white shadow-sm",
+                      "inline-flex items-center rounded-md px-2.5 py-1.5 text-[11px] font-bold leading-none tracking-wide text-white shadow-sm",
                       pillar.overlayClass,
                     )}
                   >
@@ -1138,7 +1138,7 @@ export function HomePortal() {
               </button>
               <Link
                 href="/gallery"
-                className="ml-2 rounded bg-[#ffcb05] px-3 py-1 text-xs font-bold text-[#1a232c]"
+                className="ml-2 h-7 inline-flex items-center justify-center rounded bg-[#ffcb05] px-3 text-xs font-bold leading-none text-[#1a232c]"
               >
                 {t.moreGalleryBtn}
               </Link>
@@ -1159,7 +1159,7 @@ export function HomePortal() {
                     alt={item.title}
                     className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <span className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span className="absolute bottom-2 left-2 inline-flex items-center rounded bg-black/75 px-2.5 py-1 text-[10px] font-bold leading-none text-white">
                     {item.category}
                   </span>
                 </div>
@@ -1251,7 +1251,7 @@ export function HomePortal() {
               <h2 className="text-base sm:text-lg font-bold">
                 {t.quickJoinHeading}
               </h2>
-              <span className="rounded bg-[#ffcb05] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1a232c]">
+              <span className="inline-flex items-center rounded bg-[#ffcb05] px-2.5 py-1 text-[11px] font-extrabold leading-none text-[#1a232c]">
                 {t.quickJoinBadge}
               </span>
             </div>
@@ -1401,9 +1401,9 @@ export function HomePortal() {
 
         <div className="rounded-2xl bg-[#1a1f37] text-white p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-6 space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3 py-1 text-xs font-bold text-[#1a232c]">
-              <Users className="size-3.5" />
-              {content.visionMission.orgHeading}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3.5 py-1.5 text-xs font-bold leading-none text-[#1a232c]">
+              <Users className="size-3.5 shrink-0" />
+              <span>{content.visionMission.orgHeading}</span>
             </span>
             <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold">
               {t.orgHeading}
@@ -1493,7 +1493,7 @@ export function HomePortal() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
           <div className="w-full max-w-2xl rounded-xl bg-white overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-5 py-3.5 bg-[#0747a6] text-white">
-              <span className="rounded bg-[#ffcb05] px-2.5 py-0.5 text-xs font-bold text-[#1a232c]">
+              <span className="inline-flex items-center rounded bg-[#ffcb05] px-2.5 py-1 text-xs font-bold leading-none text-[#1a232c]">
                 {activeArticle.category}
               </span>
               <button

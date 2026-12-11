@@ -27,19 +27,19 @@ const poppins = Poppins({
 });
 
 const mallanna = Mallanna({
-  subsets: ["latin", "telugu"],
+  subsets: ["telugu"],
   weight: "400",
   variable: "--font-mallanna",
 });
 
 const hindGuntur = Hind_Guntur({
-  subsets: ["latin", "telugu"],
+  subsets: ["telugu"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-hind-guntur",
 });
 
 const notoTelugu = Noto_Sans_Telugu({
-  subsets: ["latin", "telugu"],
+  subsets: ["telugu"],
   weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-noto-telugu",
 });

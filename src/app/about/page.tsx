@@ -72,9 +72,9 @@ export default function AboutPage() {
 
         <section id="vision-mission" className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="rounded-2xl bg-[#fffdf6] border border-amber-200 p-6 shadow-sm space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded bg-[#0747a6] px-3 py-1 text-xs font-bold text-white">
-              <Sparkles className="size-3.5 text-[#ffcb05]" />
-              {content.visionMission.vision.title}
+            <span className="inline-flex items-center gap-1.5 rounded bg-[#0747a6] px-3 py-1.5 text-xs font-bold leading-none text-white">
+              <Sparkles className="size-3.5 shrink-0 text-[#ffcb05]" />
+              <span>{content.visionMission.vision.title}</span>
             </span>
             <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#1e3a8a]">
               {t.visionHeading}
@@ -85,9 +85,9 @@ export default function AboutPage() {
           </div>
 
           <div className="rounded-2xl bg-[#fffdf6] border border-amber-200 p-6 shadow-sm space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded bg-[#018141] px-3 py-1 text-xs font-bold text-white">
-              <ShieldCheck className="size-3.5 text-[#ffcb05]" />
-              {content.visionMission.mission.title}
+            <span className="inline-flex items-center gap-1.5 rounded bg-[#018141] px-3 py-1.5 text-xs font-bold leading-none text-white">
+              <ShieldCheck className="size-3.5 shrink-0 text-[#ffcb05]" />
+              <span>{content.visionMission.mission.title}</span>
             </span>
             <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#1e3a8a]">
               {t.missionHeading}

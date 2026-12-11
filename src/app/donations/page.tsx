@@ -170,9 +170,9 @@ export default function DonationsPage() {
               <div className="p-5 space-y-4">
                 {paymentTab === "upi" && (
                   <div className="text-center space-y-3">
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e5f0ff] px-3 py-1 text-xs font-bold text-[#0747a6]">
-                      <QrCode className="size-3.5" />
-                      {t.upiBadge}
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e5f0ff] px-3 py-1.5 text-xs font-bold leading-none text-[#0747a6]">
+                      <QrCode className="size-3.5 shrink-0" />
+                      <span>{t.upiBadge}</span>
                     </div>
                     <img
                       src={content.bankDetails.upiQrAsset}

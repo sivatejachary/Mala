@@ -123,7 +123,7 @@ export default function DistrictPersonsPage() {
                     <h3 className="text-base font-bold text-[#0747a6] truncate">
                       {person.name}
                     </h3>
-                    <span className="inline-block rounded bg-[#ffcb05]/40 px-2 py-0.5 text-[11px] font-bold text-[#1a232c]">
+                    <span className="inline-flex items-center rounded bg-[#ffcb05]/40 px-2 py-1 text-[11px] font-bold leading-none text-[#1a232c] mt-0.5">
                       {person.role}
                     </span>
                   </div>

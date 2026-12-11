@@ -123,7 +123,7 @@ export default function VerifyMemberResultPage({
                   <span className="text-xs font-bold text-slate-500 block">
                     {t.statusLabel}
                   </span>
-                  <span className="inline-flex items-center rounded-full bg-[#00a651] px-2.5 py-0.5 text-xs font-bold text-white">
+                  <span className="inline-flex items-center rounded-full bg-[#00a651] px-2.5 py-1 text-xs font-bold leading-none text-white">
                     {t.activeStatus}
                   </span>
                 </div>

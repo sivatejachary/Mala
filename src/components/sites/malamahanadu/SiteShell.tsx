@@ -160,24 +160,24 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/membership#id-card-preview"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3 py-1 text-[12px] font-bold text-[#1a232c] hover:bg-[#f5b800] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3 py-1.5 text-[12px] font-bold leading-none text-[#1a232c] hover:bg-[#f5b800] transition-colors"
             >
-              <IdCard className="size-3.5" />
-              {t.topDigitalId}
+              <IdCard className="size-3.5 shrink-0" />
+              <span>{t.topDigitalId}</span>
             </Link>
             <Link
               href="/complaints"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3 py-1 text-[12px] font-bold text-[#1a232c] hover:bg-[#f5b800] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3 py-1.5 text-[12px] font-bold leading-none text-[#1a232c] hover:bg-[#f5b800] transition-colors"
             >
-              <FileWarning className="size-3.5" />
-              {t.topComplaints}
+              <FileWarning className="size-3.5 shrink-0" />
+              <span>{t.topComplaints}</span>
             </Link>
             <Link
               href="/verify/MM-TS-STATE-0001"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#e5f0ff] px-3 py-1 text-[12px] font-semibold text-[#0747a6] hover:bg-[#d2e4ff] transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#e5f0ff] px-3 py-1.5 text-[12px] font-semibold leading-none text-[#0747a6] hover:bg-[#d2e4ff] transition-colors"
             >
-              <ShieldCheck className="size-3.5" />
-              {t.topVerify}
+              <ShieldCheck className="size-3.5 shrink-0" />
+              <span>{t.topVerify}</span>
             </Link>
           </div>
           <RegionSwitcher variant="compact" />
@@ -243,17 +243,17 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             <div className="hidden lg:flex items-center gap-2.5">
               <Link
                 href="/membership"
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#ed1c24] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#c8151c] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#ed1c24] px-4 py-2 text-sm font-bold leading-none text-white shadow-sm hover:bg-[#c8151c] transition-colors"
               >
-                <UserPlus className="size-4" />
-                {t.joinCta}
+                <UserPlus className="size-4 shrink-0" />
+                <span>{t.joinCta}</span>
               </Link>
               <Link
                 href="/donations"
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#00a651] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#018141] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#00a651] px-4 py-2 text-sm font-bold leading-none text-white shadow-sm hover:bg-[#018141] transition-colors"
               >
-                <HeartHandshake className="size-4" />
-                {t.donateCta}
+                <HeartHandshake className="size-4 shrink-0" />
+                <span>{t.donateCta}</span>
               </Link>
             </div>
           </div>
@@ -352,7 +352,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                     {item.href === "/" && <Home className="size-3.5 shrink-0" />}
                     <span>{item.label}</span>
                     {item.badge && (
-                      <span className="rounded bg-[#ed1c24] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                      <span className="inline-flex items-center justify-center rounded bg-[#ed1c24] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                         {item.badge}
                       </span>
                     )}
@@ -773,7 +773,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             className="size-12 rounded-lg object-cover shrink-0"
           />
           <div className="min-w-0 flex-1">
-            <span className="inline-block rounded bg-[#ed1c24] px-1.5 py-0.5 text-[10px] font-bold text-white mb-0.5">
+            <span className="inline-flex items-center rounded bg-[#ed1c24] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white mb-0.5">
               {t.toastBadge}
             </span>
             <Link

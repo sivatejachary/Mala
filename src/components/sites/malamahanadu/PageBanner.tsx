@@ -37,7 +37,7 @@ export function PageBanner({
         </nav>
 
         {badge && (
-          <span className="inline-block rounded-full bg-[#ffcb05] px-3 py-0.5 text-[11px] font-bold tracking-wider text-[#1a232c] mb-2">
+          <span className="inline-flex items-center rounded-full bg-[#ffcb05] px-3 py-1.5 text-[11px] font-bold leading-none tracking-wider text-[#1a232c] mb-2">
             {badge}
           </span>
         )}

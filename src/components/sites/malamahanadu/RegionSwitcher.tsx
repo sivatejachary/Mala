@@ -51,10 +51,10 @@ export function RegionSwitcher({
             aria-pressed={selected}
             onClick={() => setRegion(opt.id)}
             className={cn(
-              "rounded-full font-bold border transition-colors cursor-pointer whitespace-nowrap",
+              "inline-flex items-center justify-center rounded-full font-bold leading-none border transition-colors cursor-pointer whitespace-nowrap",
               isProminent
-                ? "px-4 py-1.5 text-xs sm:text-sm"
-                : "px-2.5 py-0.5 text-[11px]",
+                ? "px-4 py-2 text-xs sm:text-sm"
+                : "px-2.5 py-1.5 text-[11px]",
               selected
                 ? ACTIVE_CLASS_BY_REGION[opt.id]
                 : "bg-white text-[#1a232c] border-slate-300 hover:border-[#0747a6] hover:bg-[#e5f0ff]",

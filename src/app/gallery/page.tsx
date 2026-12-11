@@ -65,7 +65,7 @@ export default function GalleryPage() {
                 type="button"
                 onClick={() => setActiveCategory(cat.key)}
                 className={cn(
-                  "rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer",
+                  "inline-flex items-center justify-center rounded-full px-4 py-2 text-xs sm:text-sm font-bold leading-none transition-colors cursor-pointer",
                   activeCategory === cat.key
                     ? "bg-[#0747a6] text-white"
                     : "bg-slate-100 text-slate-700 hover:bg-[#ffcb05] hover:text-[#1a232c]",
@@ -94,13 +94,13 @@ export default function GalleryPage() {
                   alt={item.title}
                   className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
-                <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-bold text-white">
+                <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1.5 text-[11px] font-bold leading-none text-white">
                   {item.type === "video" ? (
-                    <Video className="size-3 text-[#ffcb05]" />
+                    <Video className="size-3 shrink-0 text-[#ffcb05]" />
                   ) : (
-                    <Images className="size-3 text-[#ffcb05]" />
+                    <Images className="size-3 shrink-0 text-[#ffcb05]" />
                   )}
-                  {item.category}
+                  <span>{item.category}</span>
                 </span>
                 {item.type === "video" && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/25">
