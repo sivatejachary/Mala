@@ -292,7 +292,7 @@ export default function MembershipPage() {
     bloodGroup: form.bloodGroup || "O+",
     aadhaarNumber: form.aadhaarNumber || "000000000000",
     designation: form.designation || content.designations[0],
-    phoneNumber: form.phoneNumber || "9876543210",
+    phoneNumber: form.phoneNumber || "----------",
     emailAddress: form.emailAddress,
     state: form.state || t.stateValue,
     district:
@@ -305,7 +305,7 @@ export default function MembershipPage() {
       submitVillage ||
       (isAndhraState ? t.previewFallbackVillageAp : t.previewFallbackVillage),
     fullAddress: submitFullAddress,
-    photoDataUrl: photoDataUrl || SITE_ASSETS.chennaiah,
+    photoDataUrl: photoDataUrl || SITE_ASSETS.logo,
     status: "pending",
     createdAt: "2026-01-01T00:00:00.000Z",
   };
@@ -856,7 +856,7 @@ export default function MembershipPage() {
                   <h3>{t.previewTitle}</h3>
                 </div>
                 <Link
-                  href="/verify/MM-TS-STATE-0001"
+                  href="/verify"
                   className="text-xs font-bold text-[#018141] hover:underline"
                 >
                   {t.verifiedSampleLink}

@@ -81,46 +81,64 @@ export default function GalleryPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setSelectedItemId(item.id)}
-              className="group text-left rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:border-[#0747a6] hover:shadow-md transition-all cursor-pointer"
-            >
-              <div className="relative h-56 bg-slate-900 overflow-hidden">
-                <img
-                  src={item.thumbnail}
-                  alt={item.title}
-                  className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1.5 text-[11px] font-bold leading-none text-white">
-                  {item.type === "video" ? (
-                    <Video className="size-3 shrink-0 text-[#ffcb05]" />
-                  ) : (
-                    <Images className="size-3 shrink-0 text-[#ffcb05]" />
+          {filtered.length === 0 ? (
+            <div className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-[#fffdf6] p-12 text-center space-y-2">
+              <div className="mx-auto size-12 rounded-full bg-[#0747a6]/10 text-[#0747a6] inline-flex items-center justify-center">
+                <Images className="size-6" />
+              </div>
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#0747a6]">
+                {locale === "en"
+                  ? "Photo & Video Gallery Updating Soon"
+                  : "ఫోటో & వీడియో గ్యాలరీ వివరాలు త్వరలో నవీకరించబడతాయి"}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+                {locale === "en"
+                  ? "Official program photos and event videos will appear here once uploaded."
+                  : "అధికారిక కార్యక్రమాల చిత్రాలు మరియు వీడియోలు జోడించబడిన వెంటనే ఇక్కడ ప్రదర్శించబడతాయి."}
+              </p>
+            </div>
+          ) : (
+            filtered.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSelectedItemId(item.id)}
+                className="group text-left rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:border-[#0747a6] hover:shadow-md transition-all cursor-pointer"
+              >
+                <div className="relative h-56 bg-slate-900 overflow-hidden">
+                  <img
+                    src={item.thumbnail}
+                    alt={item.title}
+                    className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1.5 text-[11px] font-bold leading-none text-white">
+                    {item.type === "video" ? (
+                      <Video className="size-3 shrink-0 text-[#ffcb05]" />
+                    ) : (
+                      <Images className="size-3 shrink-0 text-[#ffcb05]" />
+                    )}
+                    <span>{item.category}</span>
+                  </span>
+                  {item.type === "video" && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                      <span className="size-12 rounded-full bg-[#ed1c24] text-white inline-flex items-center justify-center shadow-lg">
+                        <Play className="size-5 ml-0.5" />
+                      </span>
+                    </div>
                   )}
-                  <span>{item.category}</span>
-                </span>
-                {item.type === "video" && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/25">
-                    <span className="size-12 rounded-full bg-[#ed1c24] text-white inline-flex items-center justify-center shadow-lg">
-                      <Play className="size-5 ml-0.5" />
-                    </span>
-                  </div>
-                )}
-              </div>
-              <div className="p-4 space-y-1">
-                <h2 className="text-base font-bold text-[#0747a6] line-clamp-1">
-                  {item.title}
-                </h2>
-                <p className="text-xs text-slate-500">{item.date}</p>
-                <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 pt-1">
-                  {item.description}
-                </p>
-              </div>
-            </button>
-          ))}
+                </div>
+                <div className="p-4 space-y-1">
+                  <h2 className="text-base font-bold text-[#0747a6] line-clamp-1">
+                    {item.title}
+                  </h2>
+                  <p className="text-xs text-slate-500">{item.date}</p>
+                  <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 pt-1">
+                    {item.description}
+                  </p>
+                </div>
+              </button>
+            ))
+          )}
         </div>
       </div>
 

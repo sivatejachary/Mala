@@ -298,22 +298,33 @@ export function HomePortal() {
             {t.breakingLabel}
           </span>
           <div className="ticker-wrapper flex-1 overflow-hidden rounded-md bg-white border border-slate-200 px-3 py-1">
-            <div className="animate-ticker items-center gap-8 text-xs sm:text-sm font-medium text-[#1a232c]">
-              {[...content.tickerHeadlines, ...content.tickerHeadlines].map((item, idx) => (
-                <Link
-                  key={`${item.id}-${idx}`}
-                  href={item.href}
-                  className="inline-flex items-center gap-2.5 whitespace-nowrap hover:text-[#0747a6] transition-colors"
-                >
-                  <img
-                    src={SITE_ASSETS.logo}
-                    alt=""
-                    className="size-4 rounded-full object-contain shrink-0"
-                  />
-                  <span>{item.label}</span>
-                </Link>
-              ))}
-            </div>
+            {content.tickerHeadlines.length === 0 ? (
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-600 py-0.5">
+                <img
+                  src={SITE_ASSETS.logo}
+                  alt=""
+                  className="size-4 rounded-full object-contain shrink-0"
+                />
+                <span>{t.emptyTicker}</span>
+              </div>
+            ) : (
+              <div className="animate-ticker items-center gap-8 text-xs sm:text-sm font-medium text-[#1a232c]">
+                {[...content.tickerHeadlines, ...content.tickerHeadlines].map((item, idx) => (
+                  <Link
+                    key={`${item.id}-${idx}`}
+                    href={item.href}
+                    className="inline-flex items-center gap-2.5 whitespace-nowrap hover:text-[#0747a6] transition-colors"
+                  >
+                    <img
+                      src={SITE_ASSETS.logo}
+                      alt=""
+                      className="size-4 rounded-full object-contain shrink-0"
+                    />
+                    <span>{item.label}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -409,59 +420,76 @@ export function HomePortal() {
               <div className="flex items-center gap-1">
                 <button
                   type="button"
+                  disabled={featuredNews.length <= 1}
                   onClick={() =>
                     setFeaturedIdx(
-                      (i) => (i - 1 + featuredNews.length) % featuredNews.length,
+                      (i) =>
+                        (i - 1 + Math.max(featuredNews.length, 1)) %
+                        Math.max(featuredNews.length, 1),
                     )
                   }
                   aria-label={t.prevBannerAria}
-                  className="size-6 rounded bg-white/20 inline-flex items-center justify-center hover:bg-white/35 cursor-pointer"
+                  className="size-6 rounded bg-white/20 inline-flex items-center justify-center hover:bg-white/35 disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronLeft className="size-4" />
                 </button>
                 <button
                   type="button"
+                  disabled={featuredNews.length <= 1}
                   onClick={() =>
-                    setFeaturedIdx((i) => (i + 1) % featuredNews.length)
+                    setFeaturedIdx(
+                      (i) => (i + 1) % Math.max(featuredNews.length, 1),
+                    )
                   }
                   aria-label={t.nextBannerAria}
-                  className="size-6 rounded bg-white/20 inline-flex items-center justify-center hover:bg-white/35 cursor-pointer"
+                  className="size-6 rounded bg-white/20 inline-flex items-center justify-center hover:bg-white/35 disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronRight className="size-4" />
                 </button>
               </div>
             </div>
             <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-              <div>
-                <div className="relative h-52 rounded-lg overflow-hidden bg-slate-100 mb-3">
-                  <img
-                    src={currentFeatured.image}
-                    alt={currentFeatured.title}
-                    className="size-full object-cover"
-                  />
-                  <span className="absolute top-2.5 left-2.5 inline-flex items-center rounded bg-[#0747a6] px-2.5 py-1 text-[11px] font-bold leading-none text-white">
-                    {currentFeatured.category}
-                  </span>
+              {currentFeatured ? (
+                <>
+                  <div>
+                    <div className="relative h-52 rounded-lg overflow-hidden bg-slate-100 mb-3">
+                      <img
+                        src={currentFeatured.image}
+                        alt={currentFeatured.title}
+                        className="size-full object-cover"
+                      />
+                      <span className="absolute top-2.5 left-2.5 inline-flex items-center rounded bg-[#0747a6] px-2.5 py-1 text-[11px] font-bold leading-none text-white">
+                        {currentFeatured.category}
+                      </span>
+                    </div>
+                    <p className="inline-flex items-center gap-1 text-xs text-slate-500 mb-1">
+                      <Clock className="size-3.5" />
+                      {currentFeatured.date}
+                    </p>
+                    <h3 className="text-base font-bold text-[#0747a6] leading-snug mb-2">
+                      {currentFeatured.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 line-clamp-3">
+                      {currentFeatured.excerpt}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveArticleId(currentFeatured.id)}
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#d71920] hover:underline self-start cursor-pointer"
+                  >
+                    {t.readMoreBtn}
+                    <ArrowRight className="size-4" />
+                  </button>
+                </>
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-center px-4 py-10 space-y-2.5">
+                  <div className="size-12 rounded-full bg-[#e5f0ff] text-[#0747a6] inline-flex items-center justify-center">
+                    <Clock className="size-6" />
+                  </div>
+                  <p className="text-sm font-semibold text-slate-700">{t.emptyNews}</p>
                 </div>
-                <p className="inline-flex items-center gap-1 text-xs text-slate-500 mb-1">
-                  <Clock className="size-3.5" />
-                  {currentFeatured.date}
-                </p>
-                <h3 className="text-base font-bold text-[#0747a6] leading-snug mb-2">
-                  {currentFeatured.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 line-clamp-3">
-                  {currentFeatured.excerpt}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveArticleId(currentFeatured.id)}
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#d71920] hover:underline self-start cursor-pointer"
-              >
-                {t.readMoreBtn}
-                <ArrowRight className="size-4" />
-              </button>
+              )}
             </div>
           </div>
 
@@ -474,31 +502,40 @@ export function HomePortal() {
               </span>
             </div>
             <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
-              <div className="space-y-2.5">
-                {topBulletins.map((article) => (
-                  <button
-                    key={article.id}
-                    type="button"
-                    onClick={() => setActiveArticleId(article.id)}
-                    className="w-full text-left flex items-center gap-3 rounded-lg bg-white p-2.5 border border-slate-200/80 hover:border-[#0747a6] hover:bg-[#e5f0ff]/40 transition-colors cursor-pointer"
-                  >
-                    <img
-                      src={article.image}
-                      alt={article.title}
-                      className="w-20 h-16 rounded object-cover shrink-0 bg-slate-100"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-xs sm:text-[13px] font-bold text-[#1a232c] leading-snug line-clamp-2">
-                        {article.title}
-                      </h3>
-                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-500">
-                        <Clock className="size-3" />
-                        {article.date}
-                      </p>
-                    </div>
-                  </button>
-                ))}
-              </div>
+              {topBulletins.length === 0 ? (
+                <div className="flex-1 rounded-lg bg-white/90 border border-slate-200 p-6 flex flex-col items-center justify-center text-center space-y-2">
+                  <Clock className="size-6 text-[#0747a6]/70" />
+                  <p className="text-xs sm:text-sm font-medium text-slate-600">
+                    {t.emptyBulletins}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {topBulletins.map((article) => (
+                    <button
+                      key={article.id}
+                      type="button"
+                      onClick={() => setActiveArticleId(article.id)}
+                      className="w-full text-left flex items-center gap-3 rounded-lg bg-white p-2.5 border border-slate-200/80 hover:border-[#0747a6] hover:bg-[#e5f0ff]/40 transition-colors cursor-pointer"
+                    >
+                      <img
+                        src={article.image}
+                        alt={article.title}
+                        className="w-20 h-16 rounded object-cover shrink-0 bg-slate-100"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-xs sm:text-[13px] font-bold text-[#1a232c] leading-snug line-clamp-2">
+                          {article.title}
+                        </h3>
+                        <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-500">
+                          <Clock className="size-3" />
+                          {article.date}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="text-right pt-1">
                 <Link
                   href="/about"
@@ -740,29 +777,35 @@ export function HomePortal() {
                   {col.title}
                 </div>
                 <div className="bg-white/95 rounded-b-md divide-y divide-slate-200 border border-t-0 border-slate-200">
-                  {col.items.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveArticleId(item.id)}
-                      className="w-full text-left p-3 flex items-center gap-3 hover:bg-[#e5f0ff]/45 transition-colors cursor-pointer"
-                    >
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="w-16 h-12 rounded object-cover shrink-0 bg-slate-100"
-                      />
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-[#1a232c] line-clamp-2 leading-snug">
-                          {item.title}
-                        </h4>
-                        <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-500">
-                          <Clock className="size-3" />
-                          {item.date}
-                        </span>
-                      </div>
-                    </button>
-                  ))}
+                  {col.items.length === 0 ? (
+                    <div className="p-6 text-center text-xs font-medium text-slate-500">
+                      {t.emptyUpdates}
+                    </div>
+                  ) : (
+                    col.items.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveArticleId(item.id)}
+                        className="w-full text-left p-3 flex items-center gap-3 hover:bg-[#e5f0ff]/45 transition-colors cursor-pointer"
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-16 h-12 rounded object-cover shrink-0 bg-slate-100"
+                        />
+                        <div className="min-w-0">
+                          <h4 className="text-xs font-bold text-[#1a232c] line-clamp-2 leading-snug">
+                            {item.title}
+                          </h4>
+                          <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-500">
+                            <Clock className="size-3" />
+                            {item.date}
+                          </span>
+                        </div>
+                      </button>
+                    ))
+                  )}
                 </div>
               </div>
               <div className="text-right">
@@ -824,76 +867,90 @@ export function HomePortal() {
                 <Vote className="size-4" />
                 <span>{t.pollBadge}</span>
               </div>
-              <h3 className="text-base sm:text-lg font-bold leading-snug mb-1.5">
-                {content.poll.question}
-              </h3>
-              <p className="text-xs text-blue-100 mb-4">
-                {content.poll.questionTe}
-              </p>
-
-              <form onSubmit={handlePollSubmit} className="space-y-3">
-                {pollOptions.map((option) => {
-                  const pct =
-                    totalVotes > 0
-                      ? Math.round((option.votes / totalVotes) * 100)
-                      : 0;
-                  const isChosen = votedOption === option.id;
-                  const localizedLabel =
-                    content.poll.options.find((o) => o.id === option.id)?.label ??
-                    option.label;
-                  return (
-                    <label
-                      key={option.id}
-                      className={cn(
-                        "block rounded-lg border p-3 transition-colors cursor-pointer",
-                        isChosen || selectedPollOption === option.id
-                          ? "border-[#ffcb05] bg-white/15"
-                          : "border-white/25 bg-white/5 hover:bg-white/10",
-                      )}
-                    >
-                      <div className="flex items-start gap-2.5 text-xs sm:text-sm font-medium">
-                        <input
-                          type="radio"
-                          name="community-poll"
-                          value={option.id}
-                          checked={(votedOption ?? selectedPollOption) === option.id}
-                          disabled={Boolean(votedOption)}
-                          onChange={() => setSelectedPollOption(option.id)}
-                          className="mt-0.5 accent-[#ffcb05]"
-                        />
-                        <span className="flex-1">{localizedLabel}</span>
-                      </div>
-                      {votedOption && (
-                        <div className="mt-2">
-                          <div className="flex justify-between text-[11px] text-[#ffcb05] font-semibold mb-1">
-                            <span>{option.votes} {t.votesUnit}</span>
-                            <span>{pct}%</span>
-                          </div>
-                          <div className="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
-                            <div
-                              className="h-full bg-[#ffcb05] rounded-full transition-all duration-500"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </label>
-                  );
-                })}
-
-                <div className="pt-2 flex items-center justify-between gap-2">
-                  <button
-                    type="submit"
-                    disabled={Boolean(votedOption)}
-                    className="rounded-md bg-[#2caaa6] hover:bg-[#238f8b] disabled:bg-white/20 px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
-                  >
-                    {votedOption ? t.votedBtn : t.voteSubmitBtn}
-                  </button>
-                  <span className="text-xs text-blue-100">
-                    {t.totalResponsesPrefix} {totalVotes} {t.totalResponsesSuffix}
-                  </span>
+              {pollOptions.length === 0 || !content.poll.question ? (
+                <div className="rounded-xl border border-dashed border-white/30 bg-white/5 p-6 text-center space-y-2 my-4">
+                  <Vote className="size-7 text-[#ffcb05] mx-auto" />
+                  <h3 className="text-sm sm:text-base font-bold text-white">
+                    {t.emptyPollTitle}
+                  </h3>
+                  <p className="text-xs text-blue-100 leading-relaxed">
+                    {t.emptyPollDesc}
+                  </p>
                 </div>
-              </form>
+              ) : (
+                <>
+                  <h3 className="text-base sm:text-lg font-bold leading-snug mb-1.5">
+                    {content.poll.question}
+                  </h3>
+                  <p className="text-xs text-blue-100 mb-4">
+                    {content.poll.questionTe}
+                  </p>
+
+                  <form onSubmit={handlePollSubmit} className="space-y-3">
+                    {pollOptions.map((option) => {
+                      const pct =
+                        totalVotes > 0
+                          ? Math.round((option.votes / totalVotes) * 100)
+                          : 0;
+                      const isChosen = votedOption === option.id;
+                      const localizedLabel =
+                        content.poll.options.find((o) => o.id === option.id)?.label ??
+                        option.label;
+                      return (
+                        <label
+                          key={option.id}
+                          className={cn(
+                            "block rounded-lg border p-3 transition-colors cursor-pointer",
+                            isChosen || selectedPollOption === option.id
+                              ? "border-[#ffcb05] bg-white/15"
+                              : "border-white/25 bg-white/5 hover:bg-white/10",
+                          )}
+                        >
+                          <div className="flex items-start gap-2.5 text-xs sm:text-sm font-medium">
+                            <input
+                              type="radio"
+                              name="community-poll"
+                              value={option.id}
+                              checked={(votedOption ?? selectedPollOption) === option.id}
+                              disabled={Boolean(votedOption)}
+                              onChange={() => setSelectedPollOption(option.id)}
+                              className="mt-0.5 accent-[#ffcb05]"
+                            />
+                            <span className="flex-1">{localizedLabel}</span>
+                          </div>
+                          {votedOption && (
+                            <div className="mt-2">
+                              <div className="flex justify-between text-[11px] text-[#ffcb05] font-semibold mb-1">
+                                <span>{option.votes} {t.votesUnit}</span>
+                                <span>{pct}%</span>
+                              </div>
+                              <div className="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
+                                <div
+                                  className="h-full bg-[#ffcb05] rounded-full transition-all duration-500"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </label>
+                      );
+                    })}
+
+                    <div className="pt-2 flex items-center justify-between gap-2">
+                      <button
+                        type="submit"
+                        disabled={Boolean(votedOption)}
+                        className="rounded-md bg-[#2caaa6] hover:bg-[#238f8b] disabled:bg-white/20 px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+                      >
+                        {votedOption ? t.votedBtn : t.voteSubmitBtn}
+                      </button>
+                      <span className="text-xs text-blue-100">
+                        {t.totalResponsesPrefix} {totalVotes} {t.totalResponsesSuffix}
+                      </span>
+                    </div>
+                  </form>
+                </>
+              )}
             </div>
           </div>
 
@@ -905,51 +962,62 @@ export function HomePortal() {
               </Link>
             </div>
             <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-              {currentVideo && (
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => setLightboxItemId(currentVideo.id)}
-                    className="group relative w-full aspect-video rounded-lg overflow-hidden bg-slate-900 cursor-pointer"
-                  >
-                    <img
-                      src={currentVideo.thumbnail}
-                      alt={currentVideo.title}
-                      className="size-full object-cover opacity-85 group-hover:scale-105 transition-transform"
-                    />
-                    <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                      <span className="size-12 rounded-full bg-[#ed1c24] text-white inline-flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        <Play className="size-5 ml-0.5" />
-                      </span>
-                    </div>
-                  </button>
-                  <h4 className="text-sm font-bold text-[#1a232c]">
-                    {currentVideo.title}
-                  </h4>
-                  <p className="text-xs text-slate-600 line-clamp-2">
-                    {currentVideo.description}
+              {currentVideo ? (
+                <>
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setLightboxItemId(currentVideo.id)}
+                      className="group relative w-full aspect-video rounded-lg overflow-hidden bg-slate-900 cursor-pointer"
+                    >
+                      <img
+                        src={currentVideo.thumbnail}
+                        alt={currentVideo.title}
+                        className="size-full object-cover opacity-85 group-hover:scale-105 transition-transform"
+                      />
+                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <span className="size-12 rounded-full bg-[#ed1c24] text-white inline-flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                          <Play className="size-5 ml-0.5" />
+                        </span>
+                      </div>
+                    </button>
+                    <h4 className="text-sm font-bold text-[#1a232c]">
+                      {currentVideo.title}
+                    </h4>
+                    <p className="text-xs text-slate-600 line-clamp-2">
+                      {currentVideo.description}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
+                    {videoItems.map((vid, idx) => (
+                      <button
+                        key={vid.id}
+                        type="button"
+                        onClick={() => setActiveVideoIdx(idx)}
+                        className={cn(
+                          "w-full text-left rounded-md px-2.5 py-2 text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer",
+                          safeVideoIdx === idx
+                            ? "bg-[#e5f0ff] text-[#0747a6]"
+                            : "hover:bg-slate-50 text-slate-700",
+                        )}
+                      >
+                        <span className="truncate pr-2">{vid.title}</span>
+                        <Play className="size-3.5 shrink-0 text-[#ed1c24]" />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="flex-1 rounded-lg border border-dashed border-slate-200 bg-slate-50 p-6 flex flex-col items-center justify-center text-center space-y-2">
+                  <div className="size-11 rounded-full bg-[#0747a6]/10 text-[#0747a6] inline-flex items-center justify-center">
+                    <Play className="size-5 ml-0.5" />
+                  </div>
+                  <p className="text-xs sm:text-sm font-medium text-slate-600">
+                    {t.emptyBroadcast}
                   </p>
                 </div>
               )}
-
-              <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
-                {videoItems.map((vid, idx) => (
-                  <button
-                    key={vid.id}
-                    type="button"
-                    onClick={() => setActiveVideoIdx(idx)}
-                    className={cn(
-                      "w-full text-left rounded-md px-2.5 py-2 text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer",
-                      safeVideoIdx === idx
-                        ? "bg-[#e5f0ff] text-[#0747a6]"
-                        : "hover:bg-slate-50 text-slate-700",
-                    )}
-                  >
-                    <span className="truncate pr-2">{vid.title}</span>
-                    <Play className="size-3.5 shrink-0 text-[#ed1c24]" />
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
         </div>
@@ -1107,31 +1175,40 @@ export function HomePortal() {
           </div>
 
           <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {visibleGallery.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setLightboxItemId(item.id)}
-                className="group text-left rounded-lg border border-slate-200 overflow-hidden bg-slate-50 hover:border-[#0747a6] transition-colors cursor-pointer"
-              >
-                <div className="relative h-44 bg-slate-200 overflow-hidden">
-                  <img
-                    src={item.thumbnail}
-                    alt={item.title}
-                    className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <span className="absolute bottom-2 left-2 inline-flex items-center rounded bg-black/75 px-2.5 py-1 text-[10px] font-bold leading-none text-white">
-                    {item.category}
-                  </span>
-                </div>
-                <div className="p-3">
-                  <h3 className="text-xs sm:text-sm font-bold text-[#1a232c] line-clamp-1">
-                    {item.title}
-                  </h3>
-                  <p className="text-[11px] text-slate-500 mt-0.5">{item.date}</p>
-                </div>
-              </button>
-            ))}
+            {visibleGallery.length === 0 ? (
+              <div className="col-span-full rounded-lg border border-dashed border-slate-200 bg-slate-50 p-8 text-center space-y-1.5">
+                <Images className="size-7 text-[#0747a6]/70 mx-auto" />
+                <p className="text-xs sm:text-sm font-medium text-slate-600">
+                  {t.emptyGallery}
+                </p>
+              </div>
+            ) : (
+              visibleGallery.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setLightboxItemId(item.id)}
+                  className="group text-left rounded-lg border border-slate-200 overflow-hidden bg-slate-50 hover:border-[#0747a6] transition-colors cursor-pointer"
+                >
+                  <div className="relative h-44 bg-slate-200 overflow-hidden">
+                    <img
+                      src={item.thumbnail}
+                      alt={item.title}
+                      className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <span className="absolute bottom-2 left-2 inline-flex items-center rounded bg-black/75 px-2.5 py-1 text-[10px] font-bold leading-none text-white">
+                      {item.category}
+                    </span>
+                  </div>
+                  <div className="p-3">
+                    <h3 className="text-xs sm:text-sm font-bold text-[#1a232c] line-clamp-1">
+                      {item.title}
+                    </h3>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{item.date}</p>
+                  </div>
+                </button>
+              ))
+            )}
           </div>
         </div>
       </section>
@@ -1340,35 +1417,44 @@ export function HomePortal() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {scopedTestimonials.map((item) => (
-              <div
-                key={item.id}
-                className="rounded-xl border border-slate-200 bg-[#fffdf6] p-5 shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-1 text-[#f59e0b]">
-                      {Array.from({ length: item.rating }).map((_, idx) => (
-                        <Star key={idx} className="size-4 fill-current" />
-                      ))}
-                    </div>
-                    <Quote className="size-5 text-[#0747a6]/30" />
-                  </div>
-                  <p className="text-sm text-slate-700 leading-relaxed italic">
-                    &ldquo;{item.quote}&rdquo;
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-amber-200/70 flex items-center gap-3">
-                  <span className="size-9 rounded-full bg-[#0747a6] text-[#ffcb05] font-bold text-sm inline-flex items-center justify-center">
-                    {item.initial}
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-[#1a232c]">{item.name}</p>
-                    <p className="text-xs text-slate-500">{item.role}</p>
-                  </div>
-                </div>
+            {scopedTestimonials.length === 0 ? (
+              <div className="col-span-full rounded-xl border border-dashed border-slate-300 bg-[#fffdf6] p-8 text-center space-y-2">
+                <Quote className="size-6 text-[#0747a6]/60 mx-auto" />
+                <p className="text-sm font-medium text-slate-600">
+                  {t.emptyTestimonials}
+                </p>
               </div>
-            ))}
+            ) : (
+              scopedTestimonials.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-xl border border-slate-200 bg-[#fffdf6] p-5 shadow-sm flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-1 text-[#f59e0b]">
+                        {Array.from({ length: item.rating }).map((_, idx) => (
+                          <Star key={idx} className="size-4 fill-current" />
+                        ))}
+                      </div>
+                      <Quote className="size-5 text-[#0747a6]/30" />
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed italic">
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-amber-200/70 flex items-center gap-3">
+                    <span className="size-9 rounded-full bg-[#0747a6] text-[#ffcb05] font-bold text-sm inline-flex items-center justify-center">
+                      {item.initial}
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-[#1a232c]">{item.name}</p>
+                      <p className="text-xs text-slate-500">{item.role}</p>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 

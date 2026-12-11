@@ -433,7 +433,7 @@ export function getVisitorCount(): number {
   const row = getDb()
     .prepare("SELECT value FROM site_metrics WHERE key = 'visitor_count'")
     .get() as { value: number } | undefined;
-  return Number(row?.value ?? 78);
+  return Number(row?.value ?? 1);
 }
 
 export function incrementVisitorCount(): number {

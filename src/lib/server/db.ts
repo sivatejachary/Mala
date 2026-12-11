@@ -207,7 +207,23 @@ function seedDatabase(db: DatabaseSync): void {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
-    if (getRowCount(db, "gallery_items") === 0) {
+    const hasDummyCleanup = db
+      .prepare(`SELECT value FROM site_metrics WHERE key = 'dummy_cleanup_v1'`)
+      .get() as { value?: number } | undefined;
+
+    if (!hasDummyCleanup) {
+      db.exec(`
+        DELETE FROM members WHERE id LIKE 'seed-%';
+        DELETE FROM donations WHERE id LIKE 'seed-%';
+        DELETE FROM complaints WHERE id LIKE 'seed-%';
+        DELETE FROM gallery_items WHERE id LIKE 'gal-%';
+        DELETE FROM poll_options;
+        INSERT OR REPLACE INTO site_metrics (key, value) VALUES ('visitor_count', 1);
+        INSERT OR REPLACE INTO site_metrics (key, value) VALUES ('dummy_cleanup_v1', 1);
+      `);
+    }
+
+    if (getRowCount(db, "gallery_items") === 0 && INITIAL_GALLERY_ITEMS.length > 0) {
       INITIAL_GALLERY_ITEMS.forEach((item, idx) => {
         const createdAt = new Date(
           Date.UTC(2026, 11, Math.max(1, 20 - idx)),
@@ -224,35 +240,9 @@ function seedDatabase(db: DatabaseSync): void {
           createdAt,
         );
       });
-    } else {
-      const hasApSeed = db
-        .prepare(`SELECT value FROM site_metrics WHERE key = 'seed_gallery_ap_v1'`)
-        .get() as { value?: number } | undefined;
-      if (!hasApSeed) {
-        INITIAL_GALLERY_ITEMS.filter(
-          (item) => item.id === "gal-9" || item.id === "gal-10",
-        ).forEach((item, idx) => {
-          const createdAt = new Date(Date.UTC(2026, 11, 10 - idx)).toISOString();
-          insertGallery.run(
-            item.id,
-            item.title,
-            item.category,
-            item.type,
-            item.src,
-            item.thumbnail,
-            item.date,
-            item.description,
-            createdAt,
-          );
-        });
-      }
     }
 
-    db.prepare(`
-      INSERT OR IGNORE INTO site_metrics (key, value) VALUES ('seed_gallery_ap_v1', 1)
-    `).run();
-
-    if (getRowCount(db, "poll_options") === 0) {
+    if (getRowCount(db, "poll_options") === 0 && INITIAL_POLL.options.length > 0) {
       const insertPoll = db.prepare(`
         INSERT OR IGNORE INTO poll_options (id, label, votes, sort_order)
         VALUES (?, ?, ?, ?)
@@ -263,7 +253,7 @@ function seedDatabase(db: DatabaseSync): void {
     }
 
     db.prepare(`
-      INSERT OR IGNORE INTO site_metrics (key, value) VALUES ('visitor_count', 78)
+      INSERT OR IGNORE INTO site_metrics (key, value) VALUES ('visitor_count', 1)
     `).run();
 
     db.exec("COMMIT;");

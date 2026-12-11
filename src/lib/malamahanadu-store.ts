@@ -22,13 +22,13 @@ import {
 } from "@/lib/malamahanadu-data";
 
 const KEYS = {
-  members: "mm_portal_members_v2",
-  donations: "mm_portal_donations_v2",
-  complaints: "mm_portal_complaints_v2",
-  gallery: "mm_portal_gallery_v2",
-  poll: "mm_portal_poll_v2",
-  pollVoted: "mm_portal_poll_voted_v2",
-  visitorCount: "mm_portal_visitors_v2",
+  members: "mm_portal_members_v3",
+  donations: "mm_portal_donations_v3",
+  complaints: "mm_portal_complaints_v3",
+  gallery: "mm_portal_gallery_v3",
+  poll: "mm_portal_poll_v3",
+  pollVoted: "mm_portal_poll_voted_v3",
+  visitorCount: "mm_portal_visitors_v3",
   membershipDraft: "membership_form_te",
   adminToken: "adminToken",
   locale: "mm_portal_lang_v1",
@@ -217,10 +217,10 @@ export function useVisitorCount(): number {
   return useSyncExternalStore(
     subscribeStore,
     () => {
-      const val = getCachedRead<number>(KEYS.visitorCount, 78);
-      return val < 78 ? 78 : val;
+      const val = getCachedRead<number>(KEYS.visitorCount, 1);
+      return val < 1 ? 1 : val;
     },
-    () => 78,
+    () => 1,
   );
 }
 
@@ -510,8 +510,8 @@ export function recordVisitorSession(): void {
     void apiRequest<{ visitors: number }>("/api/stats/visit", { method: "POST" })
       .then((res) => safeWrite(KEYS.visitorCount, res.visitors))
       .catch(() => {
-        const current = getCachedRead<number>(KEYS.visitorCount, 78);
-        safeWrite(KEYS.visitorCount, (current < 78 ? 78 : current) + 1);
+        const current = getCachedRead<number>(KEYS.visitorCount, 1);
+        safeWrite(KEYS.visitorCount, Math.max(1, current) + 1);
       });
   }
 }

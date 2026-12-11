@@ -169,68 +169,115 @@ export default function DonationsPage() {
 
               <div className="p-5 space-y-4">
                 {paymentTab === "upi" && (
-                  <div className="text-center space-y-3">
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e5f0ff] px-3 py-1.5 text-xs font-bold leading-none text-[#0747a6]">
-                      <QrCode className="size-3.5 shrink-0" />
-                      <span>{t.upiBadge}</span>
+                  content.bankDetails.upiQrAsset || content.bankDetails.upiId ? (
+                    <div className="text-center space-y-3">
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e5f0ff] px-3 py-1.5 text-xs font-bold leading-none text-[#0747a6]">
+                        <QrCode className="size-3.5 shrink-0" />
+                        <span>{t.upiBadge}</span>
+                      </div>
+                      {content.bankDetails.upiQrAsset && (
+                        <img
+                          src={content.bankDetails.upiQrAsset}
+                          alt={locale === "en" ? "Mala Mahanadu UPI QR Code" : "మాల మహానాడు యూపీఐ క్యూఆర్ కోడ్"}
+                          className="mx-auto w-52 h-52 object-contain rounded-xl border border-slate-200 p-2 bg-white shadow-xs"
+                        />
+                      )}
+                      {content.bankDetails.upiId && (
+                        <p className="text-sm font-bold text-[#1a232c]">
+                          {t.upiLabel}{" "}
+                          <span className="text-[#0747a6]">{content.bankDetails.upiId}</span>
+                        </p>
+                      )}
                     </div>
-                    <img
-                      src={content.bankDetails.upiQrAsset}
-                      alt={locale === "en" ? "Mala Mahanadu UPI QR Code" : "మాల మహానాడు యూపీఐ క్యూఆర్ కోడ్"}
-                      className="mx-auto w-52 h-52 object-contain rounded-xl border border-slate-200 p-2 bg-white shadow-xs"
-                    />
-                    <p className="text-sm font-bold text-[#1a232c]">
-                      {t.upiLabel}{" "}
-                      <span className="text-[#0747a6]">{content.bankDetails.upiId}</span>
-                    </p>
-                  </div>
+                  ) : (
+                    <div className="rounded-lg bg-[#fffdf6] border border-dashed border-amber-300 p-6 text-center space-y-1.5">
+                      <QrCode className="size-7 text-[#0747a6] mx-auto" />
+                      <p className="text-sm font-bold text-[#0747a6]">
+                        {locale === "en"
+                          ? "Official UPI & QR Details Updating Soon"
+                          : "అధికారిక యూపీఐ & క్యూఆర్ వివరాలు త్వరలో నవీకరించబడతాయి"}
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        {locale === "en"
+                          ? "Please contact our office helpline below before sending contributions."
+                          : "దయచేసి విరాళాల సమాచారం కోసం దిగువ కార్యాలయ హెల్ప్‌లైన్‌ను సంప్రదించండి."}
+                      </p>
+                    </div>
+                  )
                 )}
 
                 {(paymentTab === "bank_transfer" || paymentTab === "online_payment") && (
-                  <div className="space-y-2.5 text-sm">
-                    <div className="flex items-center gap-2 text-[#0747a6] font-bold mb-2">
-                      <Building2 className="size-4" />
-                      <span>{t.accInfoHeading}</span>
+                  content.bankDetails.bankName || content.bankDetails.accountNumber ? (
+                    <div className="space-y-2.5 text-sm">
+                      <div className="flex items-center gap-2 text-[#0747a6] font-bold mb-2">
+                        <Building2 className="size-4" />
+                        <span>{t.accInfoHeading}</span>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-3.5 space-y-1.5 border border-slate-200 text-xs sm:text-sm">
+                        <p>
+                          <strong>{t.bankNameLabel}</strong> {content.bankDetails.bankName}
+                        </p>
+                        <p>
+                          <strong>{t.accNameLabel}</strong> {content.bankDetails.accountName}
+                        </p>
+                        <p>
+                          <strong>{t.accNoLabel}</strong>{" "}
+                          <span className="font-mono font-bold text-[#0747a6]">
+                            {content.bankDetails.accountNumber}
+                          </span>
+                        </p>
+                        <p>
+                          <strong>{t.ifscLabel}</strong>{" "}
+                          <span className="font-mono font-bold">
+                            {content.bankDetails.ifscCode}
+                          </span>
+                        </p>
+                        <p>
+                          <strong>{t.branchLabel}</strong> {content.bankDetails.branch}
+                        </p>
+                      </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50 p-3.5 space-y-1.5 border border-slate-200 text-xs sm:text-sm">
-                      <p>
-                        <strong>{t.bankNameLabel}</strong> {content.bankDetails.bankName}
+                  ) : (
+                    <div className="rounded-lg bg-[#fffdf6] border border-dashed border-amber-300 p-6 text-center space-y-1.5">
+                      <Building2 className="size-7 text-[#0747a6] mx-auto" />
+                      <p className="text-sm font-bold text-[#0747a6]">
+                        {locale === "en"
+                          ? "Official Bank Account Details Updating Soon"
+                          : "అధికారిక బ్యాంకు ఖాతా వివరాలు త్వరలో నవీకరించబడతాయి"}
                       </p>
-                      <p>
-                        <strong>{t.accNameLabel}</strong> {content.bankDetails.accountName}
-                      </p>
-                      <p>
-                        <strong>{t.accNoLabel}</strong>{" "}
-                        <span className="font-mono font-bold text-[#0747a6]">
-                          {content.bankDetails.accountNumber}
-                        </span>
-                      </p>
-                      <p>
-                        <strong>{t.ifscLabel}</strong>{" "}
-                        <span className="font-mono font-bold">
-                          {content.bankDetails.ifscCode}
-                        </span>
-                      </p>
-                      <p>
-                        <strong>{t.branchLabel}</strong> {content.bankDetails.branch}
+                      <p className="text-xs text-slate-600">
+                        {locale === "en"
+                          ? "Official account number and IFSC details will appear here shortly."
+                          : "సంస్థ అధికారిక బ్యాంకు ఖాతా నంబరు మరియు IFSC వివరాలు త్వరలో ఇక్కడ అందుబాటులో ఉంటాయి."}
                       </p>
                     </div>
-                  </div>
+                  )
                 )}
 
                 {paymentTab === "cheque" && (
-                  <div className="space-y-2 rounded-lg bg-[#fffdf6] p-4 border border-amber-200 text-sm">
-                    <div className="flex items-center gap-2 font-bold text-[#0747a6]">
-                      <CreditCard className="size-4" />
-                      <span>{t.chequeHeading}</span>
+                  content.bankDetails.chequePayableTo ? (
+                    <div className="space-y-2 rounded-lg bg-[#fffdf6] p-4 border border-amber-200 text-sm">
+                      <div className="flex items-center gap-2 font-bold text-[#0747a6]">
+                        <CreditCard className="size-4" />
+                        <span>{t.chequeHeading}</span>
+                      </div>
+                      <p className="text-slate-700">
+                        <strong>{t.payableTo}</strong> {content.bankDetails.chequePayableTo}
+                      </p>
+                      <p className="text-slate-700">
+                        <strong>{t.mailTo}</strong> {content.bankDetails.chequeMailTo}
+                      </p>
                     </div>
-                    <p className="text-slate-700">
-                      <strong>{t.payableTo}</strong> {content.bankDetails.chequePayableTo}
-                    </p>
-                    <p className="text-slate-700">
-                      <strong>{t.mailTo}</strong> {content.bankDetails.chequeMailTo}
-                    </p>
-                  </div>
+                  ) : (
+                    <div className="rounded-lg bg-[#fffdf6] border border-dashed border-amber-300 p-6 text-center space-y-1.5">
+                      <CreditCard className="size-7 text-[#0747a6] mx-auto" />
+                      <p className="text-sm font-bold text-[#0747a6]">
+                        {locale === "en"
+                          ? "Official Cheque Instructions Updating Soon"
+                          : "చెక్ / డిడి వివరాలు త్వరలో నవీకరించబడతాయి"}
+                      </p>
+                    </div>
+                  )
                 )}
 
                 {paymentTab === "cash" && (
@@ -245,11 +292,13 @@ export default function DonationsPage() {
                   </div>
                 )}
 
-                <div className="border-t border-slate-100 pt-3 space-y-1.5 text-xs text-slate-600">
-                  {content.bankDetails.paymentInstructions.map((note, idx) => (
-                    <p key={idx}>• {note}</p>
-                  ))}
-                </div>
+                {content.bankDetails.paymentInstructions.length > 0 && (
+                  <div className="border-t border-slate-100 pt-3 space-y-1.5 text-xs text-slate-600">
+                    {content.bankDetails.paymentInstructions.map((note, idx) => (
+                      <p key={idx}>• {note}</p>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 

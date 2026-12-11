@@ -109,60 +109,78 @@ export default function DistrictPersonsPage() {
         </section>
 
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {filtered.map((person) => (
-            <article
-              key={person.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-[#0747a6] transition-colors flex flex-col justify-between space-y-4"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="size-12 rounded-full bg-gradient-to-br from-[#0747a6] to-[#018141] text-[#ffcb05] flex items-center justify-center font-bold text-base shrink-0">
-                    <User className="size-5" />
+          {filtered.length === 0 ? (
+            <div className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-[#fffdf6] p-10 text-center space-y-2">
+              <div className="mx-auto size-12 rounded-full bg-[#0747a6]/10 text-[#0747a6] inline-flex items-center justify-center">
+                <User className="size-6" />
+              </div>
+              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#0747a6]">
+                {locale === "en"
+                  ? "District Presidents Directory Updating Soon"
+                  : "జిల్లా అధ్యక్షుల వివరాలు త్వరలో నవీకరించబడతాయి"}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto">
+                {locale === "en"
+                  ? "Verified district president names, phone numbers, and emails across Telangana and Andhra Pradesh will be added shortly."
+                  : "తెలంగాణ మరియు ఆంధ్రప్రదేశ్ జిల్లాల అధికారిక అధ్యక్షుల పేర్లు, ఫోన్ నంబర్లు మరియు ఇమెయిల్ వివరాలు త్వరలోనే ఇక్కడ అందుబాటులో ఉంటాయి."}
+              </p>
+            </div>
+          ) : (
+            filtered.map((person) => (
+              <article
+                key={person.id}
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-[#0747a6] transition-colors flex flex-col justify-between space-y-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="size-12 rounded-full bg-gradient-to-br from-[#0747a6] to-[#018141] text-[#ffcb05] flex items-center justify-center font-bold text-base shrink-0">
+                      <User className="size-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold text-[#0747a6] truncate">
+                        {person.name}
+                      </h3>
+                      <span className="inline-flex items-center rounded bg-[#ffcb05]/40 px-2 py-1 text-[11px] font-bold leading-none text-[#1a232c] mt-0.5">
+                        {person.role}
+                      </span>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="text-base font-bold text-[#0747a6] truncate">
-                      {person.name}
-                    </h3>
-                    <span className="inline-flex items-center rounded bg-[#ffcb05]/40 px-2 py-1 text-[11px] font-bold leading-none text-[#1a232c] mt-0.5">
-                      {person.role}
-                    </span>
+
+                  <div className="space-y-1.5 text-xs text-slate-600 pt-1">
+                    <p className="flex items-start gap-2">
+                      <MapPin className="size-3.5 text-[#0747a6] shrink-0 mt-0.5" />
+                      <span>{person.location}</span>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <Phone className="size-3.5 text-[#018141] shrink-0" />
+                      <span>{person.phone}</span>
+                    </p>
+                    <p className="flex items-center gap-2 truncate">
+                      <Mail className="size-3.5 text-[#d71920] shrink-0" />
+                      <span className="truncate">{person.email}</span>
+                    </p>
                   </div>
                 </div>
 
-                <div className="space-y-1.5 text-xs text-slate-600 pt-1">
-                  <p className="flex items-start gap-2">
-                    <MapPin className="size-3.5 text-[#0747a6] shrink-0 mt-0.5" />
-                    <span>{person.location}</span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Phone className="size-3.5 text-[#018141] shrink-0" />
-                    <span>{person.phone}</span>
-                  </p>
-                  <p className="flex items-center gap-2 truncate">
-                    <Mail className="size-3.5 text-[#d71920] shrink-0" />
-                    <span className="truncate">{person.email}</span>
-                  </p>
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                  <a
+                    href={`tel:${person.phone}`}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#018141] hover:bg-[#00a651] py-2 px-2 text-xs font-bold text-white transition-colors"
+                  >
+                    <Phone className="size-3.5" />
+                    {t.callNow}
+                  </a>
+                  <a
+                    href={`mailto:${person.email}`}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0747a6] hover:bg-[#0b4fa2] py-2 px-2 text-xs font-bold text-white transition-colors"
+                  >
+                    <Mail className="size-3.5" />
+                    {t.sendEmail}
+                  </a>
                 </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                <a
-                  href={`tel:${person.phone}`}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#018141] hover:bg-[#00a651] py-2 px-2 text-xs font-bold text-white transition-colors"
-                >
-                  <Phone className="size-3.5" />
-                  {t.callNow}
-                </a>
-                <a
-                  href={`mailto:${person.email}`}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0747a6] hover:bg-[#0b4fa2] py-2 px-2 text-xs font-bold text-white transition-colors"
-                >
-                  <Mail className="size-3.5" />
-                  {t.sendEmail}
-                </a>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))
+          )}
         </section>
 
         <section className="space-y-4">

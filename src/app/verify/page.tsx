@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Search, ShieldCheck } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
@@ -13,7 +12,7 @@ export default function VerifyIndexPage() {
   const router = useRouter();
   const locale = useLocale();
   const t = getUiCopy(locale).verify;
-  const [memberId, setMemberId] = useState("MM-TS-STATE-0001");
+  const [memberId, setMemberId] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,23 +64,8 @@ export default function VerifyIndexPage() {
             </button>
           </form>
 
-          <div className="pt-3 border-t border-slate-100 text-xs text-slate-600 space-y-1.5">
-            <p className="font-semibold text-slate-700">{t.samplesHeading}</p>
-            <div className="flex flex-wrap gap-2">
-              {[
-                "MM-TS-STATE-0001",
-                "MM-TS-STATE-0002",
-                "MM-TS-STATE-0003",
-              ].map((sample) => (
-                <Link
-                  key={sample}
-                  href={`/verify/${sample}`}
-                  className="rounded-md bg-[#e5f0ff] px-2.5 py-1 font-mono font-bold text-[#0747a6] hover:bg-[#ffcb05] hover:text-[#1a232c]"
-                >
-                  {sample}
-                </Link>
-              ))}
-            </div>
+          <div className="pt-3 border-t border-slate-100 text-xs text-slate-600">
+            <p>{t.samplesHeading}</p>
           </div>
         </div>
       </div>

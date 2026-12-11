@@ -99,41 +99,49 @@ export default function AdminGalleryPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-xl bg-white border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between"
-            >
-              <div>
-                <img
-                  src={item.thumbnail}
-                  alt={item.title}
-                  className="w-full h-44 object-cover bg-slate-100"
-                />
-                <div className="p-4 space-y-1">
-                  <span className="inline-block rounded bg-[#e5f0ff] px-2 py-0.5 text-[10px] font-bold text-[#0747a6]">
-                    {item.category}
-                  </span>
-                  <h3 className="text-sm font-bold text-[#1a232c]">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 line-clamp-2">
-                    {item.description}
-                  </p>
+          {filtered.length === 0 ? (
+            <div className="col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+              {locale === "en"
+                ? "No gallery media added yet. Click Add New Item above to upload real photos or videos."
+                : "గ్యాలరీలో చిత్రాలు లేదా వీడియోలు ఇంకా జోడించబడలేదు. జోడించడానికి పైనున్న 'కొత్త మీడియా జోడించండి' క్లిక్ చేయండి."}
+            </div>
+          ) : (
+            filtered.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-xl bg-white border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between"
+              >
+                <div>
+                  <img
+                    src={item.thumbnail}
+                    alt={item.title}
+                    className="w-full h-44 object-cover bg-slate-100"
+                  />
+                  <div className="p-4 space-y-1">
+                    <span className="inline-block rounded bg-[#e5f0ff] px-2 py-0.5 text-[10px] font-bold text-[#0747a6]">
+                      {item.category}
+                    </span>
+                    <h3 className="text-sm font-bold text-[#1a232c]">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-500 line-clamp-2">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+                <div className="px-4 pb-4 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => deleteGalleryItem(item.id)}
+                    className="inline-flex items-center gap-1 rounded bg-[#d71920] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                  >
+                    <Trash2 className="size-3.5" />
+                    {locale === "en" ? "Delete" : "తొలగించండి"}
+                  </button>
                 </div>
               </div>
-              <div className="px-4 pb-4 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => deleteGalleryItem(item.id)}
-                  className="inline-flex items-center gap-1 rounded bg-[#d71920] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
-                >
-                  <Trash2 className="size-3.5" />
-                  {locale === "en" ? "Delete" : "తొలగించండి"}
-                </button>
-              </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 

@@ -52,7 +52,16 @@ export const metadata: Metadata = {
   description:
     "మాల మహానాడు — గౌరవంతో ఎదుగుదాం, శక్తితో నడిపిద్దాం. తెలంగాణ మరియు ఆంధ్రప్రదేశ్ వ్యాప్తంగా నాయకత్వం, డిజిటల్ సభ్యత్వం, ఫిర్యాదుల పరిష్కారం మరియు ప్రజా సంక్షేమ వేదిక.",
   icons: {
-    icon: "/sites/malamahanadu/favicon.svg",
+    icon: [
+      {
+        url: "/sites/malamahanadu/favicon.png",
+        type: "image/png",
+        sizes: "192x192",
+      },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/sites/malamahanadu/favicon.png",
+    apple: "/sites/malamahanadu/favicon.png",
   },
 };
 

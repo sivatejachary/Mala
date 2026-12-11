@@ -774,7 +774,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               <span>{t.topComplaints}</span>
             </Link>
             <Link
-              href="/verify/MM-TS-STATE-0001"
+              href="/verify"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#e5f0ff] px-3.5 py-1.5 text-[12px] font-semibold leading-none text-[#0747a6] hover:bg-white transition-colors"
             >
               <ShieldCheck className="size-3.5 shrink-0" />
@@ -805,7 +805,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
       </footer>
 
       {/* Dismissible Floating Bulletin Toast */}
-      {showFloatingToast && pathname === "/" && isScrolled && !toastDismissed && (
+      {showFloatingToast && featuredHeadline && pathname === "/" && isScrolled && !toastDismissed && (
         <div className="no-print fixed bottom-20 right-5 z-40 max-w-xs rounded-xl border border-[#0747a6]/25 bg-white p-3 shadow-2xl hidden lg:flex items-center gap-3 animate-fade-up">
           <img
             src={SITE_ASSETS.gathering1}
