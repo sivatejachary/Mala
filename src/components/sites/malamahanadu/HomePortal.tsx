@@ -28,6 +28,7 @@ import {
 } from "@/components/sites/malamahanadu/SocialIcons";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { GovernmentSchemesBoard } from "@/components/sites/malamahanadu/GovernmentSchemesBoard";
+import { DigitalMovementSection } from "@/components/sites/malamahanadu/DigitalMovementSection";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import {
   getMembershipDraft,
@@ -196,23 +197,23 @@ export function HomePortal() {
     region === "telangana"
       ? [
           {
-            title: locale === "en" ? "Telangana Districts & Meet" : "తెలంగాణ జిల్లాలు & సభలు",
+            title: locale === "en" ? "Telangana Digital Data Drive" : "తెలంగాణ డిజిటల్ డేటా నమోదు",
             barColor: "bg-[#00a651]",
-            items: pickArticles(["n9", "n5", "n6"]),
-            moreHref: "/district-persons",
+            items: pickArticles(["ddp-3month-drive", "ddp-launch"]),
+            moreHref: "/membership",
             moreLabel: t.moreCol,
           },
           {
-            title: locale === "en" ? "Telangana Education & Youth" : "తెలంగాణ విద్య & యువత",
+            title: locale === "en" ? "Education Cell & First-Gen Support" : "ఎడ్యుకేషన్ సెల్ & విద్యార్థులు",
             barColor: "bg-[#0747a6]",
-            items: pickArticles(["n2", "n11", "n3"]),
-            moreHref: "/key-persons",
+            items: pickArticles(["ddp-welfare-edu"]),
+            moreHref: "/about#digital-movement",
             moreLabel: t.moreCol,
           },
           {
-            title: locale === "en" ? "Health & Citizen Services" : "ఆరోగ్యం & ప్రజా సేవలు",
+            title: locale === "en" ? "24/7 Monitoring & Citizen Desk" : "24/7 మానిటరింగ్ & సపోర్ట్",
             barColor: "bg-[#ed1c24]",
-            items: pickArticles(["n12", "n4", "n1"]),
+            items: pickArticles(["ddp-24x7-support"]),
             moreHref: "/complaints",
             moreLabel: t.moreCol,
           },
@@ -220,23 +221,23 @@ export function HomePortal() {
       : region === "andhra_pradesh"
         ? [
             {
-              title: locale === "en" ? "Andhra Pradesh Solidarity & Units" : "ఆంధ్రప్రదేశ్ ఐక్యత & కమిటీలు",
+              title: locale === "en" ? "AP 3-Month Data Registration" : "AP 3 నెలల డేటా రిజిస్ట్రేషన్",
               barColor: "bg-[#ed1c24]",
-              items: pickArticles(["n10", "n15", "n14"]),
-              moreHref: "/district-persons",
-              moreLabel: t.moreCol,
-            },
-            {
-              title: locale === "en" ? "AP Scholarships & Gurukulams" : "AP విద్యాధరణ & గురుకులాలు",
-              barColor: "bg-[#0747a6]",
-              items: pickArticles(["n13", "n11", "n4"]),
+              items: pickArticles(["ddp-3month-drive", "ddp-launch"]),
               moreHref: "/membership",
               moreLabel: t.moreCol,
             },
             {
-              title: locale === "en" ? "AP Welfare & SC Corporation" : "AP సంక్షేమం & SC కార్పొరేషన్",
+              title: locale === "en" ? "Insurance & First-Gen Education" : "ఇన్సూరెన్స్ & ఎడ్యుకేషన్ సెల్",
+              barColor: "bg-[#0747a6]",
+              items: pickArticles(["ddp-welfare-edu"]),
+              moreHref: "/about#digital-movement",
+              moreLabel: t.moreCol,
+            },
+            {
+              title: locale === "en" ? "24/7 Support & Grievance Cell" : "24/7 సపోర్ట్ & సమస్యల పరిష్కారం",
               barColor: "bg-[#00a651]",
-              items: pickArticles(["n14", "n16", "n1"]),
+              items: pickArticles(["ddp-24x7-support"]),
               moreHref: "/complaints",
               moreLabel: t.moreCol,
             },
@@ -245,22 +246,22 @@ export function HomePortal() {
             {
               title: t.telanganaCol,
               barColor: "bg-[#00a651]",
-              items: pickArticles(["n9", "n2", "n5"]),
-              moreHref: "/district-persons",
+              items: pickArticles(["ddp-launch", "ddp-3month-drive"]),
+              moreHref: "/membership",
               moreLabel: t.moreCol,
             },
             {
               title: t.nationalCol,
               barColor: "bg-[#ed1c24]",
-              items: pickArticles(["n10", "n13", "n16"]),
-              moreHref: "/district-persons",
+              items: pickArticles(["ddp-24x7-support"]),
+              moreHref: "/complaints",
               moreLabel: t.moreCol,
             },
             {
               title: t.welfareCol,
               barColor: "bg-[#0747a6]",
-              items: pickArticles(["n11", "n12", "n7"]),
-              moreHref: "/complaints",
+              items: pickArticles(["ddp-welfare-edu"]),
+              moreHref: "/about#digital-movement",
               moreLabel: t.moreCol,
             },
           ];
@@ -766,6 +767,9 @@ export function HomePortal() {
 
       {/* 3.7 Government Welfare Schemes & Notifications Bulletin (APPSC-style Scroll Feed) */}
       <GovernmentSchemesBoard />
+
+      {/* 3.8 Mala Community Digital Data & Development Platform Charter */}
+      <DigitalMovementSection />
 
       {/* 4. TDP Row 2: Regional & Welfare 3-Column Sand Surface (#D7D0B6) */}
       <section className="mx-auto max-w-[1240px] px-4 py-4">

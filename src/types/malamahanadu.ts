@@ -216,3 +216,26 @@ export interface PollOption {
   label: string;
   votes: number;
 }
+
+export interface DigitalMovementSectionCard {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle?: string;
+  points: string[];
+  highlightNote?: string;
+  tone: "blue" | "gold" | "green" | "red";
+}
+
+export interface DigitalMovementCharter {
+  badge: string;
+  heading: string;
+  leadQuotes: string[];
+  cards: DigitalMovementSectionCard[];
+  visionHeading: string;
+  visionItems: string[];
+  closingStatements: string[];
+  signedByLabel: string;
+  signedName: string;
+  signedRoles: string[];
+}

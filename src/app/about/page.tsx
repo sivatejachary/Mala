@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronDown, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
+import { DigitalMovementSection } from "@/components/sites/malamahanadu/DigitalMovementSection";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { useLocale } from "@/lib/malamahanadu-store";
 import { getPortalContent, getUiCopy } from "@/lib/malamahanadu-i18n";
@@ -105,6 +106,8 @@ export default function AboutPage() {
             </p>
           </div>
         </section>
+
+        <DigitalMovementSection />
 
         <section id="key-elements" className="space-y-6">
           <div className="text-center max-w-2xl mx-auto">

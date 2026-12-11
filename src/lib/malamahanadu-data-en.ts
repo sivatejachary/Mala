@@ -1,5 +1,6 @@
 import type {
   ComplaintRecord,
+  DigitalMovementCharter,
   DistrictPresident,
   DonationRecord,
   GalleryMediaItem,
@@ -87,6 +88,7 @@ export const PRIMARY_NAV_EN: NavMenuItem[] = [
     href: "/about",
     children: [
       { label: "About Mala Mahanadu", href: "/about" },
+      { label: "Digital Data & Dev Platform", href: "/#digital-movement" },
       { label: "Vision & Mission", href: "/about#vision-mission" },
       { label: "Key Elements", href: "/about#key-elements" },
       { label: "Historical Background", href: "/about#historical-background" },
@@ -135,7 +137,26 @@ export const PRIMARY_NAV_EN: NavMenuItem[] = [
   { label: "Admin", href: "/admin-login" },
 ];
 
-export const TICKER_HEADLINES_EN: { id: string; label: string; href: string }[] = [];
+export const TICKER_HEADLINES_EN: { id: string; label: string; href: string }[] = [
+  {
+    id: "ddp-t1",
+    label:
+      "Mala Community Data & Development Digital Platform — 3-Month Aadhaar-Verified Registration Drive Across TG & AP",
+    href: "/#digital-movement",
+  },
+  {
+    id: "ddp-t2",
+    label:
+      "24/7 Monitoring & Support Team — Village Problem Intake, Direct Document Collection & End-to-End Case Closure",
+    href: "/complaints",
+  },
+  {
+    id: "ddp-t3",
+    label:
+      "Free Family Insurance Policy Goal & Dedicated Education Cell for First-Generation Students",
+    href: "/membership",
+  },
+];
 
 export const HERO_SLIDES_EN: HeroSlideItem[] = [
   {
@@ -182,7 +203,81 @@ export const HERO_SLIDES_EN: HeroSlideItem[] = [
   },
 ];
 
-export const NEWS_ARTICLES_EN: NewsArticle[] = [];
+export const NEWS_ARTICLES_EN: NewsArticle[] = [
+  {
+    id: "ddp-launch",
+    slug: "mala-community-digital-data-development-platform",
+    title: "Mala Community Data & Development Digital Platform Launch — Every Village, Every Family",
+    category: "Digital Movement",
+    categoryColor: "blue",
+    date: "Dec 11, 2026",
+    image: SITE_ASSETS.ranjithKumar,
+    excerpt:
+      "Rather than waiting for external agencies to supply community statistics, a standardized, honest, Aadhaar-verified digital platform connecting every village directly.",
+    body: [
+      "Rather than waiting for others to hand us statistics about our community, we have taken a firm resolve to gather our own data reliably, honestly, and systematically. For families across rural villages who cannot travel to Hyderabad to voice their grievances, this portal serves as a direct village-to-headquarters bridge.",
+      "Even as sub-classification is being implemented without any committee disclosing exact population numbers, voices from villages fail to reach decision centers. This digital platform closes that gap through duplicate-free Aadhaar-verified registration.",
+      "Our vision is to turn Data into Strength, Problems into Solutions, Registration into Empowerment, and build a permanent platform for community advancement. This is not merely a website—it is a historic step toward community self-reliance.",
+    ],
+    author: "Dr. Ranjith Kumar Manda (State General Secretary)",
+    featured: true,
+    region: "central",
+  },
+  {
+    id: "ddp-3month-drive",
+    slug: "tg-ap-3month-aadhaar-data-registration",
+    title: "TG & AP 3-Month Mission: Complete Aadhaar-Based Family Data Registration",
+    category: "3-Month Target",
+    categoryColor: "gold",
+    date: "Dec 11, 2026",
+    image: SITE_ASSETS.gathering1,
+    excerpt:
+      "Village-wise planning, local representative coordination, and central digital monitoring to complete our community's first historic household directory within 3 months.",
+    body: [
+      "Targeting every Mala family across Telangana and Andhra Pradesh within a focused 3-month timeline through village-by-village enrollment plans and central digital tracking.",
+      "Aadhaar-only verification eliminates duplication and gives legal validity to collected community data. Registration is not where the work ends—that is where our support begins.",
+    ],
+    author: "Central Digital Monitoring Cell",
+    featured: false,
+    region: "central",
+  },
+  {
+    id: "ddp-24x7-support",
+    slug: "monitoring-support-team-24x7-grievance-resolution",
+    title: "24/7 Monitoring & Support Team: Grievance Recording, Document Collection & Case Closure",
+    category: "24/7 Support",
+    categoryColor: "red",
+    date: "Dec 11, 2026",
+    image: SITE_ASSETS.gathering2,
+    excerpt:
+      "A dedicated round-the-clock support team logging member issues, providing clear guidance, collecting documents directly when required, and following through to closure.",
+    body: [
+      "A specially constituted monitoring and support team operates 24/7 to log grievances from every village and town across both Telugu states.",
+      "Members receive structured guidance and, where required, direct assistance in collecting supporting documents with end-to-end case follow-up until resolution.",
+    ],
+    author: "24/7 Monitoring & Support Desk",
+    featured: false,
+    region: "central",
+  },
+  {
+    id: "ddp-welfare-edu",
+    slug: "free-family-insurance-and-first-gen-education-cell",
+    title: "Free Insurance Policy Goal for Registered Families & Education Cell for First-Gen Students",
+    category: "Welfare & Education",
+    categoryColor: "green",
+    date: "Dec 11, 2026",
+    image: SITE_ASSETS.pillarEducation,
+    excerpt:
+      "Aiming for financial protection through free family insurance coverage upon registration alongside dedicated higher-education mentorship and scholarship guidance.",
+    body: [
+      "Through this digital platform, we aim to extend free insurance protection to every registered Mala family for financial security and emergency resilience.",
+      "Our dedicated Education Cell offers higher-education mentorship, scholarship information, and career planning with special emphasis on first-generation students.",
+    ],
+    author: "Education & Welfare Cell",
+    featured: false,
+    region: "central",
+  },
+];
 
 export const KEY_LEADERS_EN: KeyLeader[] = [
   {
@@ -320,6 +415,19 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
           "Elected State President and later Chairman of JNTUH JAC, he champions student welfare, university reforms, rural education, and constitutional equality as State General Secretary of Mala Mahanadu.",
         ],
       },
+      {
+        heading: "Mala Community Data & Development Digital Platform",
+        intro:
+          "Led by State General Secretary Dr. Ranjith Kumar Manda, the 3-month TG & AP Digital Data & Empowerment Charter delivers:",
+        bullets: [
+          "Aadhaar-verified, duplicate-free household and village-level community data across Telangana and Andhra Pradesh.",
+          "Dedicated 24/7 Monitoring & Support Team for grievance registration, direct document collection, and follow-up to closure.",
+          "Free Insurance Policy objective for every registered family ensuring financial safety and emergency protection.",
+          "Education Cell focusing on higher education guidance, scholarships, and career planning for First-Generation Students.",
+        ],
+        closing:
+          "This is not merely a website—it is our self-reliant community data movement, the foundation for future advocacy, and a historic step forward for the Mala community.",
+      },
     ],
   },
   {
@@ -391,7 +499,190 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
 
 export const DISTRICT_PRESIDENTS_EN: DistrictPresident[] = [];
 
-export const REGIONAL_INITIATIVES_EN: RegionalInitiativeItem[] = [];
+export const REGIONAL_INITIATIVES_EN: RegionalInitiativeItem[] = [
+  {
+    id: "prog-data-drive",
+    region: "central",
+    category: "program",
+    title: "Mala Community Data & Development Digital Platform — 3-Month TG & AP Registration Drive",
+    subtitle: "Led by Dr. Ranjith Kumar Manda (Chairman, JNTUH-JAC & State General Secretary)",
+    description:
+      "Aadhaar-based duplicate-free registration across every village and family in Telangana & Andhra Pradesh within 3 months through local coordination and central digital monitoring.",
+    locationOrScope: "Every Village Across Telangana & Andhra Pradesh",
+    scheduleOrBenefit: "3-Month Target • Aadhaar-Verified Drive",
+    href: "/membership",
+    ctaLabel: "Register Family Now",
+  },
+  {
+    id: "prog-24x7-support",
+    region: "central",
+    category: "program",
+    title: "24/7 Monitoring & Support Team — Problem Intake, Document Collection & Case Closure",
+    subtitle: "Round-the-Clock Grievance Resolution Cell",
+    description:
+      "A dedicated 24/7 team recording rural and urban grievances, providing clear step-by-step guidance, collecting physical documents when necessary, and tracking cases to closure.",
+    locationOrScope: "24/7 Digital Monitoring Desk",
+    scheduleOrBenefit: "Intake to Final Resolution Follow-Up",
+    href: "/complaints",
+    ctaLabel: "Report an Issue",
+  },
+  {
+    id: "scheme-free-insurance",
+    region: "central",
+    category: "scheme",
+    title: "Free Family Insurance Policy Goal — Financial Security & Emergency Protection",
+    subtitle: "Community Welfare Protection Initiative",
+    description:
+      "Providing registered Mala households with a free insurance protection goal designed for family financial resilience and emergency security.",
+    locationOrScope: "Registered Families Across TG & AP",
+    scheduleOrBenefit: "Financial Security & Emergency Protection",
+    href: "/membership",
+    ctaLabel: "Enroll Household",
+  },
+  {
+    id: "prog-education-cell",
+    region: "central",
+    category: "program",
+    title: "Education Cell — Higher Education, Scholarships & Career Mentorship for First-Gen Students",
+    subtitle: "Student Empowerment & Career Cell",
+    description:
+      "Guiding university and school students on higher education admissions, scholarships, and structured career planning with special focus on First-Generation Students.",
+    locationOrScope: "TG & AP Students (First-Generation Focus)",
+    scheduleOrBenefit: "Academic & Career Counseling",
+    href: "/about#digital-movement",
+    ctaLabel: "Read Full Charter",
+  },
+];
+
+export const DIGITAL_MOVEMENT_CHARTER_EN: DigitalMovementCharter = {
+  badge: "Message from State General Secretary • Chairman, JNTUH-JAC",
+  heading: "Mala Community Data & Development Digital Platform",
+  leadQuotes: [
+    "Instead of waiting for someone else to give us our community's data, we have taken a resolute decision to collect our own data—reliably, honestly, and systematically.",
+    "For families in rural villages who cannot travel to Hyderabad to raise their concerns, we are launching a new digital portal that serves every village directly.",
+  ],
+  cards: [
+    {
+      id: "why-website",
+      badge: "01 • Why This Portal?",
+      title: "Why This Website?",
+      subtitle: "How does this platform directly serve us? The facts:",
+      points: [
+        "Across sub-classification efforts so far, no committee has disclosed our community's actual population—yet classification is being implemented. That is the hard reality we all know.",
+        "Voices from rural villages are not reaching decision centers—this digital platform is built to bridge that exact gap.",
+      ],
+      tone: "red",
+    },
+    {
+      id: "core-objectives",
+      badge: "02 • Objectives",
+      title: "Core Platform Objectives",
+      points: [
+        "Aadhaar-based, duplicate-free community data collection",
+        "Registration of every family and every village",
+        "One unified platform for grievance recording & resolution",
+        "A strong data foundation for future constitutional advocacy",
+        "Moral & factual strength when speaking before government",
+      ],
+      tone: "blue",
+    },
+    {
+      id: "registration-method",
+      badge: "03 • Aadhaar Only",
+      title: "Registration Process",
+      subtitle: "Why registration requires an Aadhaar card:",
+      points: [
+        "Government-recognized official identity",
+        "Eliminates duplicate or fake entries",
+        "Gives legal credibility to collected community data",
+      ],
+      highlightNote:
+        "Note: Our work does not end at registration—that is precisely where it begins.",
+      tone: "gold",
+    },
+    {
+      id: "support-24x7",
+      badge: "04 • Round-the-Clock",
+      title: "24/7 Monitoring & Support Team",
+      subtitle: "A dedicated support team operates 24 hours a day:",
+      points: [
+        "Recording issues faced by community members",
+        "Providing clear step-by-step guidance toward resolution",
+        "Collecting supporting documents directly whenever needed",
+        "Maintaining case follow-up right through to closure",
+      ],
+      tone: "green",
+    },
+    {
+      id: "tg-ap-target",
+      badge: "05 • 3-Month Mission",
+      title: "TG & AP Registration Target",
+      subtitle: "Every Mala household in Telangana & Andhra Pradesh — Timeline: 3 Months",
+      points: [
+        "Village-by-village enrollment planning",
+        "Coordination through local representatives",
+        "Centralized digital monitoring",
+      ],
+      highlightNote:
+        "First complete, systematic community data registration in our history.",
+      tone: "blue",
+    },
+    {
+      id: "free-insurance",
+      badge: "06 • Family Shield",
+      title: "Free Insurance Policy",
+      subtitle: "For every registered household:",
+      points: [
+        "Aiming for a free insurance policy for each registered family",
+        "Financial safety & emergency crisis protection",
+      ],
+      tone: "green",
+    },
+    {
+      id: "education-cell",
+      badge: "07 • Education Cell",
+      title: "Education Cell for Students",
+      points: [
+        "Higher education counseling & admissions guidance",
+        "Comprehensive scholarship updates",
+        "Structured career planning",
+      ],
+      highlightNote: "Special dedicated focus on First-Generation Students",
+      tone: "gold",
+    },
+    {
+      id: "modern-tech",
+      badge: "08 • Technology",
+      title: "Modern, Secure Web Platform",
+      points: [
+        "Engineered with modern web architecture",
+        "Strong data security & member privacy safeguards",
+        "Easy usability for rural citizens",
+        "Fully mobile-friendly experience",
+      ],
+      tone: "blue",
+    },
+  ],
+  visionHeading: "Our Vision",
+  visionItems: [
+    "Turning Data into Collective Strength",
+    "Turning Grievances into Solutions",
+    "Turning Registration into Empowerment",
+    "Building a Permanent Platform for Community Development",
+  ],
+  closingStatements: [
+    "This is not merely a website.",
+    "This is our community's self-reliant data movement.",
+    "This is the foundation for our future struggles and progress.",
+    "This is a historic step forward for Mala community development.",
+  ],
+  signedByLabel: "Your Brother",
+  signedName: "Dr. Ranjith Kumar Manda",
+  signedRoles: [
+    "Chairman, JNTUH-JAC",
+    "State General Secretary, Mala Mahanadu",
+  ],
+};
 
 export const VISION_MISSION_EN = {
   aboutHeading: "About the Mala Community",
