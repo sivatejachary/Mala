@@ -146,27 +146,30 @@ export function MembershipIdCard({
               className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 opacity-10"
             />
 
-            <div className="relative bg-[#0b4fa2] text-white px-4 pt-2.5 pb-4 flex items-center justify-between">
-              <div className="size-12 sm:size-14 rounded-full bg-white/95 border-2 border-[#ffcb05] overflow-hidden shrink-0">
+            <div className="relative bg-[#0b4fa2] text-white px-3.5 sm:px-5 pt-2.5 pb-4 flex items-center justify-between gap-2">
+              <div className="size-11 sm:size-14 rounded-full bg-white border-2 border-[#ffcb05] overflow-hidden shrink-0 shadow-xs">
                 <img
                   src={SITE_ASSETS.ambedkar}
                   alt={locale === "en" ? "Dr. B.R. Ambedkar" : "డా. బి.ఆర్. అంబేద్కర్"}
-                  className="size-full object-contain object-top"
+                  className="size-full object-cover object-top"
                 />
               </div>
-              <div className="text-center px-2">
+              <div className="flex-1 text-center px-1">
                 <h4 className="text-base sm:text-xl font-extrabold tracking-wide leading-tight">
                   {t.title}
                 </h4>
-                <p className="text-[11px] sm:text-sm font-bold text-[#ffd700]">
+                <p className="text-[10px] sm:text-xs font-extrabold text-[#ffd700] tracking-wide">
+                  {t.regNoBadge}
+                </p>
+                <p className="text-[9px] sm:text-[11px] font-semibold text-blue-100">
                   {t.subtitle}
                 </p>
               </div>
-              <div className="size-12 sm:size-14 rounded-full bg-white/95 border-2 border-[#ffcb05] overflow-hidden shrink-0">
+              <div className="size-11 sm:size-14 rounded-full bg-white border-2 border-[#ffcb05] overflow-hidden shrink-0 shadow-xs">
                 <img
                   src={SITE_ASSETS.pvRao}
                   alt={locale === "en" ? "P.V. Rao" : "పి.వి. రావు"}
-                  className="size-full object-cover"
+                  className="size-full object-cover object-top"
                 />
               </div>
               <svg
@@ -204,7 +207,7 @@ export function MembershipIdCard({
                 </div>
                 <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.designationLabel}</span>
-                  <span className="font-semibold text-slate-800 break-words leading-snug">
+                  <span className="font-bold text-[#0b4fa2] break-words leading-snug">
                     {localizedDesignation}
                   </span>
                 </div>
@@ -268,12 +271,12 @@ export function MembershipIdCard({
               className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 opacity-10"
             />
 
-            <div className="bg-[#0b4fa2] text-white px-4 py-2 flex items-center justify-between">
+            <div className="bg-[#0b4fa2] text-white px-4 py-2 flex items-center justify-between gap-2">
               <span className="text-xs sm:text-base font-bold tracking-wide">
                 {t.backHeader}
               </span>
-              <span className="text-[11px] sm:text-xs font-bold text-[#ffd700]">
-                {displayMemberId}
+              <span className="text-[10px] sm:text-xs font-bold text-[#ffd700] text-right">
+                {t.regNoBadge} • {displayMemberId}
               </span>
             </div>
 
@@ -313,7 +316,11 @@ export function MembershipIdCard({
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-200 space-y-1 text-[10px] sm:text-xs text-slate-700">
+                <div className="pt-2 border-t border-slate-200 space-y-1 text-[9.5px] sm:text-[11px] text-slate-700 leading-snug">
+                  <p>
+                    <span className="font-bold text-[#123a6f]">{t.objectiveHeading} </span>
+                    <span>{content.organizationObjective.text}</span>
+                  </p>
                   <p className="font-semibold text-[#0b4fa2]">
                     {t.disclaimer}
                   </p>

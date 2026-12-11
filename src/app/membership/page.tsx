@@ -615,10 +615,14 @@ export default function MembershipPage() {
                     onChange={(e) => updateField("designation", e.target.value)}
                     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                   >
-                    {content.designations.map((role) => (
-                      <option key={role} value={role}>
-                        {role}
-                      </option>
+                    {content.designationGroups.map((group) => (
+                      <optgroup key={group.label} label={group.label}>
+                        {group.items.map((role) => (
+                          <option key={role} value={role}>
+                            {role}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                 </div>
@@ -887,6 +891,18 @@ export default function MembershipPage() {
               <p className="flex items-start gap-2 text-xs sm:text-sm text-slate-700">
                 <MapPin className="size-4 text-[#d71920] shrink-0 mt-0.5" />
                 <span>{content.contact.membershipAddress}</span>
+              </p>
+            </div>
+
+            <div
+              id="organization-objective"
+              className="rounded-xl border border-blue-200 bg-[#e5f0ff]/45 p-5 space-y-1.5"
+            >
+              <h3 className="text-base font-bold text-[#0747a6]">
+                {content.organizationObjective.heading}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {content.organizationObjective.text}
               </p>
             </div>
 

@@ -39,6 +39,14 @@ export default function AboutPage() {
             <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
               {content.visionMission.orgDescription}
             </p>
+            <div className="rounded-xl border border-blue-200 bg-[#e5f0ff]/45 p-4 space-y-1">
+              <p className="text-xs font-extrabold tracking-wide text-[#0747a6]">
+                {content.organizationObjective.heading}
+              </p>
+              <p className="text-sm font-medium text-slate-800 leading-relaxed">
+                {content.organizationObjective.text}
+              </p>
+            </div>
             <div className="pt-2 flex flex-wrap gap-3">
               <Link
                 href="/membership"
