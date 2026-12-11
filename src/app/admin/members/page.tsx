@@ -132,11 +132,11 @@ export default function AdminMembersPage() {
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             <select
               value={activeState}
               onChange={(e) => setStateFilter(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
+              className="flex-1 sm:flex-initial min-w-[130px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
             >
               <option value="__ALL__">{t.allStates}</option>
               {content.adminStates.map((s) => (
@@ -152,7 +152,7 @@ export default function AdminMembersPage() {
                 setDistrictFilter(e.target.value);
                 setMandalFilter("__ALL__");
               }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
+              className="flex-1 sm:flex-initial min-w-[130px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
             >
               <option value="__ALL__">{t.allDistricts}</option>
               {content.telanganaDistricts.map((d) => (
@@ -165,7 +165,7 @@ export default function AdminMembersPage() {
             <select
               value={activeMandal}
               onChange={(e) => setMandalFilter(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
+              className="flex-1 sm:flex-initial min-w-[130px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
             >
               <option value="__ALL__">{t.allMandals}</option>
               {mandalOptions.map((m) => (
@@ -179,89 +179,149 @@ export default function AdminMembersPage() {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#018141] hover:bg-[#00a651] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+            className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 rounded-lg bg-[#018141] hover:bg-[#00a651] px-4 py-2 text-xs font-bold text-white cursor-pointer"
           >
             <Download className="size-4" />
             {t.exportCsv}
           </button>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 overflow-x-auto shadow-sm">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-[#0747a6] text-white text-xs">
-              <tr>
-                <th className="px-4 py-3">{locale === "en" ? "ID" : "ఐడీ"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Name" : "పేరు"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Contact" : "సంప్రదింపు"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Blood Group" : "బ్లడ్ గ్రూప్"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Status" : "స్థితి"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Location" : "ప్రాంతం"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Date" : "తేదీ"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Actions" : "చర్యలు"}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {filtered.map((m) => (
-                <tr key={m.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-xs font-bold text-[#0747a6]">
-                    <Link href={`/verify/${m.memberId}`} className="hover:underline">
+        <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div className="divide-y divide-slate-200 md:hidden">
+            {filtered.map((m) => (
+              <div key={m.id} className="p-4 space-y-2.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/verify/${m.memberId}`}
+                      className="font-mono font-bold text-[#0747a6] hover:underline break-all"
+                    >
                       {m.memberId}
                     </Link>
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="font-bold">{m.fullName}</p>
-                    <p className="text-xs text-slate-500">{m.designation}</p>
-                  </td>
-                  <td className="px-4 py-3 text-xs">
-                    <p>{m.phoneNumber}</p>
-                    <p className="text-slate-500">{m.emailAddress}</p>
-                  </td>
-                  <td className="px-4 py-3 font-bold text-[#d71920]">
-                    {m.bloodGroup || "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold">
-                      {formatMemberStatus(m.status, locale)}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-xs">
-                    {m.mandal}, {m.district}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
-                    {m.createdAt.slice(0, 10)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleStatus(m.id, "approved")}
-                        title={locale === "en" ? "Approve" : "ఆమోదించండి"}
-                        className="rounded bg-[#00a651] p-1.5 text-white hover:bg-[#018141] cursor-pointer"
-                      >
-                        <Check className="size-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleStatus(m.id, "rejected")}
-                        title={locale === "en" ? "Reject" : "తిరస్కరించండి"}
-                        className="rounded bg-amber-500 p-1.5 text-white hover:bg-amber-600 cursor-pointer"
-                      >
-                        <X className="size-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(m.id)}
-                        title={locale === "en" ? "Delete" : "తొలగించండి"}
-                        className="rounded bg-[#d71920] p-1.5 text-white hover:bg-red-700 cursor-pointer"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
-                    </div>
-                  </td>
+                    <p className="text-sm font-bold text-[#1a232c] mt-0.5">{m.fullName}</p>
+                    <p className="text-slate-500">{m.designation}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 font-bold">
+                    {formatMemberStatus(m.status, locale)}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-slate-600">
+                  <p>
+                    <span className="font-semibold text-slate-800">{m.phoneNumber}</span>
+                  </p>
+                  <p className="text-right font-bold text-[#d71920]">{m.bloodGroup || "—"}</p>
+                  <p className="col-span-2 truncate text-slate-500">
+                    {m.mandal}, {m.district} • {m.createdAt.slice(0, 10)}
+                  </p>
+                </div>
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleStatus(m.id, "approved")}
+                    title={locale === "en" ? "Approve" : "ఆమోదించండి"}
+                    className="inline-flex items-center gap-1 rounded bg-[#00a651] px-2.5 py-1.5 font-bold text-white hover:bg-[#018141] cursor-pointer"
+                  >
+                    <Check className="size-3.5" />
+                    <span>{locale === "en" ? "Approve" : "ఆమోదం"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStatus(m.id, "rejected")}
+                    title={locale === "en" ? "Reject" : "తిరస్కరించండి"}
+                    className="rounded bg-amber-500 p-1.5 text-white hover:bg-amber-600 cursor-pointer"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(m.id)}
+                    title={locale === "en" ? "Delete" : "తొలగించండి"}
+                    className="rounded bg-[#d71920] p-1.5 text-white hover:bg-red-700 cursor-pointer"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-xs lg:text-sm">
+              <thead className="bg-[#0747a6] text-white text-xs">
+                <tr>
+                  <th className="px-2 lg:px-4 py-3">{locale === "en" ? "ID" : "ఐడీ"}</th>
+                  <th className="px-2 lg:px-4 py-3">{locale === "en" ? "Name" : "పేరు"}</th>
+                  <th className="px-2 lg:px-4 py-3">{locale === "en" ? "Contact" : "సంప్రదింపు"}</th>
+                  <th className="px-2 lg:px-4 py-3">{locale === "en" ? "Blood Group" : "బ్లడ్ గ్రూప్"}</th>
+                  <th className="px-2 lg:px-4 py-3">{locale === "en" ? "Status" : "స్థితి"}</th>
+                  <th className="px-2 lg:px-4 py-3">{locale === "en" ? "Location" : "ప్రాంతం"}</th>
+                  <th className="px-2 lg:px-4 py-3">{locale === "en" ? "Date" : "తేదీ"}</th>
+                  <th className="px-2 lg:px-4 py-3">{locale === "en" ? "Actions" : "చర్యలు"}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {filtered.map((m) => (
+                  <tr key={m.id} className="hover:bg-slate-50">
+                    <td className="px-2 lg:px-4 py-2.5 lg:py-3 font-mono text-[11px] lg:text-xs font-bold text-[#0747a6] break-all max-w-[96px] lg:max-w-none">
+                      <Link href={`/verify/${m.memberId}`} className="hover:underline">
+                        {m.memberId}
+                      </Link>
+                    </td>
+                    <td className="px-2 lg:px-4 py-2.5 lg:py-3">
+                      <p className="font-bold leading-snug">{m.fullName}</p>
+                      <p className="text-[11px] lg:text-xs text-slate-500">{m.designation}</p>
+                    </td>
+                    <td className="px-2 lg:px-4 py-2.5 lg:py-3 text-[11px] lg:text-xs max-w-[140px] lg:max-w-none">
+                      <p>{m.phoneNumber}</p>
+                      <p className="text-slate-500 break-all">{m.emailAddress}</p>
+                    </td>
+                    <td className="px-2 lg:px-4 py-2.5 lg:py-3 font-bold text-[#d71920]">
+                      {m.bloodGroup || "—"}
+                    </td>
+                    <td className="px-2 lg:px-4 py-2.5 lg:py-3">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] lg:text-xs font-bold whitespace-nowrap">
+                        {formatMemberStatus(m.status, locale)}
+                      </span>
+                    </td>
+                    <td className="px-2 lg:px-4 py-2.5 lg:py-3 text-[11px] lg:text-xs">
+                      {m.mandal}, {m.district}
+                    </td>
+                    <td className="px-2 lg:px-4 py-2.5 lg:py-3 text-[11px] lg:text-xs text-slate-500 whitespace-nowrap">
+                      {m.createdAt.slice(0, 10)}
+                    </td>
+                    <td className="px-2 lg:px-4 py-2.5 lg:py-3">
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleStatus(m.id, "approved")}
+                          title={locale === "en" ? "Approve" : "ఆమోదించండి"}
+                          className="rounded bg-[#00a651] p-1.5 text-white hover:bg-[#018141] cursor-pointer"
+                        >
+                          <Check className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStatus(m.id, "rejected")}
+                          title={locale === "en" ? "Reject" : "తిరస్కరించండి"}
+                          className="rounded bg-amber-500 p-1.5 text-white hover:bg-amber-600 cursor-pointer"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(m.id)}
+                          title={locale === "en" ? "Delete" : "తొలగించండి"}
+                          className="rounded bg-[#d71920] p-1.5 text-white hover:bg-red-700 cursor-pointer"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </AdminShell>

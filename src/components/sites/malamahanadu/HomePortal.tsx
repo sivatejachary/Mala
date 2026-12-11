@@ -237,35 +237,55 @@ export function HomePortal() {
               setHeroIdx((prev) => (prev - 1 + slideCount) % slideCount)
             }
             aria-label={t.prevBannerAria}
-            className="inline-flex absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 size-8 sm:size-10 rounded-full bg-black/45 text-white border border-white/40 items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
+            className="hidden lg:inline-flex absolute left-4 top-1/2 -translate-y-1/2 z-20 size-10 rounded-full bg-black/45 text-white border border-white/40 items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
           >
-            <ChevronLeft className="size-4 sm:size-5" />
+            <ChevronLeft className="size-5" />
           </button>
           <button
             type="button"
             onClick={() => setHeroIdx((prev) => (prev + 1) % slideCount)}
             aria-label={t.nextBannerAria}
-            className="inline-flex absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 size-8 sm:size-10 rounded-full bg-black/45 text-white border border-white/40 items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
+            className="hidden lg:inline-flex absolute right-4 top-1/2 -translate-y-1/2 z-20 size-10 rounded-full bg-black/45 text-white border border-white/40 items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
           >
-            <ChevronRight className="size-4 sm:size-5" />
+            <ChevronRight className="size-5" />
           </button>
         </div>
 
-        <div className="bg-[#f4f6f9] border-t border-slate-200 py-2 flex items-center justify-center gap-2">
-          {content.heroSlides.map((s, idx) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setHeroIdx(idx)}
-              aria-label={`${t.slideAriaPrefix} ${idx + 1}`}
-              className={cn(
-                "h-2.5 rounded-full transition-all cursor-pointer",
-                idx === heroIdx
-                  ? "w-7 bg-[#0747a6]"
-                  : "w-2.5 bg-slate-300 hover:bg-slate-400",
-              )}
-            />
-          ))}
+        <div className="bg-[#f4f6f9] border-t border-slate-200 py-2 px-3 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() =>
+              setHeroIdx((prev) => (prev - 1 + slideCount) % slideCount)
+            }
+            aria-label={t.prevBannerAria}
+            className="lg:hidden size-7 rounded-full bg-white border border-slate-300 text-[#0747a6] inline-flex items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+          <div className="flex items-center justify-center gap-2">
+            {content.heroSlides.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setHeroIdx(idx)}
+                aria-label={`${t.slideAriaPrefix} ${idx + 1}`}
+                className={cn(
+                  "h-2.5 rounded-full transition-all cursor-pointer",
+                  idx === heroIdx
+                    ? "w-7 bg-[#0747a6]"
+                    : "w-2.5 bg-slate-300 hover:bg-slate-400",
+                )}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setHeroIdx((prev) => (prev + 1) % slideCount)}
+            aria-label={t.nextBannerAria}
+            className="lg:hidden size-7 rounded-full bg-white border border-slate-300 text-[#0747a6] inline-flex items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
+          >
+            <ChevronRight className="size-4" />
+          </button>
         </div>
       </section>
 

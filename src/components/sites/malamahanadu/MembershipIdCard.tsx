@@ -161,9 +161,9 @@ export function MembershipIdCard({
               </svg>
             </div>
 
-            <div className="relative z-10 flex-1 px-4 sm:px-6 py-2.5 flex items-center gap-4">
+            <div className="relative z-10 flex-1 px-3 sm:px-6 py-2.5 flex items-center gap-2.5 sm:gap-4">
               <div className="flex flex-col items-center gap-1 shrink-0">
-                <div className="w-20 h-24 sm:w-28 sm:h-32 rounded-md border-2 border-[#0b4fa2] bg-slate-100 overflow-hidden shadow-xs">
+                <div className="w-[68px] h-[84px] sm:w-28 sm:h-32 rounded-md border-2 border-[#0b4fa2] bg-slate-100 overflow-hidden shadow-xs">
                   <img
                     src={member.photoDataUrl || SITE_ASSETS.chennaiah}
                     alt={member.fullName}
@@ -175,35 +175,35 @@ export function MembershipIdCard({
                 </span>
               </div>
 
-              <div className="flex-1 min-w-0 space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs">
-                <div className="grid grid-cols-[84px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-center">
+              <div className="flex-1 min-w-0 space-y-1 sm:space-y-1.5 text-[10px] sm:text-xs">
+                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.nameLabel}</span>
-                  <span className="font-bold text-slate-900 truncate">
+                  <span className="font-bold text-slate-900 break-words leading-snug">
                     {member.fullName}
                   </span>
                 </div>
-                <div className="grid grid-cols-[84px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-center">
+                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.designationLabel}</span>
-                  <span className="font-semibold text-slate-800 truncate">
+                  <span className="font-semibold text-slate-800 break-words leading-snug">
                     {localizedDesignation}
                   </span>
                 </div>
-                <div className="grid grid-cols-[84px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-center">
+                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.stateLabel}</span>
-                  <span className="font-semibold text-slate-800 truncate">
+                  <span className="font-semibold text-slate-800 break-words leading-snug">
                     {localizedState}
                     {localizedDistrict ? ` (${localizedDistrict})` : ""}
                   </span>
                 </div>
-                <div className="grid grid-cols-[84px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-center">
+                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.idNoLabel}</span>
-                  <span className="font-extrabold text-[#0b4fa2] tracking-tight truncate">
+                  <span className="font-extrabold text-[#0b4fa2] tracking-tight break-all leading-snug">
                     {member.memberId}
                   </span>
                 </div>
-                <div className="grid grid-cols-[84px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-center">
+                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.mobileLabel}</span>
-                  <span className="font-semibold text-slate-800 truncate">
+                  <span className="font-semibold text-slate-800 break-words leading-snug">
                     {member.phoneNumber}
                   </span>
                 </div>

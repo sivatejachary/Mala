@@ -148,14 +148,15 @@ export default function DonationsPage() {
                 <p className="text-xs text-blue-100">{t.bankSub}</p>
               </div>
 
-              <div className="grid grid-cols-5 border-b border-slate-200 bg-slate-50 text-[11px] font-bold">
-                {t.tabs.map((tab) => (
+              <div className="grid grid-cols-2 sm:grid-cols-5 border-b border-slate-200 bg-slate-50 text-[11px] font-bold">
+                {t.tabs.map((tab, idx) => (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => handleTabSelect(tab.id as PaymentMethod)}
                     className={cn(
-                      "py-2.5 px-1 text-center transition-colors cursor-pointer",
+                      "py-2.5 px-2 text-center transition-colors cursor-pointer border-b sm:border-b-0 border-slate-200/70",
+                      idx === t.tabs.length - 1 && "col-span-2 sm:col-span-1",
                       paymentTab === tab.id
                         ? "bg-[#ffcb05] text-[#1a232c]"
                         : "text-slate-600 hover:bg-slate-100",

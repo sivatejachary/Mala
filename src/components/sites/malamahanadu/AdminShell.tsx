@@ -189,25 +189,25 @@ export function AdminShell({
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 sm:py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Toggle admin menu"
-              className="lg:hidden rounded-md border border-slate-300 p-2 text-slate-700 cursor-pointer"
+              className="lg:hidden rounded-md border border-slate-300 p-2 text-slate-700 shrink-0 cursor-pointer"
             >
               <Menu className="size-5" />
             </button>
-            <div>
-              <h1 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-[#0747a6]">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-[family-name:var(--font-display)] text-lg sm:text-2xl font-bold text-[#0747a6] leading-tight">
                 {title}
               </h1>
-              {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+              {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t border-slate-100 sm:border-t-0">
             <button
               type="button"
               onClick={toggleLocale}

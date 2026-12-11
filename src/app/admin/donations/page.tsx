@@ -91,77 +91,133 @@ export default function AdminDonationsPage() {
           </span>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 overflow-x-auto shadow-sm">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-[#0747a6] text-white text-xs">
-              <tr>
-                <th className="px-4 py-3">{locale === "en" ? "Donor Details" : "దాత వివరాలు"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Amount" : "మొత్తం"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Payment Method" : "చెల్లింపు విధానం"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Reference ID" : "రిఫరెన్స్ ఐడీ"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Date" : "తేదీ"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Status" : "స్థితి"}</th>
-                <th className="px-4 py-3">{locale === "en" ? "Actions" : "చర్యలు"}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {filtered.map((d) => (
-                <tr key={d.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3">
-                    <p className="font-bold">{d.fullName}</p>
-                    <p className="text-xs text-slate-500">
+        <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div className="divide-y divide-slate-200 md:hidden">
+            {filtered.map((d) => (
+              <div key={d.id} className="p-4 space-y-2.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#1a232c]">{d.fullName}</p>
+                    <p className="text-slate-500 break-all">
                       {d.phoneNumber} {d.emailAddress ? `• ${d.emailAddress}` : ""}
                     </p>
-                  </td>
-                  <td className="px-4 py-3 font-extrabold text-[#018141]">
+                  </div>
+                  <p className="shrink-0 text-sm font-extrabold text-[#018141]">
                     ₹{d.amount.toLocaleString("en-IN")}
-                  </td>
-                  <td className="px-4 py-3 text-xs font-semibold">
-                    {d.paymentMethod.replace("_", " ")}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-600 max-w-xs truncate">
-                    {d.notes || d.referenceId}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
-                    {d.createdAt.slice(0, 10)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold">
-                      {formatDonationStatus(d.status, locale)}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleStatus(d.id, "verified")}
-                        title={locale === "en" ? "Verify" : "ధృవీకరించండి"}
-                        className="rounded bg-[#0747a6] p-1.5 text-white cursor-pointer"
-                      >
-                        <Check className="size-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleStatus(d.id, "acknowledged")}
-                        title={locale === "en" ? "Acknowledge" : "రసీదు జారీ చేయండి"}
-                        className="rounded bg-[#00a651] p-1.5 text-white cursor-pointer"
-                      >
-                        <CheckCircle2 className="size-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteDonationRecord(d.id)}
-                        title={locale === "en" ? "Delete" : "తొలగించండి"}
-                        className="rounded bg-[#d71920] p-1.5 text-white cursor-pointer"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
-                    </div>
-                  </td>
+                  </p>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-slate-600">
+                  <span className="font-semibold">
+                    {d.paymentMethod.replace("_", " ")} • {d.createdAt.slice(0, 10)}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 font-bold">
+                    {formatDonationStatus(d.status, locale)}
+                  </span>
+                </div>
+                <p className="text-slate-600 truncate">{d.notes || d.referenceId}</p>
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleStatus(d.id, "verified")}
+                    title={locale === "en" ? "Verify" : "ధృవీకరించండి"}
+                    className="inline-flex items-center gap-1 rounded bg-[#0747a6] px-2.5 py-1.5 font-bold text-white cursor-pointer"
+                  >
+                    <Check className="size-3.5" />
+                    <span>{locale === "en" ? "Verify" : "ధృవీకరణ"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStatus(d.id, "acknowledged")}
+                    title={locale === "en" ? "Acknowledge" : "రసీదు జారీ చేయండి"}
+                    className="rounded bg-[#00a651] p-1.5 text-white cursor-pointer"
+                  >
+                    <CheckCircle2 className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteDonationRecord(d.id)}
+                    title={locale === "en" ? "Delete" : "తొలగించండి"}
+                    className="rounded bg-[#d71920] p-1.5 text-white cursor-pointer"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-xs lg:text-sm">
+              <thead className="bg-[#0747a6] text-white text-xs">
+                <tr>
+                  <th className="px-2.5 lg:px-4 py-3">{locale === "en" ? "Donor Details" : "దాత వివరాలు"}</th>
+                  <th className="px-2.5 lg:px-4 py-3">{locale === "en" ? "Amount" : "మొత్తం"}</th>
+                  <th className="px-2.5 lg:px-4 py-3">{locale === "en" ? "Payment Method" : "చెల్లింపు విధానం"}</th>
+                  <th className="px-2.5 lg:px-4 py-3">{locale === "en" ? "Reference ID" : "రిఫరెన్స్ ఐడీ"}</th>
+                  <th className="px-2.5 lg:px-4 py-3">{locale === "en" ? "Date" : "తేదీ"}</th>
+                  <th className="px-2.5 lg:px-4 py-3">{locale === "en" ? "Status" : "స్థితి"}</th>
+                  <th className="px-2.5 lg:px-4 py-3">{locale === "en" ? "Actions" : "చర్యలు"}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {filtered.map((d) => (
+                  <tr key={d.id} className="hover:bg-slate-50">
+                    <td className="px-2.5 lg:px-4 py-2.5 lg:py-3 max-w-[165px] lg:max-w-none">
+                      <p className="font-bold leading-snug">{d.fullName}</p>
+                      <p className="text-[11px] lg:text-xs text-slate-500 break-all">
+                        {d.phoneNumber} {d.emailAddress ? `• ${d.emailAddress}` : ""}
+                      </p>
+                    </td>
+                    <td className="px-2.5 lg:px-4 py-2.5 lg:py-3 font-extrabold text-[#018141] whitespace-nowrap">
+                      ₹{d.amount.toLocaleString("en-IN")}
+                    </td>
+                    <td className="px-2.5 lg:px-4 py-2.5 lg:py-3 text-[11px] lg:text-xs font-semibold">
+                      {d.paymentMethod.replace("_", " ")}
+                    </td>
+                    <td className="px-2.5 lg:px-4 py-2.5 lg:py-3 text-[11px] lg:text-xs text-slate-600 max-w-[115px] lg:max-w-xs truncate">
+                      {d.notes || d.referenceId}
+                    </td>
+                    <td className="px-2.5 lg:px-4 py-2.5 lg:py-3 text-[11px] lg:text-xs text-slate-500 whitespace-nowrap">
+                      {d.createdAt.slice(0, 10)}
+                    </td>
+                    <td className="px-2.5 lg:px-4 py-2.5 lg:py-3">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] lg:text-xs font-bold whitespace-nowrap">
+                        {formatDonationStatus(d.status, locale)}
+                      </span>
+                    </td>
+                    <td className="px-2.5 lg:px-4 py-2.5 lg:py-3">
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleStatus(d.id, "verified")}
+                          title={locale === "en" ? "Verify" : "ధృవీకరించండి"}
+                          className="rounded bg-[#0747a6] p-1.5 text-white cursor-pointer"
+                        >
+                          <Check className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStatus(d.id, "acknowledged")}
+                          title={locale === "en" ? "Acknowledge" : "రసీదు జారీ చేయండి"}
+                          className="rounded bg-[#00a651] p-1.5 text-white cursor-pointer"
+                        >
+                          <CheckCircle2 className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteDonationRecord(d.id)}
+                          title={locale === "en" ? "Delete" : "తొలగించండి"}
+                          className="rounded bg-[#d71920] p-1.5 text-white cursor-pointer"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </AdminShell>
