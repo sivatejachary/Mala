@@ -239,8 +239,8 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               })}
             </div>
 
-            {/* Dual Signature CTAs */}
-            <div className="hidden sm:flex items-center gap-2.5">
+            {/* Dual Signature CTAs (Desktop only; mobile/tablet use sticky bar CTAs) */}
+            <div className="hidden lg:flex items-center gap-2.5">
               <Link
                 href="/membership"
                 className="inline-flex items-center gap-1.5 rounded-md bg-[#ed1c24] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#c8151c] transition-colors"
