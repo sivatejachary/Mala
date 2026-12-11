@@ -521,73 +521,79 @@ export function HomePortal() {
             </div>
           </div>
 
-          {/* Right Column: Royal-Blue Leadership Showcase Stage */}
+          {/* Right Column: Royal-Blue Leadership Showcase (Left Photo + Right Details) */}
           <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
             <div className="bg-[#0747a6] text-white px-4 py-2.5 flex items-center justify-between border-b border-white/15">
               <h2 className="text-base font-bold tracking-wide">{t.leadershipHeading}</h2>
-              <span className="rounded bg-[#ffcb05] px-2 py-0.5 text-[11px] font-extrabold text-[#1a232c]">
-                {safeLeaderIdx + 1} / {scopedLeaders.length}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLeaderIdx((i) => (i - 1 + leaderCount) % leaderCount)
+                  }
+                  aria-label={t.prevLeaderAria}
+                  className="size-6 rounded bg-white/20 inline-flex items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="size-4" />
+                </button>
+                <span className="rounded bg-[#ffcb05] px-2 py-0.5 text-[11px] font-extrabold text-[#1a232c]">
+                  {safeLeaderIdx + 1} / {scopedLeaders.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLeaderIdx((i) => (i + 1) % leaderCount)}
+                  aria-label={t.nextLeaderAria}
+                  className="size-6 rounded bg-white/20 inline-flex items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="size-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="relative bg-gradient-to-br from-[#0747a6] via-[#0b4fa2] to-[#1a1f37] px-5 pt-5 pb-4 border-b-4 border-[#ffcb05] text-center text-white">
-              <button
-                type="button"
-                onClick={() =>
-                  setLeaderIdx((i) => (i - 1 + leaderCount) % leaderCount)
-                }
-                aria-label={t.prevLeaderAria}
-                className="absolute left-3 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/15 border border-white/30 text-white shadow inline-flex items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="size-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setLeaderIdx((i) => (i + 1) % leaderCount)}
-                aria-label={t.nextLeaderAria}
-                className="absolute right-3 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white/15 border border-white/30 text-white shadow inline-flex items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
-              >
-                <ChevronRight className="size-4" />
-              </button>
-
-              <div className="mx-auto size-32 sm:size-36 rounded-full border-4 border-[#ffcb05] ring-4 ring-white/20 overflow-hidden shadow-xl bg-white">
-                <img
-                  src={activeLeader.image}
-                  alt={activeLeader.name}
-                  className="size-full object-cover object-top"
-                />
-              </div>
-
-              <div className="mt-3 px-6 space-y-1">
-                <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-white leading-tight drop-shadow-xs">
-                  {activeLeader.name}
-                </h3>
-                <div className="inline-block rounded-full bg-[#ed1c24] px-3 py-0.5 text-[11px] font-bold text-white shadow-xs">
-                  {activeLeader.shortRole}
+            <div className="bg-gradient-to-br from-[#0747a6] via-[#0b4fa2] to-[#1a1f37] px-4 py-3.5 sm:px-5 sm:py-4 border-b-4 border-[#ffcb05] text-white">
+              <div className="flex items-center gap-3.5 sm:gap-4">
+                <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl border-2 border-[#ffcb05] ring-2 ring-white/20 overflow-hidden shadow-lg bg-white shrink-0">
+                  <img
+                    src={activeLeader.image}
+                    alt={activeLeader.name}
+                    className="size-full object-cover object-top"
+                  />
                 </div>
-                {activeLeader.location && (
-                  <p className="flex items-center justify-center gap-1 text-[11px] text-blue-100 pt-0.5">
-                    <MapPin className="size-3 text-[#ffcb05] shrink-0" />
-                    <span>{activeLeader.location}</span>
-                  </p>
-                )}
-              </div>
-            </div>
 
-            <div className="p-4 flex-1 flex flex-col justify-between gap-3 bg-[#fffdf6]">
-              <div className="space-y-3">
-                <div className="rounded-lg bg-white border border-slate-200 border-l-4 border-l-[#0747a6] p-3 text-left shadow-2xs">
-                  <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed line-clamp-3">
-                    {activeLeader.snippet}
+                <div className="min-w-0 flex-1 text-left space-y-1">
+                  <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-white leading-tight drop-shadow-xs">
+                    {activeLeader.name}
+                  </h3>
+                  <div className="inline-block rounded-full bg-[#ed1c24] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
+                    {activeLeader.shortRole}
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-blue-100/95 leading-snug line-clamp-2">
+                    {activeLeader.role}
                   </p>
-                  {activeLeader.cardSummary && (
-                    <p className="mt-1.5 text-[11px] font-semibold text-[#018141]">
-                      {activeLeader.cardSummary}
+                  {activeLeader.location && (
+                    <p className="flex items-center gap-1 text-[11px] text-blue-100 pt-0.5">
+                      <MapPin className="size-3 text-[#ffcb05] shrink-0" />
+                      <span className="truncate">{activeLeader.location}</span>
                     </p>
                   )}
                 </div>
+              </div>
+            </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+            <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3 bg-[#fffdf6]">
+              <div className="rounded-lg bg-white border border-slate-200 border-l-4 border-l-[#0747a6] p-3 text-left shadow-2xs space-y-1.5">
+                <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                  {activeLeader.snippet}
+                </p>
+                {activeLeader.cardSummary && (
+                  <p className="text-[11px] font-semibold text-[#018141]">
+                    {activeLeader.cardSummary}
+                  </p>
+                )}
+              </div>
+
+              <div className="pt-2.5 border-t border-amber-200/70 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {scopedLeaders.map((leader, idx) => {
                     const selected = idx === safeLeaderIdx;
                     return (
@@ -598,9 +604,9 @@ export function HomePortal() {
                         aria-label={leader.name}
                         title={`${leader.name} — ${leader.shortRole}`}
                         className={cn(
-                          "size-10 rounded-full overflow-hidden border-2 transition-all cursor-pointer bg-white",
+                          "size-9 rounded-full overflow-hidden border-2 transition-all cursor-pointer bg-white",
                           selected
-                            ? "border-[#ffcb05] ring-2 ring-[#0747a6] scale-110 shadow-sm"
+                            ? "border-[#ffcb05] ring-2 ring-[#0747a6] scale-105 shadow-sm"
                             : "border-slate-300 opacity-75 hover:opacity-100 hover:border-[#0747a6]",
                         )}
                       >
@@ -613,15 +619,10 @@ export function HomePortal() {
                     );
                   })}
                 </div>
-              </div>
 
-              <div className="pt-2 border-t border-amber-200/70 flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-[#0747a6]">
-                  {scopedLeaders.length} {locale === "en" ? "Key Leaders" : "ప్రధాన నాయకులు"}
-                </span>
                 <Link
                   href="/key-persons"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#0747a6] hover:bg-[#018141] px-4 py-2 text-xs font-bold text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#0747a6] hover:bg-[#018141] px-3.5 py-2 text-xs font-bold text-white transition-colors shrink-0 ml-auto"
                 >
                   {t.leadersDetailBtn}
                   <ArrowRight className="size-3.5" />
