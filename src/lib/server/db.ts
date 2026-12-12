@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -15,10 +16,13 @@ declare global {
 }
 
 export function getDatabasePath(): string {
-  return (
-    process.env.MALAMAHANADU_DB_PATH ||
-    path.join(process.cwd(), "data", "malamahanadu.sqlite")
-  );
+  if (process.env.MALAMAHANADU_DB_PATH) {
+    return process.env.MALAMAHANADU_DB_PATH;
+  }
+  if (process.env.VERCEL || process.env.NOW_REGION) {
+    return path.join(os.tmpdir(), "malamahanadu-data", "malamahanadu.sqlite");
+  }
+  return path.join(process.cwd(), "data", "malamahanadu.sqlite");
 }
 
 export function getUploadsDir(): string {
@@ -343,8 +347,13 @@ function seedDatabase(db: DatabaseSync): void {
  */
 export function getDb(): DatabaseSync {
   if (!globalThis.__mmSqliteDb) {
-    const dbPath = getDatabasePath();
-    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    let dbPath = getDatabasePath();
+    try {
+      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    } catch {
+      dbPath = path.join(os.tmpdir(), "malamahanadu-data", "malamahanadu.sqlite");
+      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    }
     globalThis.__mmSqliteDb = new DatabaseSync(dbPath);
   }
 
