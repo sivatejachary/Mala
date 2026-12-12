@@ -1138,13 +1138,13 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     id: "gal-roster-facts-poster-2026",
     type: "image",
     title:
-      "Roster Point 1–22 Injustice Infographic Poster (G. Chennaiah & Dr. Ranjith Kumar) — Zero Group-III Points in First 20!",
+      "Roster Point Injustice Campaign Poster (G. Chennaiah & Dr. Ranjith Kumar) — Zero Group-III Points in First 20!",
     category: "Rallies",
     thumbnail: "/sites/malamahanadu/hero-banner-en-roster-campaign.png",
     src: "/sites/malamahanadu/maha-dharna-roster-facts-en.png",
     date: "Dec 27, 2026 | Sunday",
     description:
-      "Point 7 Gr-I, Points 2 & 16 Gr-II, Point 22 Gr-III — official social campaign infographic demanding 2 roster points for Malas in first 20.",
+      "Point 7 Gr-I, Points 2 & 16 Gr-II, Point 22 Gr-III — official social campaign poster demanding 2 roster points for Malas in first 20.",
     region: "central",
   },
   {

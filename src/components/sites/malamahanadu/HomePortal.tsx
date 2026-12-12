@@ -797,8 +797,8 @@ export function HomePortal() {
               </span>
               <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-base sm:text-xl font-extrabold text-[#0747a6]">
                 {locale === "en"
-                  ? "Share Roster Point Facts (1–22), 5 Demands & Posters Across WhatsApp, Instagram & X"
-                  : "రోస్టర్ అన్యాయం (1–22), 5 డిమాండ్లు & పోస్టర్లను WhatsApp, Instagram & X లో షేర్ చేయండి"}
+                  ? "Share Roster Point Justice, 5 Demands & Posters Across WhatsApp, Instagram & X"
+                  : "రోస్టర్ పాయింట్ల అన్యాయం, 5 డిమాండ్లు & పోస్టర్లను WhatsApp, Instagram & X లో షేర్ చేయండి"}
               </h3>
             </div>
 
@@ -866,8 +866,8 @@ export function HomePortal() {
                 galleryId: "gal-roster-facts-poster-2026",
                 title:
                   locale === "en"
-                    ? "1. Roster 1–22 Expose Poster"
-                    : "1. రోస్టర్ 1–22 అన్యాయ పోస్టర్",
+                    ? "1. Roster Justice Campaign Poster"
+                    : "1. రోస్టర్ పాయింట్ల అన్యాయ పోస్టర్",
                 sub:
                   locale === "en"
                     ? "Shared Photo • Point 22 vs First 20"

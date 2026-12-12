@@ -1174,7 +1174,7 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     id: "gal-roster-facts-poster-2026",
     type: "image",
     title:
-      "రోస్టర్ పాయింట్ల అన్యాయంపై 1–22 విశ్లేషణ పోస్టర్ (జి. చెన్నయ్య & డా. రంజిత్ కుమార్) — మొదటి 20లో గ్రూప్–IIIకి 0 అవకాశాలు!",
+      "రోస్టర్ పాయింట్ల అన్యాయంపై ప్రచార పోస్టర్ (జి. చెన్నయ్య & డా. రంజిత్ కుమార్) — మొదటి 20లో గ్రూప్–IIIకి 0 అవకాశాలు!",
     category: "సభలు",
     thumbnail: "/sites/malamahanadu/hero-banner-roster-campaign-te.png",
     src: "/sites/malamahanadu/maha-dharna-roster-facts-te.png",
