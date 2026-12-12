@@ -25,7 +25,12 @@ export default function NoticeDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const decodedId = decodeURIComponent(id);
+  let decodedId = id;
+  try {
+    decodedId = decodeURIComponent(id);
+  } catch {
+    decodedId = id;
+  }
 
   const locale = useLocale();
   const ui = getUiCopy(locale);
@@ -39,21 +44,33 @@ export default function NoticeDetailPage({
     content.regionalInitiatives.find((item) => item.id === decodedId) ?? null;
 
   const title = govScheme?.headline ?? initiative?.title ?? t.bannerTitle;
+  const safeOfficialUrl = (() => {
+    const raw = govScheme?.officialUrl?.trim() ?? "";
+    if (!raw || /^(javascript|data|vbscript):/i.test(raw)) return "";
+    return /^www\./i.test(raw) ? `https://${raw}` : raw;
+  })();
+  const safeInitiativeHref = (() => {
+    const raw = initiative?.href?.trim() ?? "/";
+    if (!raw || /^(javascript|data|vbscript):/i.test(raw)) return "/";
+    return raw;
+  })();
 
   return (
     <SiteShell>
-      <PageBanner
-        title={title}
-        subtitle={t.bannerSub}
-        breadcrumb={t.breadcrumb}
-        badge={
-          govScheme
-            ? govScheme.notificationNo
-            : initiative
-              ? ui.home.categoryLabels[initiative.category]
-              : t.badge
-        }
-      />
+      <div className="no-print">
+        <PageBanner
+          title={title}
+          subtitle={t.bannerSub}
+          breadcrumb={t.breadcrumb}
+          badge={
+            govScheme
+              ? govScheme.notificationNo
+              : initiative
+                ? ui.home.categoryLabels[initiative.category]
+                : t.badge
+          }
+        />
+      </div>
 
       <div className="mx-auto max-w-[960px] px-4 py-10 space-y-6">
         {govScheme ? (
@@ -146,15 +163,17 @@ export default function NoticeDetailPage({
                   <FileText className="size-3.5 shrink-0" />
                   <span>{s.helpdeskBtn}</span>
                 </Link>
-                <a
-                  href={govScheme.officialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#0099c6] hover:bg-[#007a9e] px-4 py-2 text-xs font-bold leading-none text-white"
-                >
-                  <span>{govScheme.officialPortalLabel}</span>
-                  <ExternalLink className="size-3.5 shrink-0" />
-                </a>
+                {safeOfficialUrl && (
+                  <a
+                    href={safeOfficialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0099c6] hover:bg-[#007a9e] px-4 py-2 text-xs font-bold leading-none text-white"
+                  >
+                    <span>{govScheme.officialPortalLabel}</span>
+                    <ExternalLink className="size-3.5 shrink-0" />
+                  </a>
+                )}
               </div>
             </div>
           </article>
@@ -241,7 +260,7 @@ export default function NoticeDetailPage({
                   <span>{s.helpdeskBtn}</span>
                 </Link>
                 <Link
-                  href={initiative.href}
+                  href={safeInitiativeHref}
                   className="inline-flex items-center gap-1.5 rounded-md bg-[#0099c6] hover:bg-[#007a9e] px-4 py-2 text-xs font-bold leading-none text-white"
                 >
                   <span>{initiative.ctaLabel}</span>

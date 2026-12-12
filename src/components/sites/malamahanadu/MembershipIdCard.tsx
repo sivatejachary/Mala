@@ -14,7 +14,7 @@ import {
   normalizeMandalForLocale,
   normalizeStateForLocale,
 } from "@/lib/malamahanadu-i18n";
-import { transliterateToTelugu } from "@/lib/telugu-transliterate";
+import { hasLatinLetters, transliterateToTelugu } from "@/lib/telugu-transliterate";
 import { cn } from "@/lib/utils";
 
 interface MembershipIdCardProps {
@@ -46,17 +46,52 @@ export function MembershipIdCard({
       ? normalizeMandalForLocale(member.district, member.mandal, locale)
       : member.mandal;
   const displayName =
-    locale === "te" ? transliterateToTelugu(member.fullName) : member.fullName;
+    locale === "te" && hasLatinLetters(member.fullName)
+      ? transliterateToTelugu(member.fullName)
+      : member.fullName;
   const displayFather =
-    locale === "te"
+    locale === "te" && hasLatinLetters(member.fatherHusbandName)
       ? transliterateToTelugu(member.fatherHusbandName)
       : member.fatherHusbandName;
   const displayVillage =
-    locale === "te" ? transliterateToTelugu(member.village) : member.village;
+    locale === "te" && hasLatinLetters(member.village)
+      ? transliterateToTelugu(member.village)
+      : member.village;
   const displayFullAddress =
-    locale === "te"
+    locale === "te" && hasLatinLetters(member.fullAddress)
       ? transliterateToTelugu(member.fullAddress)
       : member.fullAddress;
+
+  const desigRaw = member.designation || "";
+  const desigLower = desigRaw.toLowerCase();
+  const unitSuffix =
+    desigLower.includes("national") || desigRaw.includes("జాతీయ")
+      ? locale === "en"
+        ? "National Unit"
+        : "జాతీయ విభాగం"
+      : desigLower.includes("greater hyderabad") || desigRaw.includes("గ్రేటర్ హైదరాబాద్")
+        ? locale === "en"
+          ? "Greater Hyderabad Unit"
+          : "గ్రేటర్ హైదరాబాద్ విభాగం"
+        : desigLower.includes("district") || desigRaw.includes("జిల్లా")
+          ? locale === "en"
+            ? "District Unit"
+            : "జిల్లా విభాగం"
+          : desigLower.includes("mandal") || desigRaw.includes("మండల")
+            ? locale === "en"
+              ? "Mandal Unit"
+              : "మండల విభాగం"
+            : desigLower.includes("village") ||
+                desigLower.includes("ward") ||
+                desigRaw.includes("గ్రామ") ||
+                desigRaw.includes("వార్డు")
+              ? locale === "en"
+                ? "Village / Ward Unit"
+                : "గ్రామ / వార్డు విభాగం"
+              : locale === "en"
+                ? `${localizedState} Unit`
+                : `${localizedState} విభాగం`;
+
   const displayMemberId =
     member.memberId === "MM-TS-STATE-PREVIEW" ||
     member.memberId === "MM-AP-STATE-PREVIEW"
@@ -66,10 +101,11 @@ export function MembershipIdCard({
       : member.memberId;
 
   useEffect(() => {
+    const encodedId = encodeURIComponent(member.memberId);
     const verifyUrl =
       typeof window !== "undefined"
-        ? `${window.location.origin}/verify/${member.memberId}`
-        : `https://malamahanadu.org/verify/${member.memberId}`;
+        ? `${window.location.origin}/verify/${encodedId}`
+        : `https://www.malamahanadu.org/verify/${encodedId}`;
 
     QRCode.toString(verifyUrl, {
       type: "svg",
@@ -136,8 +172,8 @@ export function MembershipIdCard({
         </div>
       )}
 
-      <div className="print-only-card w-full max-w-[600px] mx-auto">
-        {side === "front" ? (
+      <div className="print-only-card w-full max-w-[600px] mx-auto space-y-6">
+        <div className={side === "front" ? "block" : "hidden print:block"}>
           <div className="relative overflow-hidden rounded-xl border-2 border-[#0b4fa2] bg-white shadow-xl min-h-[295px] flex flex-col justify-between select-none">
             <img
               src={SITE_ASSETS.ashokaChakra}
@@ -162,7 +198,7 @@ export function MembershipIdCard({
                   {t.regNoBadge}
                 </p>
                 <p className="text-[9px] sm:text-[11px] font-semibold text-blue-100">
-                  {t.subtitle}
+                  ({unitSuffix})
                 </p>
               </div>
               <div className="size-11 sm:size-14 rounded-full bg-white border-2 border-[#ffcb05] overflow-hidden shrink-0 shadow-xs">
@@ -186,11 +222,15 @@ export function MembershipIdCard({
 
             <div className="relative z-10 flex-1 px-3 sm:px-6 py-2.5 flex items-center gap-2.5 sm:gap-4">
               <div className="flex flex-col items-center gap-1 shrink-0">
-                <div className="w-[68px] h-[84px] sm:w-28 sm:h-32 rounded-md border-2 border-[#0b4fa2] bg-slate-100 overflow-hidden shadow-xs">
+                <div className="w-[72px] h-[88px] sm:w-28 sm:h-32 rounded-md border-2 border-[#0b4fa2] bg-slate-50 overflow-hidden shadow-xs">
                   <img
-                    src={member.photoDataUrl || SITE_ASSETS.chennaiah}
+                    src={member.photoDataUrl || SITE_ASSETS.logo}
                     alt={member.fullName}
-                    className="size-full object-cover"
+                    className={
+                      member.photoDataUrl
+                        ? "size-full object-cover object-top"
+                        : "size-full object-contain p-2"
+                    }
                   />
                 </div>
                 <span className="text-[9px] sm:text-[10px] font-bold text-[#018141]">
@@ -199,32 +239,32 @@ export function MembershipIdCard({
               </div>
 
               <div className="flex-1 min-w-0 space-y-1 sm:space-y-1.5 text-[10px] sm:text-xs">
-                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
+                <div className="grid grid-cols-[68px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.nameLabel}</span>
                   <span className="font-bold text-slate-900 break-words leading-snug">
                     {displayName}
                   </span>
                 </div>
-                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
+                <div className="grid grid-cols-[68px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.designationLabel}</span>
                   <span className="font-bold text-[#0b4fa2] break-words leading-snug">
                     {localizedDesignation}
                   </span>
                 </div>
-                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
+                <div className="grid grid-cols-[68px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.stateLabel}</span>
                   <span className="font-semibold text-slate-800 break-words leading-snug">
                     {localizedState}
                     {localizedDistrict ? ` (${localizedDistrict})` : ""}
                   </span>
                 </div>
-                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
+                <div className="grid grid-cols-[68px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.idNoLabel}</span>
                   <span className="font-extrabold text-[#0b4fa2] tracking-tight break-all leading-snug">
                     {displayMemberId}
                   </span>
                 </div>
-                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
+                <div className="grid grid-cols-[68px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.mobileLabel}</span>
                   <span className="font-semibold text-slate-800 break-words leading-snug">
                     {member.phoneNumber}
@@ -262,7 +302,9 @@ export function MembershipIdCard({
               style={{ background: "linear-gradient(to right, #4caf50, #66bb6a)" }}
             />
           </div>
-        ) : (
+        </div>
+
+        <div className={side === "back" ? "block" : "hidden print:block print:break-inside-avoid"}>
           <div className="relative overflow-hidden rounded-xl border-2 border-[#0b4fa2] bg-white shadow-xl min-h-[295px] flex flex-col justify-between select-none">
             <img
               src={SITE_ASSETS.ashokaChakra}
@@ -280,8 +322,8 @@ export function MembershipIdCard({
               </span>
             </div>
 
-            <div className="relative z-10 flex-1 px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-              <div className="flex-1 min-w-0 space-y-1.5 text-[11px] sm:text-sm">
+            <div className="relative z-10 flex-1 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex-1 w-full min-w-0 space-y-1.5 text-[11px] sm:text-sm">
                 <div>
                   <span className="font-bold text-[#123a6f]">
                     {t.fatherLabel}{" "}
@@ -330,11 +372,11 @@ export function MembershipIdCard({
               <div className="shrink-0 flex flex-col items-center gap-1 rounded-lg border border-[#0b4fa2]/30 bg-white p-2 shadow-xs">
                 {qrSvg ? (
                   <div
-                    className="size-20 sm:size-28 [&>svg]:size-full"
+                    className="size-24 sm:size-28 [&>svg]:size-full"
                     dangerouslySetInnerHTML={{ __html: qrSvg }}
                   />
                 ) : (
-                  <div className="size-20 sm:size-28 bg-slate-100 animate-pulse rounded" />
+                  <div className="size-24 sm:size-28 bg-slate-100 animate-pulse rounded" />
                 )}
                 <span className="text-[9px] font-bold text-[#123a6f]">
                   {t.scanVerify}
@@ -347,7 +389,7 @@ export function MembershipIdCard({
               style={{ background: "linear-gradient(to right, #4caf50, #66bb6a)" }}
             />
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -227,9 +227,14 @@ export function filterByRegion<T extends { region?: PortalRegion; id?: string }>
     (item.id.includes("maha-dharna") || item.id === "banner-maha-dharna");
 
   if (region === "central") {
-    const central = items.filter((item) => item.region === "central" || !item.region);
-    const rest = items.filter((item) => item.region && item.region !== "central");
-    return [...central, ...rest];
+    const pinned = items.filter(isPriorityMahaDharna);
+    const central = items.filter(
+      (item) => !isPriorityMahaDharna(item) && (item.region === "central" || !item.region),
+    );
+    const rest = items.filter(
+      (item) => !isPriorityMahaDharna(item) && item.region && item.region !== "central",
+    );
+    return [...pinned, ...central, ...rest];
   }
   const stateSpecific = items.filter((item) => item.region === region);
   if (!includeCentralForState) {
@@ -237,9 +242,10 @@ export function filterByRegion<T extends { region?: PortalRegion; id?: string }>
   }
   const centralItems = items.filter((item) => item.region === "central" || !item.region);
   if (region === "telangana") {
-    const pinnedCentral = centralItems.filter(isPriorityMahaDharna);
-    const remainingCentral = centralItems.filter((item) => !isPriorityMahaDharna(item));
-    return [...pinnedCentral, ...stateSpecific, ...remainingCentral];
+    const combined = [...stateSpecific, ...centralItems];
+    const pinned = combined.filter(isPriorityMahaDharna);
+    const remaining = combined.filter((item) => !isPriorityMahaDharna(item));
+    return [...pinned, ...remaining];
   }
   return [...stateSpecific, ...centralItems];
 }
@@ -342,12 +348,28 @@ const GALLERY_CATEGORY_MAP_TO_TE: Record<string, string> = {
 };
 
 export function localizeGalleryItem(
-  item: GalleryMediaItem,
+  item: GalleryMediaItem & { updatedAt?: string },
   locale: PortalLocale,
 ): GalleryMediaItem {
-  const sourceList = locale === "en" ? INITIAL_GALLERY_ITEMS_EN : INITIAL_GALLERY_ITEMS;
-  const match = sourceList.find((x) => x.id === item.id);
-  if (match) return match;
+  const teSeed = INITIAL_GALLERY_ITEMS.find((x) => x.id === item.id);
+  const enSeed = INITIAL_GALLERY_ITEMS_EN.find((x) => x.id === item.id);
+  const isUnmodifiedSeed =
+    Boolean(teSeed) &&
+    !item.updatedAt &&
+    item.title === teSeed!.title &&
+    item.description === teSeed!.description &&
+    item.src === teSeed!.src &&
+    item.thumbnail === teSeed!.thumbnail;
+
+  if (isUnmodifiedSeed) {
+    const localized = locale === "en" ? enSeed : teSeed;
+    if (localized) {
+      return {
+        ...localized,
+        region: item.region ?? localized.region,
+      };
+    }
+  }
   return {
     ...item,
     category:
@@ -674,7 +696,7 @@ export const UI_COPY = {
       keyElementsSub: "మన సమాజ అభివృద్ధి మరియు పోరాటానికి మార్గనిర్దేశం చేసే మూల సూత్రాలు",
       historySuper: "ఆంధ్రప్రదేశ్ మరియు తెలంగాణ మాల సమాజం",
       historyHeading: "చారిత్రక నేపథ్యం",
-      historyFooterNote: "తెలంగాణ వ్యాప్తంగా ఉన్న జిల్లా కమిటీలతో అనుసంధానం కండి",
+      historyFooterNote: "తెలంగాణ & ఆంధ్రప్రదేశ్ వ్యాప్తంగా ఉన్న జిల్లా కమిటీలతో అనుసంధానం కండి",
       viewDistrictsLink: "జిల్లా అధ్యక్షులను చూడండి",
     },
     keyPersons: {
@@ -693,14 +715,14 @@ export const UI_COPY = {
       bannerTitle: "జిల్లా అధ్యక్షులు",
       bannerSub: "స్థానిక సమస్యల పరిష్కారం మరియు సమాజ కార్యక్రమాల కోసం మీ జిల్లా నాయకత్వాన్ని సంప్రదించండి",
       breadcrumb: "జిల్లా అధ్యక్షులు",
-      badge: "16 జిల్లాల నాయకత్వ విభాగాలు",
+      badge: "జిల్లాల నాయకత్వ విభాగాలు",
       introTitle: "మీ జిల్లా అధ్యక్షుని వివరాలు కనుగొనండి",
       introDesc:
         "మా జిల్లా అధ్యక్షులు క్షేత్రస్థాయిలో ప్రజల సమస్యలను పరిష్కరించడానికి, సమాజ కార్యక్రమాలను నిర్వహించడానికి నిరంతరం కృషి చేస్తున్నారు. ఎలాంటి సహాయం కోసమైనా మీ జిల్లా అధ్యక్షుడిని నేరుగా సంప్రదించవచ్చు.",
       searchPlaceholder: "అధ్యక్షుని పేరు లేదా జిల్లా పేరుతో వెతకండి...",
       filterAria: "జిల్లా ద్వారా వడపోత",
       allDistrictsValue: "__ALL__",
-      allDistrictsLabel: "అన్ని జిల్లాలు (16)",
+      allDistrictsLabel: "అన్ని జిల్లాలు",
       districtSuffix: " జిల్లా",
       callNow: "ఫోన్ చేయండి",
       sendEmail: "ఇమెయిల్",
@@ -982,7 +1004,7 @@ export const UI_COPY = {
       formTitle: "మీ దరఖాస్తు వివరాలను తెలుసుకోండి",
       formDesc: "రిఫరెన్స్ ఐడీ మరియు నమోదు చేసిన 10 అంకెల మొబైల్ నంబరును నమోదు చేయండి.",
       refLabel: "రిఫరెన్స్ ఐడీ *",
-      refPlaceholder: "ఉదా: CMP-2026-8410",
+      refPlaceholder: "ఉదా: MM-CMP-2026-401",
       phoneLabel: "నమోదిత మొబైల్ నంబరు *",
       phonePlaceholder: "10 అంకెల ఫోన్ నంబరు",
       submitBtn: "దరఖాస్తు స్థితి చూడండి",
@@ -1020,6 +1042,7 @@ export const UI_COPY = {
         { id: "education" as const, label: "విద్య & స్కాలర్‌షిప్" },
         { id: "legal" as const, label: "న్యాయం & ట్రాకింగ్" },
         { id: "data" as const, label: "డిజిటల్ డేటా" },
+        { id: "activities" as const, label: "ప్రధాన కార్యక్రమాలు" },
       ],
       activitiesHeading: "మాల మహానాడు 5 ప్రధాన కార్యక్రమాలు (Core Activities)",
       activitiesSub: "విద్య, ఉద్యమాలు, సేవ, చట్టబద్ధ పోరాటాలు మరియు సంఘటిత నిర్మాణం",
@@ -1047,9 +1070,9 @@ export const UI_COPY = {
       loginSub: "మాల మహానాడు సభ్యత్వ నిర్వహణ విభాగం",
       usernameLabel: "వినియోగదారు పేరు (Username)",
       passwordLabel: "పాస్‌వర్డ్ (Password)",
-      demoCredentials: "డెమో వివరాలు:",
+      demoCredentials: "",
       signInBtn: "సైన్ ఇన్ చేయండి",
-      loginError: "వివరాలు తప్పుగా ఉన్నాయి. డెమో ఖాతా: admin / malamahanadu2026",
+      loginError: "వినియోగదారు పేరు లేదా పాస్‌వర్డ్ తప్పుగా ఉంది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
       dashTitle: "అడ్మిన్ డ్యాష్‌బోర్డ్",
       dashSub: "సభ్యులు, విరాళాలు, ఫిర్యాదులు మరియు గ్యాలరీ సమీక్ష & గణాంకాలు",
       kpiMembers: "మొత్తం సభ్యులు",
@@ -1124,6 +1147,8 @@ export const UI_COPY = {
           links: [
             { label: "సభ్యునిగా చేరండి & డిజిటల్ ఐడీ కార్డు", href: "/membership" },
             { label: "సభ్యుని ఐడీ తనిఖీ", href: "/verify" },
+            { label: "దరఖాస్తు & సమస్య ట్రాకర్", href: "/track" },
+            { label: "మాల అవగాహన & విజ్ఞాన కేంద్రం", href: "/knowledge-centre" },
             { label: "మా ఆశయానికి తోడ్పడండి (విరాళాలు)", href: "/donations" },
             { label: "ఫిర్యాదు నమోదు", href: "/complaints" },
           ],
@@ -1132,7 +1157,6 @@ export const UI_COPY = {
           title: "పరిపాలన & నియమాలు",
           links: [
             { label: "అడ్మిన్ లాగిన్", href: "/admin-login" },
-            { label: "అడ్మిన్ డ్యాష్‌బోర్డ్", href: "/admin/dashboard" },
             { label: "గోప్యతా విధానం", href: "/privacy-policy" },
             { label: "సేవా నిబంధనలు", href: "/terms-of-service" },
           ],
@@ -1275,7 +1299,7 @@ export const UI_COPY = {
       fullNameLabel: "Full Name *",
       fullNamePlaceholder: "Enter your full name",
       phoneLabel: "Phone Number *",
-      phonePlaceholder: "+91 10-digit mobile number",
+      phonePlaceholder: "10-digit mobile number",
       emailLabel: "Email Address (Optional)",
       quickConfirmText:
         "I verify that the details entered above are accurate and would like to proceed to complete my Mala Mahanadu membership application.",
@@ -1387,7 +1411,7 @@ export const UI_COPY = {
       keyElementsSub: "The core principles that guide our approach to community development",
       historySuper: "Mala Community of Andhra Pradesh and Telangana",
       historyHeading: "Historical Background",
-      historyFooterNote: "Connect with district committees across Telangana",
+      historyFooterNote: "Connect with district committees across Telangana & Andhra Pradesh",
       viewDistrictsLink: "View District Presidents",
     },
     keyPersons: {
@@ -1406,14 +1430,14 @@ export const UI_COPY = {
       bannerTitle: "District Presidents",
       bannerSub: "Connect with your district leadership for local civic assistance and events",
       breadcrumb: "District Presidents",
-      badge: "16 District Leadership Units",
+      badge: "District Leadership Units",
       introTitle: "Find Your District President",
       introDesc:
         "Our district presidents work tirelessly at the grassroots level to address local issues, organize community events, and ensure that the voices of our community members are heard at the district level. Feel free to reach out to your district president for any assistance or to get involved in local activities.",
       searchPlaceholder: "Search by president name or district...",
       filterAria: "Filter by district",
       allDistrictsValue: "__ALL__",
-      allDistrictsLabel: "All Districts (16)",
+      allDistrictsLabel: "All Districts",
       districtSuffix: " District",
       callNow: "Call Now",
       sendEmail: "Send Email",
@@ -1682,7 +1706,7 @@ export const UI_COPY = {
       formTitle: "Check Your Application Status",
       formDesc: "Enter your Reference ID along with the registered 10-digit mobile number.",
       refLabel: "Reference ID *",
-      refPlaceholder: "e.g. CMP-2026-8410",
+      refPlaceholder: "e.g. MM-CMP-2026-401",
       phoneLabel: "Registered Mobile Number *",
       phonePlaceholder: "10-digit mobile number",
       submitBtn: "Track Status",
@@ -1720,6 +1744,7 @@ export const UI_COPY = {
         { id: "education" as const, label: "Education & Scholarships" },
         { id: "legal" as const, label: "Legal & Tracking" },
         { id: "data" as const, label: "Digital Data" },
+        { id: "activities" as const, label: "Core Activities" },
       ],
       activitiesHeading: "5 Core Activities of Mala Mahanadu",
       activitiesSub: "Awareness, Youth Education, Social Service, Legal Advocacy & Grassroots Mobilization",
@@ -1761,9 +1786,9 @@ export const UI_COPY = {
       loginSub: "Mala Mahanadu Membership Management",
       usernameLabel: "Username",
       passwordLabel: "Password",
-      demoCredentials: "Demo Credentials:",
+      demoCredentials: "",
       signInBtn: "Sign In",
-      loginError: "Invalid credentials. Use demo account: admin / malamahanadu2026",
+      loginError: "Invalid username or password. Please verify your credentials and try again.",
       dashTitle: "Admin Dashboard",
       dashSub: "Overview and Analytics across Members, Donations, Complaints & Gallery",
       kpiMembers: "Total Members",
@@ -1838,6 +1863,8 @@ export const UI_COPY = {
           links: [
             { label: "Become a Member & Digital ID Card", href: "/membership" },
             { label: "Verify Member ID", href: "/verify" },
+            { label: "Application & Case Tracker", href: "/track" },
+            { label: "Mala Awareness & Knowledge Centre", href: "/knowledge-centre" },
             { label: "Support Our Mission (Donations)", href: "/donations" },
             { label: "File a Complaint", href: "/complaints" },
           ],
@@ -1846,7 +1873,6 @@ export const UI_COPY = {
           title: "Admin & Legal",
           links: [
             { label: "Admin Login", href: "/admin-login" },
-            { label: "Admin Dashboard", href: "/admin/dashboard" },
             { label: "Privacy Policy", href: "/privacy-policy" },
             { label: "Terms of Service", href: "/terms-of-service" },
           ],
@@ -1897,17 +1923,18 @@ export function getPageTitle(pathname: string, locale: PortalLocale): string {
   return suffix;
 }
 
-/** Sync html[lang] and document.title and keep them in sync past async Next.js metadata hydration. */
+/** Sync html[lang] and document.title cleanly while preserving dynamic /notices titles. */
 export function syncDocumentLocale(
   pathname: string,
   locale: PortalLocale,
 ): () => void {
+  const preserveDynamicTitle = pathname.startsWith("/notices/");
   const expectedTitle = getPageTitle(pathname, locale);
   const apply = () => {
     if (document.documentElement.lang !== locale) {
       document.documentElement.lang = locale;
     }
-    if (document.title !== expectedTitle) {
+    if (!preserveDynamicTitle && document.title !== expectedTitle) {
       document.title = expectedTitle;
     }
   };

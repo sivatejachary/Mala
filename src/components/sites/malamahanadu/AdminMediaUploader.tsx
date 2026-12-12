@@ -25,9 +25,7 @@ export function AdminMediaUploader({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
 
-  const isVideo =
-    value.toLowerCase().endsWith(".mp4") ||
-    value.toLowerCase().endsWith(".webm");
+  const isVideo = /\.(mp4|webm|ogg)(\?|#|$)/i.test(value);
 
   const handleFilePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

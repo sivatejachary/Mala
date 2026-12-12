@@ -162,20 +162,34 @@ export default function DistrictPersonsPage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                  <a
-                    href={`tel:${person.phone}`}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#018141] hover:bg-[#00a651] py-2 px-2 text-xs font-bold text-white transition-colors"
-                  >
-                    <Phone className="size-3.5" />
-                    {t.callNow}
-                  </a>
-                  <a
-                    href={`mailto:${person.email}`}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0747a6] hover:bg-[#0b4fa2] py-2 px-2 text-xs font-bold text-white transition-colors"
-                  >
-                    <Mail className="size-3.5" />
-                    {t.sendEmail}
-                  </a>
+                  {person.phone.trim() ? (
+                    <a
+                      href={`tel:${person.phone.replace(/\s+/g, "")}`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#018141] hover:bg-[#00a651] py-2 px-2 text-xs font-bold text-white transition-colors"
+                    >
+                      <Phone className="size-3.5" />
+                      {t.callNow}
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-100 py-2 px-2 text-xs font-bold text-slate-400">
+                      <Phone className="size-3.5" />
+                      {t.callNow}
+                    </span>
+                  )}
+                  {person.email.trim() ? (
+                    <a
+                      href={`mailto:${person.email.trim()}`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0747a6] hover:bg-[#0b4fa2] py-2 px-2 text-xs font-bold text-white transition-colors"
+                    >
+                      <Mail className="size-3.5" />
+                      {t.sendEmail}
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-100 py-2 px-2 text-xs font-bold text-slate-400">
+                      <Mail className="size-3.5" />
+                      {t.sendEmail}
+                    </span>
+                  )}
                 </div>
               </article>
             ))
@@ -191,7 +205,7 @@ export default function DistrictPersonsPage() {
               const Icon = cardIcons[idx] ?? Building2;
               return (
                 <div
-                  key={card.title}
+                  key={`${card.title}-${idx}`}
                   className="rounded-xl border border-slate-200 bg-[#f4f6f9] p-5 space-y-2"
                 >
                   <Icon className="size-6 text-[#0747a6]" />

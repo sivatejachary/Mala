@@ -178,42 +178,60 @@ export const PRIMARY_NAV: NavMenuItem[] = [
   { label: "అడ్మిన్", href: "/admin-login" },
 ];
 
-export const TICKER_HEADLINES: { id: string; label: string; href: string }[] = [
+export const TICKER_HEADLINES: {
+  id: string;
+  label: string;
+  href: string;
+  region: "central" | "telangana" | "andhra_pradesh";
+}[] = [
   {
     id: "maha-dharna-ticker",
     label:
       "మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో తీవ్ర అన్యాయం! ఉద్యోగాల్లో అవకాశాలు ఎక్కడ? విద్యలో సమాన వాటా ఎక్కడ? మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు కేటాయించాలి! — మాలల మహా ధర్నా (డిసెంబర్ 27, 2026 | ఇందిరా పార్క్, హైదరాబాద్)",
     href: "/#news-bulletins",
+    region: "telangana",
   },
   {
     id: "maha-dharna-roster-ticker-2",
     label:
       "రోస్టర్ వాస్తవం: 7వ పాయింట్ గ్రూప్–I, 2 & 16 గ్రూప్–II, 22వ పాయింట్ గ్రూప్–III — అంటే మొదటి 20లో మాలలకు 0 అవకాశాలు! మా వాటా మాకు కావాలి – మా హక్కులకు న్యాయం కావాలి!",
     href: "/#social-campaign-kit",
+    region: "telangana",
+  },
+  {
+    id: "ap-mobilization-ticker",
+    label:
+      "ఆంధ్రప్రదేశ్ జిల్లాల సదస్సు: కోస్తా & రాయలసీమ జిల్లాలలో సభ్యత్వ నమోదు, విదేశీ విద్యాధివెన సహాయం & గ్రామ కమిటీల బలోపేతం",
+    href: "/#news-bulletins",
+    region: "andhra_pradesh",
   },
   {
     id: "simha-garjana-ticker",
     label:
       "“మాలల సింహ గర్జన” పోస్టర్ ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం వద్ద జాతీయ అధ్యక్షులు జి. చెన్నయ్య చేతుల మీదుగా ఆవిష్కరణ — సికింద్రాబాద్ పరేడ్ గ్రౌండ్ మహాసభకు పిలుపు",
     href: "/#news-bulletins",
+    region: "telangana",
   },
   {
     id: "adilabad-ticker",
     label:
       "“మాలలు మరో ఉద్యమానికి సిద్ధం కావాలి” — ఆదిలాబాద్ ఉమ్మడి జిల్లా సమావేశంలో ఎమ్మెల్యే డా. వివేక్ వెంకటస్వామి & జి. చెన్నయ్య పిలుపు",
     href: "/#news-bulletins",
+    region: "telangana",
   },
   {
     id: "jntuh-ticker",
     label:
       "జేఎన్‌టీయూహెచ్ నాన్‌టీచింగ్ ఎస్సీ మాల ఉద్యోగులతో జి. చెన్నయ్య & డా. మంద రంజిత్ కుమార్ సమావేశం — సమస్యల పరిష్కారానికి భరోసా",
     href: "/#news-bulletins",
+    region: "telangana",
   },
   {
     id: "ddp-t1",
     label:
       "మాల జాతి డేటా & అభివృద్ధి డిజిటల్ ప్లాట్‌ఫామ్ — TG & AP వ్యాప్తంగా 3 నెలల ఆధార్-ఆధారిత సంపూర్ణ డేటా రిజిస్ట్రేషన్ & 24/7 సపోర్ట్",
     href: "/#digital-movement",
+    region: "central",
   },
 ];
 
@@ -224,7 +242,7 @@ export const HERO_SLIDES: HeroSlideItem[] = [
       "మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో తీవ్ర అన్యాయం! మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు కేటాయించాలి! — మాలల మహా ధర్నా (డిసెంబర్ 27, 2026)",
     image: SITE_ASSETS.heroBannerRosterCampaignTe,
     href: "/#news-bulletins",
-    region: "central",
+    region: "telangana",
   },
   {
     id: "banner-maha-dharna",
@@ -232,7 +250,7 @@ export const HERO_SLIDES: HeroSlideItem[] = [
       "మహా ధర్నా (డిసెంబర్ 27, 2026 | ఇందిరా పార్క్, హైదరాబాద్) — మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో జరిగిన అన్యాయాన్ని సరిదిద్దాలి! మొదటి 20 రోస్టర్ పాయింట్లలో 2 పాయింట్లు కేటాయించాలి!",
     image: SITE_ASSETS.heroBannerMahaDharna,
     href: "/#news-bulletins",
-    region: "central",
+    region: "telangana",
   },
   {
     id: "banner-maha-dharna-demands",
@@ -240,7 +258,7 @@ export const HERO_SLIDES: HeroSlideItem[] = [
       "మా హక్కులు అడుగుతున్నాం… అన్యాయం వద్దంటున్నాం! — 5 ప్రధాన డిమాండ్లు & డిసెంబర్ 27 ఇందిరా పార్క్ మహా ధర్నా పిలుపు",
     image: SITE_ASSETS.heroBannerDemandsCampaignTe,
     href: "/#social-campaign-kit",
-    region: "central",
+    region: "telangana",
   },
   {
     id: "banner-1",
@@ -309,7 +327,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     ],
     author: "జి. చెన్నయ్య & డా. రంజిత్ కుమార్ మంద • మాల మహానాడు",
     featured: true,
-    region: "central",
+    region: "telangana",
   },
   {
     id: "maha-dharna-demands-charter-2026",
@@ -478,7 +496,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
       "విద్యార్థుల ఫీజు రీయింబర్స్‌మెంట్, రైతు సహాయం మరియు ఉపాధి సమస్యలను ప్రజా సేవా పోర్టల్ ద్వారా నేరుగా నమోదు చేసి ట్రాక్ చేయవచ్చు.",
     ],
     author: "ఆంధ్రప్రదేశ్ మాల మహానాడు విభాగం",
-    featured: false,
+    featured: true,
     region: "andhra_pradesh",
   },
 ];

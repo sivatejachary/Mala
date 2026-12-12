@@ -1,5 +1,6 @@
 import { jsonError, jsonOk, parseJsonBody } from "@/lib/server/http";
 import { trackComplaintStatus } from "@/lib/server/repositories";
+import { normalizePhoneDigits } from "@/lib/server/validators";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +16,9 @@ export async function POST(request: Request) {
   const referenceId =
     typeof body?.referenceId === "string" ? body.referenceId.trim() : "";
   const phoneNumber =
-    typeof body?.phoneNumber === "string" ? body.phoneNumber.trim() : "";
+    typeof body?.phoneNumber === "string"
+      ? normalizePhoneDigits(body.phoneNumber)
+      : "";
 
   if (!referenceId || !/^\d{10}$/.test(phoneNumber)) {
     return jsonError(

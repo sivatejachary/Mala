@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
@@ -18,12 +19,13 @@ import type { KnowledgeCentreArticle } from "@/types/malamahanadu";
 
 type TopicFilter = "all" | KnowledgeCentreArticle["category"];
 
-export default function KnowledgeCentrePage() {
+function KnowledgeCentreContent() {
   const locale = useLocale();
+  const searchParams = useSearchParams();
   const content = usePortalContent();
   const t = getUiCopy(locale).knowledgeCentre;
 
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => searchParams.get("q")?.trim() ?? "");
   const [topic, setTopic] = useState<TopicFilter>("all");
 
   const filteredArticles = useMemo(() => {
@@ -84,7 +86,17 @@ export default function KnowledgeCentrePage() {
 
         {/* Knowledge Guides Grid */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredArticles.map((article) => (
+          {filteredArticles.length === 0 ? (
+            <div className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-[#fffdf6] p-10 text-center space-y-2">
+              <Search className="size-7 text-[#0747a6]/60 mx-auto" />
+              <p className="text-sm font-semibold text-slate-700">
+                {locale === "en"
+                  ? "No knowledge guides match your search or selected topic."
+                  : "మీ శోధన లేదా ఎంచుకున్న అంశానికి తగిన మార్గదర్శకాలు కనుగొనబడలేదు."}
+              </p>
+            </div>
+          ) : (
+            filteredArticles.map((article) => (
             <article
               key={article.id}
               className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between space-y-4 hover:border-[#0747a6] transition-colors"
@@ -106,9 +118,9 @@ export default function KnowledgeCentrePage() {
                 </p>
 
                 <ul className="space-y-2 pt-1">
-                  {article.keyPoints.map((point) => (
+                  {article.keyPoints.map((point, idx) => (
                     <li
-                      key={point}
+                      key={`${article.id}-pt-${idx}`}
                       className="flex items-start gap-2 text-xs sm:text-sm text-slate-700"
                     >
                       <CheckCircle2 className="size-4 text-[#018141] shrink-0 mt-0.5" />
@@ -130,7 +142,8 @@ export default function KnowledgeCentrePage() {
                 </div>
               )}
             </article>
-          ))}
+            ))
+          )}
         </section>
 
         {/* 5 Core Activities Section */}
@@ -157,8 +170,8 @@ export default function KnowledgeCentrePage() {
                   </h3>
                 </div>
                 <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
-                  {activity.bullets.map((bullet) => (
-                    <li key={bullet} className="flex items-start gap-2">
+                  {activity.bullets.map((bullet, bIdx) => (
+                    <li key={`${activity.id}-b-${bIdx}`} className="flex items-start gap-2">
                       <span className="text-[#018141] font-bold">•</span>
                       <span>{bullet}</span>
                     </li>
@@ -202,5 +215,13 @@ export default function KnowledgeCentrePage() {
         </section>
       </div>
     </SiteShell>
+  );
+}
+
+export default function KnowledgeCentrePage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <KnowledgeCentreContent />
+    </Suspense>
   );
 }

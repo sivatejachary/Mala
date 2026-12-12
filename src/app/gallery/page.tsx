@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Images, Play, Video, X } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
@@ -8,6 +8,37 @@ import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { useGalleryItems, useLocale, useRegion } from "@/lib/malamahanadu-store";
 import { filterByRegion, getUiCopy, localizeGalleryItem } from "@/lib/malamahanadu-i18n";
 import { cn } from "@/lib/utils";
+
+function getVideoEmbedInfo(src: string): { isDirectVideo: boolean; embedSrc: string } {
+  const cleaned = src.trim();
+  if (
+    /\.(mp4|webm|ogg)(\?|#|$)/i.test(cleaned) ||
+    cleaned.startsWith("/sites/") ||
+    cleaned.startsWith("/api/uploads/")
+  ) {
+    return { isDirectVideo: true, embedSrc: cleaned };
+  }
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.hostname.includes("youtube.com") && parsed.searchParams.get("v")) {
+      const vidId = parsed.searchParams.get("v")!;
+      return {
+        isDirectVideo: false,
+        embedSrc: `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1`,
+      };
+    }
+    if (parsed.hostname === "youtu.be" && parsed.pathname.length > 1) {
+      const vidId = parsed.pathname.slice(1).split("/")[0];
+      return {
+        isDirectVideo: false,
+        embedSrc: `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1`,
+      };
+    }
+  } catch {
+    // ignore malformed URL
+  }
+  return { isDirectVideo: false, embedSrc: cleaned };
+}
 
 export default function GalleryPage() {
   const locale = useLocale();
@@ -18,9 +49,19 @@ export default function GalleryPage() {
   const [activeCategory, setActiveCategory] = useState<string>("__ALL__");
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!selectedItemId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedItemId(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedItemId]);
+
   const items = rawItems.map((item) => {
     const localized = localizeGalleryItem(item, locale);
     return {
+      id: localized.id,
       canonicalCategory: localizeGalleryItem(item, "en").category,
       item: localized,
       region: localized.region,
@@ -109,6 +150,8 @@ export default function GalleryPage() {
                   <img
                     src={item.thumbnail}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1.5 text-[11px] font-bold leading-none text-white">
@@ -142,63 +185,73 @@ export default function GalleryPage() {
         </div>
       </div>
 
-      {selectedItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-          <div className="w-full max-w-3xl rounded-2xl bg-white overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0747a6] text-white">
-              <h3 className="text-sm sm:text-base font-bold truncate pr-4">
-                {selectedItem.title}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setSelectedItemId(null)}
-                aria-label={t.closeLabel}
-                className="rounded-full p-1 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="size-5" />
-              </button>
-            </div>
-            <div className="bg-black flex items-center justify-center">
-              {selectedItem.type === "video" ? (
-                <div className="w-full aspect-video bg-black flex items-center justify-center">
-                  {selectedItem.src.endsWith(".mp4") ||
-                  selectedItem.src.endsWith(".webm") ||
-                  selectedItem.src.startsWith("/sites/") ? (
-                    <video
-                      src={selectedItem.src}
-                      poster={selectedItem.thumbnail}
-                      controls
-                      autoPlay
-                      playsInline
-                      className="size-full object-contain"
-                    />
-                  ) : (
-                    <iframe
-                      src={selectedItem.src}
-                      title={selectedItem.title}
-                      className="size-full"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  )}
-                </div>
-              ) : (
-                <img
-                  src={selectedItem.src}
-                  alt={selectedItem.title}
-                  className="max-h-[70vh] w-auto object-contain"
-                />
-              )}
-            </div>
-            <div className="p-4 flex items-center justify-between gap-4 text-sm text-slate-700">
-              <p>{selectedItem.description}</p>
-              <span className="shrink-0 text-xs font-bold text-[#0747a6]">
-                {selectedItem.date}
-              </span>
+      {selectedItem && (() => {
+        const videoMedia = getVideoEmbedInfo(selectedItem.src);
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedItem.title}
+            onClick={() => setSelectedItemId(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-3xl rounded-2xl bg-white overflow-hidden shadow-2xl"
+            >
+              <div className="flex items-center justify-between px-5 py-3.5 bg-[#0747a6] text-white">
+                <h3 className="text-sm sm:text-base font-bold truncate pr-4">
+                  {selectedItem.title}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setSelectedItemId(null)}
+                  aria-label={t.closeLabel}
+                  className="rounded-full p-1 hover:bg-white/20 cursor-pointer"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+              <div className="bg-black flex items-center justify-center">
+                {selectedItem.type === "video" ? (
+                  <div className="w-full aspect-video bg-black flex items-center justify-center">
+                    {videoMedia.isDirectVideo ? (
+                      <video
+                        src={videoMedia.embedSrc}
+                        poster={selectedItem.thumbnail}
+                        controls
+                        autoPlay
+                        playsInline
+                        className="size-full object-contain"
+                      />
+                    ) : (
+                      <iframe
+                        src={videoMedia.embedSrc}
+                        title={selectedItem.title}
+                        className="size-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <img
+                    src={selectedItem.src}
+                    alt={selectedItem.title}
+                    className="max-h-[70vh] w-auto object-contain"
+                  />
+                )}
+              </div>
+              <div className="p-4 flex items-center justify-between gap-4 text-sm text-slate-700">
+                <p>{selectedItem.description}</p>
+                <span className="shrink-0 text-xs font-bold text-[#0747a6]">
+                  {selectedItem.date}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </SiteShell>
   );
 }

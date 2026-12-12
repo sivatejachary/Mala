@@ -14,18 +14,36 @@ import {
   resetPollVotes,
   saveAdminPoll,
 } from "@/lib/server/repositories";
+import type { PollConfigState } from "@/types/malamahanadu";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+function resolveVotedOptionFromCookie(
+  rawCookie: string | undefined,
+  poll: PollConfigState,
+): string | null {
+  if (!rawCookie) return null;
+  const pollVersion = String(poll.version ?? 1);
+  let optionId = rawCookie;
+  if (rawCookie.includes(":")) {
+    const colonIdx = rawCookie.indexOf(":");
+    const cookieVer = rawCookie.slice(0, colonIdx);
+    if (cookieVer !== pollVersion) return null;
+    optionId = rawCookie.slice(colonIdx + 1);
+  } else if (pollVersion !== "1") {
+    return null;
+  }
+  return poll.options.some((o) => o.id === optionId) ? optionId : null;
+}
+
 export async function GET(request: Request) {
   const cookies = parseCookies(request);
   const poll = getPollState();
-  const cookieVote = cookies[POLL_COOKIE_NAME] || null;
-  const votedOption =
-    cookieVote && poll.options.some((o) => o.id === cookieVote)
-      ? cookieVote
-      : null;
+  const votedOption = resolveVotedOptionFromCookie(
+    cookies[POLL_COOKIE_NAME],
+    poll,
+  );
 
   return jsonOk({
     ...poll,
@@ -40,8 +58,11 @@ export async function POST(request: Request) {
   }
 
   const cookies = parseCookies(request);
-  const existingVote = cookies[POLL_COOKIE_NAME];
-  if (existingVote && poll.options.some((o) => o.id === existingVote)) {
+  const existingVote = resolveVotedOptionFromCookie(
+    cookies[POLL_COOKIE_NAME],
+    poll,
+  );
+  if (existingVote) {
     return jsonOk({
       ...poll,
       votedOption: existingVote,
@@ -49,24 +70,26 @@ export async function POST(request: Request) {
     });
   }
 
-  const body = await parseJsonBody<{ optionId?: string }>(request);
-  if (!body?.optionId) {
+  const body = await parseJsonBody<{ optionId?: unknown }>(request);
+  if (!body || typeof body.optionId !== "string" || !body.optionId.trim()) {
     return jsonError("optionId is required.", 400);
   }
 
-  const updated = incrementPollVote(body.optionId.trim());
+  const chosenId = body.optionId.trim();
+  const updated = incrementPollVote(chosenId);
   if (!updated) {
     return jsonError("Poll option not found or poll closed.", 404);
   }
 
   const nextState = getPollState();
+  const cookieVal = `${nextState.version ?? 1}:${chosenId}`;
   const response = jsonOk({
     ...nextState,
-    votedOption: body.optionId.trim(),
+    votedOption: chosenId,
   });
   response.cookies.set(
     POLL_COOKIE_NAME,
-    body.optionId.trim(),
+    cookieVal,
     buildCookieOptions(request, 60 * 60 * 24 * 365, false),
   );
   return response;
@@ -77,11 +100,11 @@ export async function PUT(request: Request) {
   if (auth instanceof NextResponse) return auth;
 
   const body = await parseJsonBody<{
-    question?: string;
-    questionTe?: string;
-    active?: boolean;
-    options?: { id?: string; label?: string }[];
-    resetVotes?: boolean;
+    question?: unknown;
+    questionTe?: unknown;
+    active?: unknown;
+    options?: { id?: unknown; label?: unknown; labelEn?: unknown }[];
+    resetVotes?: unknown;
   }>(request);
   if (!body) return jsonError("Invalid JSON request body.", 400);
 
@@ -97,6 +120,7 @@ export async function PUT(request: Request) {
     .map((o, idx) => ({
       id: typeof o?.id === "string" && o.id.trim() ? o.id.trim() : `opt-${idx + 1}`,
       label: typeof o?.label === "string" ? o.label.trim() : "",
+      labelEn: typeof o?.labelEn === "string" ? o.labelEn.trim() : "",
     }))
     .filter((o) => o.label.length > 0);
 

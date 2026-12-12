@@ -273,59 +273,81 @@ export function useAdminAuthenticated(): boolean {
   );
 }
 
-/** Syncs public gallery, poll, and session status from Node.js backend once on mount. */
+let adminBootstrapped = false;
+
+/** Syncs public gallery, poll, session status, CMS overrides & visitor count in ONE request. */
 export async function bootstrapPublicStore(): Promise<void> {
   if (typeof window === "undefined" || publicBootstrapped) return;
   publicBootstrapped = true;
 
-  try {
-    const [galleryRes, pollRes, sessionRes, contentRes] = await Promise.all([
-      apiRequest<{ items: GalleryMediaItem[] }>("/api/gallery"),
-      apiRequest<PollConfigState & { votedOption: string | null }>("/api/poll"),
-      apiRequest<{ authenticated: boolean }>("/api/auth/session"),
-      apiRequest<{ overrides: CmsOverridesState }>("/api/content"),
-    ]);
+  const shouldRecordVisit = !window.sessionStorage.getItem("mm_visited_session");
+  if (shouldRecordVisit) {
+    window.sessionStorage.setItem("mm_visited_session", "1");
+  }
 
-    safeWrite(KEYS.gallery, galleryRes.items);
-    safeWrite(KEYS.poll, pollRes.options);
+  try {
+    const data = await apiRequest<{
+      items: GalleryMediaItem[];
+      poll: PollConfigState & { votedOption: string | null };
+      authenticated: boolean;
+      overrides: CmsOverridesState;
+      visitors: number;
+    }>(`/api/bootstrap${shouldRecordVisit ? "?visit=1" : ""}`);
+
+    safeWrite(KEYS.gallery, data.items);
+    safeWrite(KEYS.poll, data.poll.options);
     safeWrite(KEYS.pollConfig, {
-      question: pollRes.question || "",
-      questionTe: pollRes.questionTe || "",
-      active: Boolean(pollRes.active),
-      options: pollRes.options ?? [],
+      version: data.poll.version ?? 1,
+      question: data.poll.question || "",
+      questionTe: data.poll.questionTe || "",
+      active: Boolean(data.poll.active),
+      options: data.poll.options ?? [],
     });
-    safeWrite(KEYS.cmsOverrides, contentRes.overrides);
-    if (pollRes.votedOption) {
-      safeWrite(KEYS.pollVoted, pollRes.votedOption);
-    } else if (typeof window !== "undefined") {
+    safeWrite(KEYS.cmsOverrides, data.overrides);
+    safeWrite(KEYS.visitorCount, Math.max(1, Number(data.visitors || 1)));
+
+    if (data.poll.votedOption) {
+      safeWrite(KEYS.pollVoted, data.poll.votedOption);
+    } else {
       window.localStorage.removeItem(KEYS.pollVoted);
       snapshotCache.delete(KEYS.pollVoted);
       emitStoreChange();
     }
-    if (sessionRes.authenticated) {
+
+    if (data.authenticated) {
       window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
       emitStoreChange();
-    } else if (window.localStorage.getItem(KEYS.adminToken)) {
-      window.localStorage.removeItem(KEYS.adminToken);
-      emitStoreChange();
+    } else {
+      clearAdminStorageKeys();
     }
   } catch {
     publicBootstrapped = false;
   }
 }
 
+function clearAdminStorageKeys(): void {
+  if (typeof window === "undefined") return;
+  [KEYS.adminToken, KEYS.members, KEYS.donations, KEYS.complaints].forEach((k) => {
+    window.localStorage.removeItem(k);
+    snapshotCache.delete(k);
+  });
+  adminBootstrapped = false;
+  emitStoreChange();
+}
+
 /** Verifies admin session cookie with the backend and loads protected admin datasets. */
-export async function bootstrapAdminStore(): Promise<boolean> {
+export async function bootstrapAdminStore(force = false): Promise<boolean> {
   if (typeof window === "undefined") return false;
+  if (adminBootstrapped && !force && window.localStorage.getItem(KEYS.adminToken)) {
+    return true;
+  }
   try {
     const session = await apiRequest<{ authenticated: boolean }>("/api/auth/session");
     if (!session.authenticated) {
-      window.localStorage.removeItem(KEYS.adminToken);
-      emitStoreChange();
+      clearAdminStorageKeys();
       return false;
     }
 
-    window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
     const [membersRes, donationsRes, complaintsRes, galleryRes, contentRes, pollRes] =
       await Promise.all([
         apiRequest<{ members: MemberRecord[] }>("/api/members"),
@@ -343,13 +365,18 @@ export async function bootstrapAdminStore(): Promise<boolean> {
     safeWrite(KEYS.cmsOverrides, contentRes.overrides);
     safeWrite(KEYS.poll, pollRes.options);
     safeWrite(KEYS.pollConfig, {
+      version: pollRes.version ?? 1,
       question: pollRes.question || "",
       questionTe: pollRes.questionTe || "",
       active: Boolean(pollRes.active),
       options: pollRes.options ?? [],
     });
+    window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
+    adminBootstrapped = true;
+    emitStoreChange();
     return true;
   } catch {
+    clearAdminStorageKeys();
     return false;
   }
 }
@@ -381,7 +408,6 @@ export async function addMemberApplication(
     method: "POST",
     body: JSON.stringify(input),
   });
-  safeWrite(KEYS.members, [member, ...getMembers()]);
   return member;
 }
 
@@ -439,7 +465,6 @@ export async function addDonationRecord(
       body: JSON.stringify(input),
     },
   );
-  safeWrite(KEYS.donations, [donation, ...getDonations()]);
   return donation;
 }
 
@@ -483,7 +508,6 @@ export async function addComplaintRecord(
       body: JSON.stringify(input),
     },
   );
-  safeWrite(KEYS.complaints, [complaint, ...getComplaints()]);
   return complaint;
 }
 
@@ -637,34 +661,30 @@ export async function deleteGalleryItem(id: string): Promise<GalleryMediaItem[]>
 }
 
 export async function voteInPoll(optionId: string): Promise<PollOption[]> {
-  const current = getCachedRead<PollOption[]>(KEYS.poll, INITIAL_POLL.options);
-  try {
-    const res = await apiRequest<PollConfigState & { votedOption: string }>(
-      "/api/poll",
-      {
-        method: "POST",
-        body: JSON.stringify({ optionId }),
-      },
-    );
-    safeWrite(KEYS.poll, res.options);
-    safeWrite(KEYS.pollConfig, {
-      question: res.question || "",
-      questionTe: res.questionTe || "",
-      active: Boolean(res.active),
-      options: res.options ?? [],
-    });
-    safeWrite(KEYS.pollVoted, res.votedOption);
-    return res.options;
-  } catch {
-    return current;
-  }
+  const res = await apiRequest<PollConfigState & { votedOption: string }>(
+    "/api/poll",
+    {
+      method: "POST",
+      body: JSON.stringify({ optionId }),
+    },
+  );
+  safeWrite(KEYS.poll, res.options);
+  safeWrite(KEYS.pollConfig, {
+    version: res.version ?? 1,
+    question: res.question || "",
+    questionTe: res.questionTe || "",
+    active: Boolean(res.active),
+    options: res.options ?? [],
+  });
+  safeWrite(KEYS.pollVoted, res.votedOption);
+  return res.options;
 }
 
 export async function saveAdminPollConfig(payload: {
   question: string;
   questionTe: string;
   active: boolean;
-  options: { id?: string; label: string }[];
+  options: { id?: string; label: string; labelEn?: string }[];
   resetVotes?: boolean;
 }): Promise<PollConfigState> {
   const res = await apiRequest<PollConfigState & { votedOption: string | null }>(
@@ -675,6 +695,7 @@ export async function saveAdminPollConfig(payload: {
     },
   );
   const next: PollConfigState = {
+    version: res.version ?? 1,
     question: res.question || "",
     questionTe: res.questionTe || "",
     active: Boolean(res.active),
@@ -698,6 +719,7 @@ export async function resetOrClearAdminPoll(
     { method: "DELETE" },
   );
   const next: PollConfigState = {
+    version: res.version ?? 1,
     question: res.question || "",
     questionTe: res.questionTe || "",
     active: Boolean(res.active),
@@ -714,17 +736,7 @@ export async function resetOrClearAdminPoll(
 }
 
 export function recordVisitorSession(): void {
-  if (typeof window === "undefined") return;
-  const sessionFlag = window.sessionStorage.getItem("mm_visited_session");
-  if (!sessionFlag) {
-    window.sessionStorage.setItem("mm_visited_session", "1");
-    void apiRequest<{ visitors: number }>("/api/stats/visit", { method: "POST" })
-      .then((res) => safeWrite(KEYS.visitorCount, res.visitors))
-      .catch(() => {
-        const current = getCachedRead<number>(KEYS.visitorCount, 1);
-        safeWrite(KEYS.visitorCount, Math.max(1, current) + 1);
-      });
-  }
+  // Handled cleanly inside single-request bootstrapPublicStore().
 }
 
 export function getMembershipDraft<T>(fallback: T): T {
@@ -760,10 +772,7 @@ export async function loginAdmin(
       body: JSON.stringify({ username, password }),
     });
     if (res.authenticated && typeof window !== "undefined") {
-      window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
-      emitStoreChange();
-      await bootstrapAdminStore();
-      return true;
+      return await bootstrapAdminStore(true);
     }
     return false;
   } catch {
@@ -779,7 +788,5 @@ export async function logoutAdmin(): Promise<void> {
   } catch {
     // Ignore network error during logout cleanup
   }
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(KEYS.adminToken);
-  emitStoreChange();
+  clearAdminStorageKeys();
 }

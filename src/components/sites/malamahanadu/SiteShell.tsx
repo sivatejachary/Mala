@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -29,7 +29,7 @@ import {
 import { LanguageSwitchButton } from "@/components/sites/malamahanadu/LanguageSwitchButton";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
-import { getUiCopy, syncDocumentLocale } from "@/lib/malamahanadu-i18n";
+import { filterByRegion, getUiCopy, syncDocumentLocale } from "@/lib/malamahanadu-i18n";
 import {
   bootstrapPublicStore,
   recordVisitorSession,
@@ -54,6 +54,8 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [toastDismissed, setToastDismissed] = useState(false);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
+  const footerRef = useRef<HTMLElement | null>(null);
   const locale = useLocale();
   const region = useRegion();
   const ui = getUiCopy(locale);
@@ -82,6 +84,31 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const footerEl = footerRef.current;
+    if (!footerEl || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsFooterVisible(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(footerEl);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!searchOpen && !mobileOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [searchOpen, mobileOpen]);
+
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
@@ -95,6 +122,33 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
       subtitle: `${n.category} • ${n.date}`,
       href: "/#news-bulletins",
     }));
+
+    const schemeMatches = data.governmentSchemes
+      .filter(
+        (s) =>
+          s.headline.toLowerCase().includes(q) ||
+          s.department.toLowerCase().includes(q) ||
+          s.benefitSummary.toLowerCase().includes(q) ||
+          s.notificationNo.toLowerCase().includes(q),
+      )
+      .map((s) => ({
+        title: s.headline,
+        subtitle: s.department,
+        href: `/notices/${encodeURIComponent(s.id)}`,
+      }));
+
+    const knowledgeMatches = data.knowledgeCentre
+      .filter(
+        (k) =>
+          k.title.toLowerCase().includes(q) ||
+          k.summary.toLowerCase().includes(q) ||
+          k.category.toLowerCase().includes(q),
+      )
+      .map((k) => ({
+        title: k.title,
+        subtitle: k.category,
+        href: `/knowledge-centre?q=${encodeURIComponent(searchQuery.trim())}`,
+      }));
 
     const leaderMatches = data.keyLeaders.filter(
       (l) =>
@@ -124,6 +178,8 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             { title: "Verify Member Identity", subtitle: "QR & ID Verification", href: "/verify" },
             { title: "Donations & Support", subtitle: "UPI, Bank & Receipt", href: "/donations" },
             { title: "File a Complaint", subtitle: "Public Grievance Desk", href: "/complaints" },
+            { title: "Track Application & Grievance", subtitle: "Status Tracker", href: "/track" },
+            { title: "Knowledge Centre & Awareness", subtitle: "Guides, History & Constitution", href: "/knowledge-centre" },
             { title: "About Mala Community & History", subtitle: "Vision, Mission & History", href: "/about" },
             { title: "Photo & Video Gallery", subtitle: "Community Events", href: "/gallery" },
           ]
@@ -132,6 +188,8 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             { title: "సభ్యుని గుర్తింపు తనిఖీ", subtitle: "క్యూఆర్ & ఐడీ వెరిఫికేషన్", href: "/verify" },
             { title: "విరాళాలు & సహాయం", subtitle: "యూపీఐ, బ్యాంక్ & రసీదు", href: "/donations" },
             { title: "ఫిర్యాదు నమోదు", subtitle: "ప్రజా ఫిర్యాదుల విభాగం", href: "/complaints" },
+            { title: "దరఖాస్తు & ఫిర్యాదు ట్రాకర్", subtitle: "స్థితిగతులు తనిఖీ", href: "/track" },
+            { title: "జ్ఞాన & అవగాహన కేంద్రం", subtitle: "మార్గదర్శకాలు, చరిత్ర & రాజ్యాంగం", href: "/knowledge-centre" },
             { title: "మాల సమాజం & చరిత్ర", subtitle: "లక్ష్యం, ఆశయం & చరిత్ర", href: "/about" },
             { title: "ఫోటో & వీడియో గ్యాలరీ", subtitle: "సమాజ కార్యక్రమాలు", href: "/gallery" },
           ]
@@ -150,10 +208,18 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
     ).map((i) => ({
       title: i.title,
       subtitle: `${i.subtitle} • ${i.locationOrScope}`,
-      href: "/#regional-initiatives",
+      href: `/notices/${encodeURIComponent(i.id)}`,
     }));
 
-    return [...routeMatches, ...initiativeMatches, ...leaderMatches, ...districtMatches, ...articleMatches].slice(0, 8);
+    return [
+      ...routeMatches,
+      ...initiativeMatches,
+      ...schemeMatches,
+      ...knowledgeMatches,
+      ...leaderMatches,
+      ...districtMatches,
+      ...articleMatches,
+    ].slice(0, 10);
   }, [searchQuery, data, locale]);
 
   const scrollToTop = () => {
@@ -171,17 +237,21 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
       if ("scrollRestoration" in window.history) {
         window.history.scrollRestoration = "manual";
       }
-      window.sessionStorage.setItem("mm_force_top", "1");
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       if (pathname === "/") {
-        window.location.reload();
+        window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+        router.refresh();
       } else {
-        window.location.assign("/");
+        window.sessionStorage.setItem("mm_force_top", "1");
+        router.push("/");
       }
     }
   };
 
-  const featuredHeadline = data.tickerHeadlines[0];
+  const regionTickers = useMemo(
+    () => filterByRegion(data.tickerHeadlines, region),
+    [data.tickerHeadlines, region],
+  );
+  const featuredHeadline = regionTickers[0] ?? data.tickerHeadlines[0];
 
   return (
     <div id="Top" className="min-h-screen flex flex-col bg-white text-[#1a232c]">
@@ -205,6 +275,8 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               <img
                 src={SITE_ASSETS.logo}
                 alt={data.brand.name}
+                fetchPriority="high"
+                decoding="async"
                 className="size-full object-contain rounded-full"
               />
             </div>
@@ -289,7 +361,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                 alt={data.brand.name}
                 className="size-7 rounded-full bg-white p-0.5 object-contain shrink-0"
               />
-              <span className="font-[family-name:var(--font-display)] text-sm font-black text-[#ffcb05] whitespace-nowrap">
+              <span className="hidden xl:inline font-[family-name:var(--font-display)] text-sm font-black text-[#ffcb05] whitespace-nowrap">
                 {data.brand.name}
               </span>
             </Link>
@@ -347,7 +419,13 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               const isActive =
                 item.href === "/"
                   ? pathname === "/"
-                  : pathname.startsWith(item.href);
+                  : pathname.startsWith(item.href) ||
+                    Boolean(
+                      item.children?.some((sub) => {
+                        const subPath = sub.href.split("#")[0];
+                        return subPath && subPath !== "/" && pathname.startsWith(subPath);
+                      }),
+                    );
 
               return (
                 <li
@@ -358,7 +436,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                     href={item.href}
                     onClick={item.href === "/" ? handleHomeClick : undefined}
                     className={cn(
-                      "flex items-center gap-1 px-2.5 xl:px-3 py-3 text-[13px] font-semibold tracking-wide transition-colors whitespace-nowrap",
+                      "flex items-center gap-1 px-2 xl:px-3 py-3 text-[12px] xl:text-[13px] font-semibold tracking-wide transition-colors whitespace-nowrap",
                       isActive
                         ? "bg-[#ffcb05] text-[#1a232c]"
                         : "text-white hover:bg-[#018141] hover:text-white",
@@ -479,7 +557,9 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             </div>
 
             <div className="px-4 py-2.5 border-b border-[#2463c0] flex items-center justify-between bg-[#05357e]">
-              <span className="text-xs font-semibold text-blue-100">Language / భాష:</span>
+              <span className="text-xs font-semibold text-blue-100">
+                {locale === "en" ? "Language:" : "భాష:"}
+              </span>
               <LanguageSwitchButton size="md" />
             </div>
 
@@ -553,8 +633,17 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
 
       {/* Search Modal */}
       {searchOpen && (
-        <div className="no-print fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-xl rounded-xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.searchAria}
+          onClick={() => setSearchOpen(false)}
+          className="no-print fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/60 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl rounded-xl bg-white shadow-2xl border border-slate-200 overflow-hidden"
+          >
             <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200 bg-[#0747a6] text-white">
               <Search className="size-5 text-[#ffcb05]" />
               <input
@@ -587,6 +676,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                         type="button"
                         onClick={() => {
                           setSearchOpen(false);
+                          setSearchQuery("");
                           router.push(quick.href);
                         }}
                         className="rounded-full bg-[#e5f0ff] px-3 py-1.5 font-medium text-[#0747a6] hover:bg-[#ffcb05] hover:text-[#1a232c] cursor-pointer"
@@ -598,14 +688,25 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                 </div>
               ) : searchResults.length === 0 ? (
                 <div className="p-6 text-center text-sm text-slate-500">
-                  &ldquo;{searchQuery}&rdquo; — {t.noSearchResultsPrefix}
+                  {locale === "en" ? (
+                    <>
+                      {t.noSearchResultsPrefix} &ldquo;{searchQuery}&rdquo;
+                    </>
+                  ) : (
+                    <>
+                      &ldquo;{searchQuery}&rdquo; — {t.noSearchResultsPrefix}
+                    </>
+                  )}
                 </div>
               ) : (
                 searchResults.map((res, idx) => (
                   <Link
                     key={`${res.href}-${idx}`}
                     href={res.href}
-                    onClick={() => setSearchOpen(false)}
+                    onClick={() => {
+                      setSearchOpen(false);
+                      setSearchQuery("");
+                    }}
                     className="flex items-center justify-between px-4 py-3 hover:bg-[#fffdf6] transition-colors"
                   >
                     <div>
@@ -627,7 +728,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
       <main className="flex-1">{children}</main>
 
       {/* 4. Rich Hybrid Footer */}
-      <footer className="no-print mt-12">
+      <footer ref={footerRef} className="no-print mt-12">
         <div className="bg-[#018141] text-white py-3.5 border-t-4 border-[#ffcb05]">
           <div className="mx-auto max-w-[1240px] px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-sm font-semibold tracking-wide text-center sm:text-left">
@@ -667,6 +768,8 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
                 <img
                   src={SITE_ASSETS.logo}
                   alt={data.brand.name}
+                  loading="lazy"
+                  decoding="async"
                   className="size-12 rounded-full bg-white p-1 object-contain"
                 />
                 <div>
@@ -806,11 +909,18 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
       </footer>
 
       {/* Dismissible Floating Bulletin Toast */}
-      {showFloatingToast && featuredHeadline && pathname === "/" && isScrolled && !toastDismissed && (
+      {showFloatingToast &&
+        featuredHeadline &&
+        pathname === "/" &&
+        isScrolled &&
+        !toastDismissed &&
+        !isFooterVisible && (
         <div className="no-print fixed bottom-20 right-5 z-40 max-w-xs rounded-xl border border-[#0747a6]/25 bg-white p-3 shadow-2xl hidden lg:flex items-center gap-3 animate-fade-up">
           <img
             src={SITE_ASSETS.gathering1}
             alt={t.joinCta}
+            loading="lazy"
+            decoding="async"
             className="size-12 rounded-lg object-cover shrink-0"
           />
           <div className="min-w-0 flex-1">

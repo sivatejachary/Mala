@@ -11,7 +11,9 @@ import {
   MapPin,
   Phone,
   ShieldAlert,
+  Trash2,
   Users,
+  X,
 } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
@@ -81,6 +83,63 @@ const EMPTY_DRAFT: DraftState = {
 };
 
 const NAME_PATTERN = /^[\p{L}\p{M}\s.-]+$/u;
+
+function isValidDobValues(dayStr: string, monthStr: string, yearStr: string): boolean {
+  const day = Number(dayStr);
+  const month = Number(monthStr);
+  const year = Number(yearStr);
+  if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year)) {
+    return false;
+  }
+  const maxYear = new Date().getFullYear() - 10;
+  if (year < 1900 || year > maxYear || month < 1 || month > 12 || day < 1 || day > 31) {
+    return false;
+  }
+  const check = new Date(Date.UTC(year, month - 1, day));
+  return (
+    check.getUTCFullYear() === year &&
+    check.getUTCMonth() === month - 1 &&
+    check.getUTCDate() === day
+  );
+}
+
+function compressMemberPhotoFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxW = 540;
+        const maxH = 660;
+        let width = img.naturalWidth || 400;
+        let height = img.naturalHeight || 480;
+        const scale = Math.min(1, maxW / width, maxH / height);
+        width = Math.max(1, Math.round(width * scale));
+        height = Math.max(1, Math.round(height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("Canvas unavailable"));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        URL.revokeObjectURL(objectUrl);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      } catch (err) {
+        URL.revokeObjectURL(objectUrl);
+        reject(err);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Invalid image file"));
+    };
+    img.src = objectUrl;
+  });
+}
 
 type ErrorKey =
   | ""
@@ -173,10 +232,16 @@ export default function MembershipPage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  const stopCameraStream = () => {
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+    setCameraActive(false);
+  };
+
   useEffect(() => {
-    const stream = streamRef.current;
     return () => {
-      stream?.getTracks().forEach((tr) => tr.stop());
+      streamRef.current?.getTracks().forEach((tr) => tr.stop());
+      streamRef.current = null;
     };
   }, []);
 
@@ -212,28 +277,44 @@ export default function MembershipPage() {
     }
   };
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
+    input.value = "";
     if (!file) return;
-    if (file.size > 4 * 1024 * 1024) {
+    if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
       setErrorKey("photoSize");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setPhotoDataUrl(reader.result);
-        setErrorKey("");
+    try {
+      const compressed = await compressMemberPhotoFile(file);
+      setPhotoDataUrl(compressed);
+      setErrorKey("");
+    } catch {
+      if (file.size <= 1.5 * 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") {
+            setPhotoDataUrl(reader.result);
+            setErrorKey("");
+          }
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setErrorKey("photoSize");
       }
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const startCamera = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      stopCameraStream();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user" },
+      });
       streamRef.current = stream;
       setCameraActive(true);
+      setErrorKey("");
       setTimeout(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -245,17 +326,31 @@ export default function MembershipPage() {
   };
 
   const capturePhoto = () => {
-    if (!videoRef.current) return;
+    const video = videoRef.current;
+    if (!video) return;
+    const vw = video.videoWidth || 400;
+    const vh = video.videoHeight || 480;
+    const targetRatio = 5 / 6;
+    let sx = 0;
+    let sy = 0;
+    let sWidth = vw;
+    let sHeight = vh;
+    if (vw / vh > targetRatio) {
+      sWidth = Math.round(vh * targetRatio);
+      sx = Math.round((vw - sWidth) / 2);
+    } else {
+      sHeight = Math.round(vw / targetRatio);
+      sy = Math.round((vh - sHeight) / 2);
+    }
     const canvas = document.createElement("canvas");
     canvas.width = 400;
     canvas.height = 480;
     const ctx = canvas.getContext("2d");
     if (ctx) {
-      ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(video, sx, sy, sWidth, sHeight, 0, 0, canvas.width, canvas.height);
       setPhotoDataUrl(canvas.toDataURL("image/jpeg", 0.85));
     }
-    streamRef.current?.getTracks().forEach((tr) => tr.stop());
-    setCameraActive(false);
+    stopCameraStream();
   };
 
   const availableMandals = form.district
@@ -321,7 +416,12 @@ export default function MembershipPage() {
       setErrorKey("fatherName");
       return;
     }
-    if (!form.dobDay || !form.dobMonth || !form.dobYear) {
+    if (
+      !form.dobDay ||
+      !form.dobMonth ||
+      !form.dobYear ||
+      !isValidDobValues(form.dobDay, form.dobMonth, form.dobYear)
+    ) {
       setErrorKey("dob");
       return;
     }
@@ -329,11 +429,13 @@ export default function MembershipPage() {
       setErrorKey("caste");
       return;
     }
-    if (!/^\d{12}$/.test(form.aadhaarNumber.trim())) {
+    const cleanAadhaar = form.aadhaarNumber.replace(/\D/g, "");
+    if (!/^\d{12}$/.test(cleanAadhaar)) {
       setErrorKey("aadhaar");
       return;
     }
-    if (!/^\d{10}$/.test(form.phoneNumber.trim())) {
+    const cleanPhone = form.phoneNumber.replace(/\D/g, "");
+    if (!/^\d{10}$/.test(cleanPhone)) {
       setErrorKey("phone");
       return;
     }
@@ -352,23 +454,33 @@ export default function MembershipPage() {
         dateOfBirth: `${form.dobDay.padStart(2, "0")}/${form.dobMonth.padStart(2, "0")}/${form.dobYear}`,
         caste: submitCaste,
         bloodGroup: form.bloodGroup,
-        aadhaarNumber: form.aadhaarNumber.trim(),
+        aadhaarNumber: cleanAadhaar,
         designation: form.designation,
-        phoneNumber: form.phoneNumber.trim(),
+        phoneNumber: cleanPhone,
         emailAddress: form.emailAddress.trim(),
         state: form.state,
         district: form.district,
         mandal: form.mandal,
         village: submitVillage,
         fullAddress: submitFullAddress,
-        photoDataUrl: photoDataUrl || SITE_ASSETS.chennaiah,
+        photoDataUrl: photoDataUrl || "",
       });
 
       clearMembershipDraft();
       setSubmittedMember(record);
+      setTimeout(() => {
+        document.getElementById("id-card-preview")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 100);
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : "Failed to submit application.",
+        err instanceof Error
+          ? err.message
+          : locale === "en"
+            ? "Failed to submit application."
+            : "దరఖాస్తును సమర్పించలేకపోయాము.",
       );
     } finally {
       setIsSubmitting(false);
@@ -377,15 +489,17 @@ export default function MembershipPage() {
 
   return (
     <SiteShell>
-      <PageBanner
-        title={t.bannerTitle}
-        subtitle={t.bannerSub}
-        breadcrumb={t.breadcrumb}
-        badge={t.badge}
-      />
+      <div className="no-print">
+        <PageBanner
+          title={t.bannerTitle}
+          subtitle={t.bannerSub}
+          breadcrumb={t.breadcrumb}
+          badge={t.badge}
+        />
+      </div>
 
       <div className="mx-auto max-w-[1240px] px-4 py-10 space-y-12">
-        <section className="space-y-4">
+        <section className="no-print space-y-4">
           <div className="text-center max-w-3xl mx-auto">
             <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[#0747a6]">
               {t.whyTitle}
@@ -411,7 +525,7 @@ export default function MembershipPage() {
         </section>
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+          <div className="no-print lg:col-span-7 rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
             <div className="bg-[#0747a6] text-white px-6 py-4">
               <h2 className="text-xl font-bold">{t.formTitle}</h2>
               <p className="text-xs text-blue-100">
@@ -419,7 +533,7 @@ export default function MembershipPage() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
+            <form noValidate onSubmit={handleSubmit} className="p-6 space-y-6">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
                   <h3 className="text-sm font-bold tracking-wider text-[#0747a6]">
@@ -525,28 +639,37 @@ export default function MembershipPage() {
                     <div className="grid grid-cols-3 gap-2">
                       <input
                         type="text"
+                        inputMode="numeric"
                         maxLength={2}
                         required
                         value={form.dobDay}
-                        onChange={(e) => updateField("dobDay", e.target.value)}
+                        onChange={(e) =>
+                          updateField("dobDay", e.target.value.replace(/\D/g, "").slice(0, 2))
+                        }
                         placeholder={t.dayPlaceholder}
                         className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-center"
                       />
                       <input
                         type="text"
+                        inputMode="numeric"
                         maxLength={2}
                         required
                         value={form.dobMonth}
-                        onChange={(e) => updateField("dobMonth", e.target.value)}
+                        onChange={(e) =>
+                          updateField("dobMonth", e.target.value.replace(/\D/g, "").slice(0, 2))
+                        }
                         placeholder={t.monthPlaceholder}
                         className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-center"
                       />
                       <input
                         type="text"
+                        inputMode="numeric"
                         maxLength={4}
                         required
                         value={form.dobYear}
-                        onChange={(e) => updateField("dobYear", e.target.value)}
+                        onChange={(e) =>
+                          updateField("dobYear", e.target.value.replace(/\D/g, "").slice(0, 4))
+                        }
                         placeholder={t.yearPlaceholder}
                         className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-center"
                       />
@@ -594,11 +717,12 @@ export default function MembershipPage() {
                     </label>
                     <input
                       type="text"
+                      inputMode="numeric"
                       required
                       maxLength={12}
                       value={form.aadhaarNumber}
                       onChange={(e) =>
-                        updateField("aadhaarNumber", e.target.value)
+                        updateField("aadhaarNumber", e.target.value.replace(/\D/g, "").slice(0, 12))
                       }
                       placeholder={t.aadhaarPlaceholder}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -639,11 +763,12 @@ export default function MembershipPage() {
                     </label>
                     <input
                       type="tel"
+                      inputMode="numeric"
                       required
                       maxLength={10}
                       value={form.phoneNumber}
                       onChange={(e) =>
-                        updateField("phoneNumber", e.target.value)
+                        updateField("phoneNumber", e.target.value.replace(/\D/g, "").slice(0, 10))
                       }
                       placeholder={t.phonePlaceholder}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -794,6 +919,29 @@ export default function MembershipPage() {
                   </span>
                 </div>
 
+                {photoDataUrl && (
+                  <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2.5 max-w-xs">
+                    <img
+                      src={photoDataUrl}
+                      alt={locale === "en" ? "Selected member photo" : "ఎంచుకున్న ఫోటో"}
+                      className="w-12 h-14 rounded object-cover object-top border border-slate-300 bg-white shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-[#018141]">
+                        {locale === "en" ? "Photo Ready for ID Card" : "ఐడీ కార్డు కోసం ఫోటో సిద్ధంగా ఉంది"}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setPhotoDataUrl("")}
+                        className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#d71920] hover:underline cursor-pointer"
+                      >
+                        <Trash2 className="size-3" />
+                        <span>{locale === "en" ? "Remove Photo" : "ఫోటో తొలగించు"}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {cameraActive && (
                   <div className="rounded-xl border border-slate-200 p-3 bg-slate-900 space-y-2 max-w-xs">
                     <video
@@ -802,13 +950,23 @@ export default function MembershipPage() {
                       playsInline
                       className="w-full rounded-lg"
                     />
-                    <button
-                      type="button"
-                      onClick={capturePhoto}
-                      className="w-full rounded-md bg-[#ffcb05] py-1.5 text-xs font-bold text-[#1a232c] cursor-pointer"
-                    >
-                      {t.clickPhoto}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={capturePhoto}
+                        className="flex-1 rounded-md bg-[#ffcb05] py-1.5 text-xs font-bold text-[#1a232c] cursor-pointer"
+                      >
+                        {t.clickPhoto}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={stopCameraStream}
+                        aria-label={locale === "en" ? "Cancel camera" : "కెమెరా మూసివేయి"}
+                        className="inline-flex items-center justify-center rounded-md bg-white/15 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-white/25 cursor-pointer"
+                      >
+                        <X className="size-4" />
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -831,10 +989,22 @@ export default function MembershipPage() {
 
           <div id="id-card-preview" className="lg:col-span-5 space-y-6">
             {submittedMember && (
-              <div className="rounded-xl border-2 border-[#00a651] bg-emerald-50 p-4 space-y-2">
-                <div className="flex items-center gap-2 text-[#018141] font-bold">
-                  <CheckCircle2 className="size-5" />
-                  <span>{t.successHeading}</span>
+              <div className="no-print rounded-xl border-2 border-[#00a651] bg-emerald-50 p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-[#018141] font-bold">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="size-5 shrink-0" />
+                    <span>{t.successHeading}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmittedMember(null);
+                      setPhotoDataUrl("");
+                    }}
+                    className="text-[11px] font-bold text-[#0747a6] hover:underline cursor-pointer"
+                  >
+                    {locale === "en" ? "New Entry" : "కొత్త నమోదు"}
+                  </button>
                 </div>
                 <p className="text-xs text-slate-700">
                   {t.successIdLabel}{" "}
@@ -843,7 +1013,7 @@ export default function MembershipPage() {
                   </strong>{" "}
                   {t.successPendingNote}{" "}
                   <Link
-                    href={`/verify/${submittedMember.memberId}`}
+                    href={`/verify/${encodeURIComponent(submittedMember.memberId)}`}
                     className="font-bold text-[#0747a6] underline"
                   >
                     {t.successVerifyLink}
@@ -854,7 +1024,7 @@ export default function MembershipPage() {
             )}
 
             <div className="rounded-2xl border border-slate-200 bg-[#f4f6f9] p-5 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="no-print flex items-center justify-between">
                 <div className="flex items-center gap-2 text-[#0747a6] font-bold">
                   <IdCard className="size-5" />
                   <h3>{t.previewTitle}</h3>
@@ -869,7 +1039,7 @@ export default function MembershipPage() {
               <MembershipIdCard member={previewMember} />
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-2">
+            <div className="no-print rounded-xl border border-slate-200 bg-white p-5 space-y-2">
               <h3 className="text-base font-bold text-[#0747a6]">
                 {t.moreInfoHeading}
               </h3>
@@ -896,7 +1066,7 @@ export default function MembershipPage() {
 
             <div
               id="organization-objective"
-              className="rounded-xl border border-blue-200 bg-[#e5f0ff]/45 p-5 space-y-1.5"
+              className="no-print rounded-xl border border-blue-200 bg-[#e5f0ff]/45 p-5 space-y-1.5"
             >
               <h3 className="text-base font-bold text-[#0747a6]">
                 {content.organizationObjective.heading}
@@ -908,7 +1078,7 @@ export default function MembershipPage() {
 
             <div
               id="cancellation-rules"
-              className="rounded-xl border border-red-200 bg-red-50/60 p-5 space-y-2"
+              className="no-print rounded-xl border border-red-200 bg-red-50/60 p-5 space-y-2"
             >
               <div className="flex items-center gap-2 text-[#d71920] font-bold">
                 <ShieldAlert className="size-4" />

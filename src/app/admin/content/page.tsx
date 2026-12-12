@@ -75,11 +75,17 @@ function AdminContentWorkspace() {
   const searchParams = useSearchParams();
   const overrides = useCmsOverrides();
 
-  const initialTabParam = searchParams.get("tab") as CmsTab | null;
+  const paramTabRaw = searchParams.get("tab") as CmsTab | null;
+  const paramTab = paramTabRaw && VALID_TABS.has(paramTabRaw) ? paramTabRaw : null;
   const [editLocale, setEditLocale] = useState<PortalLocale>("te");
-  const [activeTab, setActiveTab] = useState<CmsTab>(() =>
-    initialTabParam && VALID_TABS.has(initialTabParam) ? initialTabParam : "news",
-  );
+  const [trackedTabParam, setTrackedTabParam] = useState<CmsTab | null>(paramTab);
+  const [activeTab, setActiveTab] = useState<CmsTab>(() => paramTab ?? "news");
+  if (paramTab !== trackedTabParam) {
+    setTrackedTabParam(paramTab);
+    if (paramTab) {
+      setActiveTab(paramTab);
+    }
+  }
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -90,17 +96,19 @@ function AdminContentWorkspace() {
     section: CmsSectionKey,
     nextData: T,
     msg: string,
-  ) => {
+  ): Promise<boolean> => {
     setSaving(true);
     setErrorMessage("");
     setStatusMessage("");
     try {
       await saveCmsSection(editLocale, section, nextData);
       setStatusMessage(msg);
+      return true;
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Failed to save changes.",
       );
+      return false;
     } finally {
       setSaving(false);
     }

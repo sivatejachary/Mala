@@ -1,4 +1,5 @@
 import type {
+  CmsSectionKey,
   ComplaintRecord,
   ComplaintStatus,
   DonationRecord,
@@ -6,6 +7,7 @@ import type {
   GalleryMediaItem,
   MemberRecord,
   MemberStatus,
+  PortalRegion,
 } from "@/types/malamahanadu";
 
 const MEMBER_STATUSES = new Set<MemberStatus>([
@@ -28,6 +30,8 @@ const COMPLAINT_STATUSES = new Set<ComplaintStatus>([
   "closed",
 ]);
 
+const REGIONS = new Set<PortalRegion>(["central", "telangana", "andhra_pradesh"]);
+
 const PAYMENT_METHODS = new Set<DonationRecord["paymentMethod"]>([
   "bank_transfer",
   "upi",
@@ -48,6 +52,7 @@ const COMPLAINT_TYPES = new Set<ComplaintRecord["complaintType"]>([
 ]);
 
 const GENDERS = new Set<MemberRecord["gender"]>(["Male", "Female", "Other"]);
+const BLOOD_GROUPS = new Set(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]);
 
 export function isValidMemberStatus(val: string): val is MemberStatus {
   return MEMBER_STATUSES.has(val as MemberStatus);
@@ -65,6 +70,60 @@ function asTrimmedString(val: unknown): string {
   return typeof val === "string" ? val.trim() : "";
 }
 
+/** Strips formatting (+91, spaces, hyphens) and returns 10-digit Indian phone if valid. */
+export function normalizePhoneDigits(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith("0")) {
+    return digits.slice(1);
+  }
+  return digits;
+}
+
+/** Strips spaces/dashes from Aadhaar input before 12-digit validation. */
+export function normalizeAadhaarDigits(raw: string): string {
+  return raw.replace(/[\s-]+/g, "").trim();
+}
+
+/** Validates calendar DD/MM/YYYY date strings cleanly. */
+export function isValidDob(dob: string): boolean {
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dob.trim());
+  if (!match) return false;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  const currentYear = new Date().getFullYear();
+  if (year < 1910 || year > currentYear - 5) return false;
+  if (month < 1 || month > 12) return false;
+  const maxDays = new Date(year, month, 0).getDate();
+  return day >= 1 && day <= maxDays;
+}
+
+/** Ensures links and media URLs never use unsafe protocols like javascript: or text/html data URIs. */
+export function isSafePortalUrl(
+  rawUrl: string,
+  options: { allowDataImage?: boolean; allowHash?: boolean } = {},
+): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith("/")) return !trimmed.startsWith("//");
+  if (options.allowHash && trimmed.startsWith("#")) return true;
+  if (
+    options.allowDataImage &&
+    /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)
+  ) {
+    return true;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function validateMemberPayload(
   raw: Record<string, unknown>,
 ):
@@ -76,9 +135,9 @@ export function validateMemberPayload(
   const dateOfBirth = asTrimmedString(raw.dateOfBirth);
   const caste = asTrimmedString(raw.caste);
   const bloodGroup = asTrimmedString(raw.bloodGroup) || "O+";
-  const aadhaarNumber = asTrimmedString(raw.aadhaarNumber);
+  const aadhaarNumber = normalizeAadhaarDigits(asTrimmedString(raw.aadhaarNumber));
   const designation = asTrimmedString(raw.designation);
-  const phoneNumber = asTrimmedString(raw.phoneNumber);
+  const phoneNumber = normalizePhoneDigits(asTrimmedString(raw.phoneNumber));
   const emailAddress = asTrimmedString(raw.emailAddress);
   const state = asTrimmedString(raw.state) || "Telangana";
   const district = asTrimmedString(raw.district);
@@ -88,7 +147,7 @@ export function validateMemberPayload(
   const photoDataUrl = asTrimmedString(raw.photoDataUrl);
 
   if (!fullName || fullName.length > 150) {
-    return { ok: false, error: "Full name is required." };
+    return { ok: false, error: "Full name is required (max 150 characters)." };
   }
   if (!fatherHusbandName || fatherHusbandName.length > 150) {
     return { ok: false, error: "Father or husband name is required." };
@@ -96,23 +155,39 @@ export function validateMemberPayload(
   if (!GENDERS.has(gender)) {
     return { ok: false, error: "Invalid gender value." };
   }
-  if (!dateOfBirth) {
-    return { ok: false, error: "Date of birth is required." };
+  if (!dateOfBirth || !isValidDob(dateOfBirth)) {
+    return { ok: false, error: "Valid Date of Birth (DD/MM/YYYY) is required." };
   }
-  if (!caste) {
+  if (!caste || caste.length > 80) {
     return { ok: false, error: "Caste field is required." };
   }
-  if (!/^\d{12}$/.test(aadhaarNumber)) {
-    return { ok: false, error: "Aadhaar number must be exactly 12 digits." };
+  if (!BLOOD_GROUPS.has(bloodGroup)) {
+    return { ok: false, error: "Invalid blood group." };
   }
-  if (!/^\d{10}$/.test(phoneNumber)) {
-    return { ok: false, error: "Phone number must be exactly 10 digits." };
+  if (!/^\d{12}$/.test(aadhaarNumber) || /^0{12}$/.test(aadhaarNumber)) {
+    return { ok: false, error: "Aadhaar number must be a valid 12-digit number." };
   }
-  if (!district || !mandal) {
+  if (!/^\d{10}$/.test(phoneNumber) || /^0{10}$/.test(phoneNumber)) {
+    return { ok: false, error: "Phone number must be a valid 10-digit mobile number." };
+  }
+  if (designation.length > 180) {
+    return { ok: false, error: "Designation is too long." };
+  }
+  if (emailAddress && (emailAddress.length > 180 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress))) {
+    return { ok: false, error: "Invalid email address." };
+  }
+  if (!district || !mandal || district.length > 100 || mandal.length > 100) {
     return { ok: false, error: "District and mandal are required." };
   }
-  if (photoDataUrl.length > 6_000_000) {
-    return { ok: false, error: "Uploaded photo exceeds size limit." };
+  if (village.length > 120 || fullAddress.length > 400) {
+    return { ok: false, error: "Address fields exceed allowed length." };
+  }
+  if (
+    photoDataUrl &&
+    (photoDataUrl.length > 3_500_000 ||
+      !isSafePortalUrl(photoDataUrl, { allowDataImage: true }))
+  ) {
+    return { ok: false, error: "Uploaded photo format or size is invalid." };
   }
 
   return {
@@ -145,22 +220,30 @@ export function validateDonationPayload(
   | { ok: false; error: string } {
   const fullName = asTrimmedString(raw.fullName);
   const emailAddress = asTrimmedString(raw.emailAddress);
-  const phoneNumber = asTrimmedString(raw.phoneNumber);
+  const phoneNumber = normalizePhoneDigits(asTrimmedString(raw.phoneNumber));
   const paymentMethod = asTrimmedString(
     raw.paymentMethod,
   ) as DonationRecord["paymentMethod"];
   const amount = Number(raw.amount);
   const notes = asTrimmedString(raw.notes);
 
-  if (!fullName) return { ok: false, error: "Full name is required." };
-  if (!/^\d{10}$/.test(phoneNumber)) {
-    return { ok: false, error: "Phone number must be exactly 10 digits." };
+  if (!fullName || fullName.length > 150) {
+    return { ok: false, error: "Full name is required (max 150 characters)." };
+  }
+  if (!/^\d{10}$/.test(phoneNumber) || /^0{10}$/.test(phoneNumber)) {
+    return { ok: false, error: "Phone number must be a valid 10-digit mobile number." };
+  }
+  if (emailAddress && (emailAddress.length > 180 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress))) {
+    return { ok: false, error: "Invalid email address." };
   }
   if (!PAYMENT_METHODS.has(paymentMethod)) {
     return { ok: false, error: "Invalid payment method." };
   }
-  if (!Number.isFinite(amount) || amount < 1) {
-    return { ok: false, error: "Amount must be at least 1." };
+  if (!Number.isFinite(amount) || amount < 1 || amount > 100_000_000) {
+    return { ok: false, error: "Amount must be between ₹1 and ₹10,00,00,000." };
+  }
+  if (notes.length > 500) {
+    return { ok: false, error: "Notes must be 500 characters or fewer." };
   }
 
   return {
@@ -183,25 +266,45 @@ export function validateComplaintPayload(
   | { ok: false; error: string } {
   const fullName = asTrimmedString(raw.fullName);
   const emailAddress = asTrimmedString(raw.emailAddress);
-  const phoneNumber = asTrimmedString(raw.phoneNumber);
+  const phoneNumber = normalizePhoneDigits(asTrimmedString(raw.phoneNumber));
   const address = asTrimmedString(raw.address);
   const complaintType = asTrimmedString(
     raw.complaintType,
   ) as ComplaintRecord["complaintType"];
   const subject = asTrimmedString(raw.subject);
   const detailedDescription = asTrimmedString(raw.detailedDescription);
-  const attachmentName = asTrimmedString(raw.attachmentName) || undefined;
+  const attachmentName = asTrimmedString(raw.attachmentName).slice(0, 180) || undefined;
+  const attachmentDataUrl = asTrimmedString(raw.attachmentDataUrl) || undefined;
 
-  if (!fullName) return { ok: false, error: "Full name is required." };
-  if (!/^\d{10}$/.test(phoneNumber)) {
-    return { ok: false, error: "Phone number must be exactly 10 digits." };
+  if (!fullName || fullName.length > 150) {
+    return { ok: false, error: "Full name is required (max 150 characters)." };
+  }
+  if (!/^\d{10}$/.test(phoneNumber) || /^0{10}$/.test(phoneNumber)) {
+    return { ok: false, error: "Phone number must be a valid 10-digit mobile number." };
+  }
+  if (emailAddress && (emailAddress.length > 180 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress))) {
+    return { ok: false, error: "Invalid email address." };
+  }
+  if (address.length > 400) {
+    return { ok: false, error: "Address exceeds 400 characters." };
   }
   if (!COMPLAINT_TYPES.has(complaintType)) {
     return { ok: false, error: "Invalid complaint category." };
   }
-  if (!subject) return { ok: false, error: "Subject is required." };
-  if (!detailedDescription) {
-    return { ok: false, error: "Detailed description is required." };
+  if (!subject || subject.length > 220) {
+    return { ok: false, error: "Subject is required (max 220 characters)." };
+  }
+  if (!detailedDescription || detailedDescription.length > 4000) {
+    return { ok: false, error: "Detailed description is required (max 4000 characters)." };
+  }
+  if (
+    attachmentDataUrl &&
+    (attachmentDataUrl.length > 2_200_000 ||
+      !/^data:(image\/(jpeg|jpg|png|webp|gif)|application\/pdf|text\/plain);base64,[A-Za-z0-9+/=]+$/i.test(
+        attachmentDataUrl,
+      ))
+  ) {
+    return { ok: false, error: "Attachment file type or size is invalid (max 1.5 MB)." };
   }
 
   return {
@@ -215,6 +318,7 @@ export function validateComplaintPayload(
       subject,
       detailedDescription,
       attachmentName,
+      attachmentDataUrl,
     },
   };
 }
@@ -231,20 +335,82 @@ export function validateGalleryPayload(
   const thumbnail = asTrimmedString(raw.thumbnail) || src;
   const date = asTrimmedString(raw.date) || "Dec 2026";
   const description = asTrimmedString(raw.description);
+  const rawRegion = asTrimmedString(raw.region) as PortalRegion;
+  const region: PortalRegion = REGIONS.has(rawRegion) ? rawRegion : "central";
 
-  if (!title) return { ok: false, error: "Title is required." };
-  if (!src) return { ok: false, error: "Media source URL is required." };
+  if (!title || title.length > 200) {
+    return { ok: false, error: "Title is required." };
+  }
+  if (!src || !isSafePortalUrl(src, { allowDataImage: true })) {
+    return { ok: false, error: "A valid media source URL is required." };
+  }
+  if (!isSafePortalUrl(thumbnail, { allowDataImage: true })) {
+    return { ok: false, error: "Invalid thumbnail URL." };
+  }
 
   return {
     ok: true,
     data: {
       title,
-      category,
+      category: type === "video" ? "Videos" : category,
       type,
       src,
       thumbnail,
       date,
       description,
+      region,
     },
   };
+}
+
+const ARRAY_CMS_SECTIONS = new Set<CmsSectionKey>([
+  "newsArticles",
+  "governmentSchemes",
+  "regionalInitiatives",
+  "tickerHeadlines",
+  "heroSlides",
+  "keyLeaders",
+  "districtPresidents",
+  "coreActivities",
+  "knowledgeCentre",
+  "googleForms",
+  "ads",
+]);
+
+function hasUnsafeUrlsInValue(val: unknown, depth = 0): boolean {
+  if (depth > 8 || val == null) return false;
+  if (typeof val === "string") {
+    return /^\s*(javascript|vbscript):/i.test(val) || /^\s*data:text\/html/i.test(val);
+  }
+  if (Array.isArray(val)) {
+    return val.some((item) => hasUnsafeUrlsInValue(item, depth + 1));
+  }
+  if (typeof val === "object") {
+    return Object.values(val as Record<string, unknown>).some((v) =>
+      hasUnsafeUrlsInValue(v, depth + 1),
+    );
+  }
+  return false;
+}
+
+export function validateCmsSectionPayload(
+  section: CmsSectionKey,
+  data: unknown,
+): { ok: true } | { ok: false; error: string } {
+  if (data === null || data === undefined) {
+    return { ok: false, error: "Payload data is required." };
+  }
+  if (hasUnsafeUrlsInValue(data)) {
+    return { ok: false, error: "Payload contains an unsafe URL scheme." };
+  }
+  if (ARRAY_CMS_SECTIONS.has(section)) {
+    if (!Array.isArray(data)) {
+      return { ok: false, error: `Section '${section}' must be an array.` };
+    }
+    return { ok: true };
+  }
+  if (typeof data !== "object" || Array.isArray(data)) {
+    return { ok: false, error: `Section '${section}' must be an object.` };
+  }
+  return { ok: true };
 }

@@ -1,5 +1,5 @@
 import { jsonError, jsonOk } from "@/lib/server/http";
-import { findMemberByVerifyId, maskAadhaar } from "@/lib/server/repositories";
+import { findMemberByVerifyId, toPublicVerifiedMember } from "@/lib/server/repositories";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,7 +9,12 @@ export async function GET(
   { params }: { params: Promise<{ memberId: string }> },
 ) {
   const { memberId } = await params;
-  const decodedId = decodeURIComponent(memberId || "");
+  let decodedId = "";
+  try {
+    decodedId = decodeURIComponent(memberId || "");
+  } catch {
+    return jsonError("Invalid Member ID format.", 400);
+  }
   if (!decodedId.trim()) {
     return jsonError("Member ID is required.", 400);
   }
@@ -21,9 +26,6 @@ export async function GET(
 
   return jsonOk({
     verified: member.status === "approved",
-    member: {
-      ...member,
-      aadhaarNumber: maskAadhaar(member.aadhaarNumber),
-    },
+    member: toPublicVerifiedMember(member),
   });
 }

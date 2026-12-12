@@ -102,6 +102,41 @@ const COMMON_TELUGU_WORDS: Record<string, string> = {
   district: "జిల్లా",
   sri: "శ్రీ",
   smt: "శ్రీమతి",
+  mr: "శ్రీ",
+  mrs: "శ్రీమతి",
+  ms: "కుమారి",
+  dr: "డా",
+  kumari: "కుమారి",
+  garu: "గారు",
+};
+
+const INITIAL_LETTER_TELUGU: Record<string, string> = {
+  a: "ఎ",
+  b: "బి",
+  c: "సి",
+  d: "డి",
+  e: "ఇ",
+  f: "ఎఫ్",
+  g: "జి",
+  h: "హెచ్",
+  i: "ఐ",
+  j: "జె",
+  k: "కె",
+  l: "ఎల్",
+  m: "ఎం",
+  n: "ఎన్",
+  o: "ఒ",
+  p: "పి",
+  q: "క్యూ",
+  r: "ఆర్",
+  s: "ఎస్",
+  t: "టి",
+  u: "యు",
+  v: "వి",
+  w: "డబ్ల్యూ",
+  x: "ఎక్స్",
+  y: "వై",
+  z: "జెడ్",
 };
 
 const INDEPENDENT_VOWELS: Array<[string, string]> = [
@@ -213,7 +248,7 @@ function transliterateWord(rawWord: string): string {
         i + cLatin.length < lower.length
       ) {
         const nextCons = matchToken(lower, i + cLatin.length, CONSONANTS);
-        if (nextCons && !out.endsWith(VIRAMA)) {
+        if (nextCons && !out.endsWith(VIRAMA) && !nextCons[0].startsWith(cLatin)) {
           out += ANUSVARA;
           i += cLatin.length;
           continue;
@@ -259,7 +294,10 @@ export function hasLatinLetters(text: string): boolean {
  */
 export function transliterateToTelugu(text: string): string {
   if (!text || !hasLatinLetters(text)) return text;
-  return text.replace(/[A-Za-z]+/g, (word) => transliterateWord(word));
+  const withInitials = text.replace(/\b([A-Za-z])\s*\./g, (_, letter: string) => {
+    return `${INITIAL_LETTER_TELUGU[letter.toLowerCase()] ?? letter}.`;
+  });
+  return withInitials.replace(/[A-Za-z]+/g, (word) => transliterateWord(word));
 }
 
 /**
@@ -268,7 +306,13 @@ export function transliterateToTelugu(text: string): string {
  */
 export function convertCompletedWordsToTelugu(text: string): string {
   if (!text || !hasLatinLetters(text)) return text;
-  return text.replace(/([A-Za-z]+)([\s,.;:/-]+)/g, (_, word: string, sep: string) => {
-    return `${transliterateWord(word)}${sep}`;
+  const withInitials = text.replace(/\b([A-Za-z])\s*\./g, (_, letter: string) => {
+    return `${INITIAL_LETTER_TELUGU[letter.toLowerCase()] ?? letter}.`;
   });
+  return withInitials.replace(
+    /([A-Za-z]+)([\s,.;:/!?()+'"-]+)/g,
+    (_, word: string, sep: string) => {
+      return `${transliterateWord(word)}${sep}`;
+    },
+  );
 }

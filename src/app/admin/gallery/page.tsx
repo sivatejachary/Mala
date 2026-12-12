@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Edit3, Plus, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/sites/malamahanadu/AdminShell";
 import { AdminMediaUploader } from "@/components/sites/malamahanadu/AdminMediaUploader";
@@ -13,30 +13,48 @@ import {
   useLocale,
 } from "@/lib/malamahanadu-store";
 import { getUiCopy, localizeGalleryItem } from "@/lib/malamahanadu-i18n";
-import type { GalleryMediaItem } from "@/types/malamahanadu";
+import type { GalleryMediaItem, PortalRegion } from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
 
 export default function AdminGalleryPage() {
   const locale = useLocale();
-  const t = getUiCopy(locale).admin;
-  const gCopy = getUiCopy(locale).gallery;
-  const items = useGalleryItems().map((item) => localizeGalleryItem(item, locale));
+  const ui = getUiCopy(locale);
+  const t = ui.admin;
+  const gCopy = ui.gallery;
+  const rawItems = useGalleryItems();
+  const items = rawItems.map((item) => localizeGalleryItem(item, locale));
   const [tab, setTab] = useState<"__ALL__" | "image" | "video">("__ALL__");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<GalleryMediaItem["category"]>("Rallies");
   const [type, setType] = useState<GalleryMediaItem["type"]>("image");
+  const [region, setRegion] = useState<PortalRegion>("central");
+  const [date, setDate] = useState("");
   const [src, setSrc] = useState<string>(SITE_ASSETS.gathering1);
   const [thumbnail, setThumbnail] = useState<string>("");
   const [description, setDescription] = useState("");
 
+  useEffect(() => {
+    if (!modalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [modalOpen]);
+
   const openAddModal = () => {
+    setActionError("");
     setEditingId(null);
     setTitle("");
     setCategory("Rallies");
     setType("image");
+    setRegion("central");
+    setDate(locale === "en" ? "Dec 2026" : "డిసెంబర్ 2026");
     setSrc(SITE_ASSETS.gathering1);
     setThumbnail("");
     setDescription("");
@@ -44,10 +62,14 @@ export default function AdminGalleryPage() {
   };
 
   const openEditModal = (item: GalleryMediaItem) => {
+    setActionError("");
+    const canonical = localizeGalleryItem(item, "en");
     setEditingId(item.id);
     setTitle(item.title);
-    setCategory(item.category);
+    setCategory(canonical.category);
     setType(item.type);
+    setRegion(item.region ?? "central");
+    setDate(item.date);
     setSrc(item.src);
     setThumbnail(item.thumbnail);
     setDescription(item.description);
@@ -57,33 +79,69 @@ export default function AdminGalleryPage() {
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+    setActionError("");
+    setSaving(true);
     const cleanSrc = src.trim() || SITE_ASSETS.gathering1;
     const cleanThumb =
       type === "image"
         ? cleanSrc
         : thumbnail.trim() || SITE_ASSETS.gathering2;
-    const payload = {
+    const payload: Omit<GalleryMediaItem, "id"> = {
       title: title.trim(),
-      category: type === "video" ? "Videos" : category,
+      category: type === "video" && category === "Rallies" ? "Videos" : category,
       type,
+      region,
       src: cleanSrc,
       thumbnail: cleanThumb,
-      date: locale === "en" ? "Dec 2026" : "డిసెంబర్ 2026",
+      date: date.trim() || (locale === "en" ? "Dec 2026" : "డిసెంబర్ 2026"),
       description:
         description.trim() ||
         (locale === "en"
           ? "Mala Mahanadu public program details."
           : "మాల మహానాడు ప్రజా కార్యక్రమ వివరాలు."),
     };
-    if (editingId) {
-      await updateGalleryItemRecord(editingId, payload);
-    } else {
-      await addGalleryItem(payload);
+    try {
+      if (editingId) {
+        await updateGalleryItemRecord(editingId, payload);
+      } else {
+        await addGalleryItem(payload);
+      }
+      setModalOpen(false);
+      setEditingId(null);
+      setTitle("");
+      setDescription("");
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : locale === "en"
+            ? "Could not save gallery item."
+            : "గ్యాలరీ అంశాన్ని సేవ్ చేయలేకపోయాము.",
+      );
+    } finally {
+      setSaving(false);
     }
-    setModalOpen(false);
-    setEditingId(null);
-    setTitle("");
-    setDescription("");
+  };
+
+  const handleDelete = async (item: GalleryMediaItem) => {
+    const confirmed = window.confirm(
+      locale === "en"
+        ? `Delete gallery item "${item.title}"?`
+        : `"${item.title}" గ్యాలరీ అంశాన్ని తొలగించాలా?`,
+    );
+    if (!confirmed) return;
+    setActionError("");
+    try {
+      await deleteGalleryItem(item.id);
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : locale === "en"
+            ? "Could not delete gallery item."
+            : "గ్యాలరీ అంశాన్ని తొలగించలేకపోయాము.",
+      );
+    }
   };
 
   const filtered = items.filter((i) => {
@@ -132,6 +190,12 @@ export default function AdminGalleryPage() {
           </button>
         </div>
 
+        {actionError && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-bold text-[#d71920]">
+            {actionError}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.length === 0 ? (
             <div className="col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
@@ -149,6 +213,8 @@ export default function AdminGalleryPage() {
                   <img
                     src={item.thumbnail}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-44 object-cover bg-slate-100"
                   />
                   <div className="p-4 space-y-1">
@@ -174,7 +240,7 @@ export default function AdminGalleryPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => deleteGalleryItem(item.id)}
+                    onClick={() => void handleDelete(item)}
                     className="inline-flex items-center gap-1 rounded bg-[#d71920] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
                   >
                     <Trash2 className="size-3.5" />
@@ -188,8 +254,16 @@ export default function AdminGalleryPage() {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl my-8">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl my-8"
+          >
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {editingId
@@ -263,6 +337,36 @@ export default function AdminGalleryPage() {
                   </select>
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold mb-1">
+                    {locale === "en" ? "Region" : "రాష్ట్రం"}
+                  </label>
+                  <select
+                    value={region}
+                    onChange={(e) => setRegion(e.target.value as PortalRegion)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+                  >
+                    {ui.regionSwitcher.options.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">
+                    {locale === "en" ? "Date Label" : "తేదీ"}
+                  </label>
+                  <input
+                    type="text"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    placeholder={locale === "en" ? "Dec 2026" : "డిసెంబర్ 2026"}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
+              </div>
               <AdminMediaUploader
                 label={
                   locale === "en"
@@ -303,7 +407,8 @@ export default function AdminGalleryPage() {
               </div>
               <button
                 type="submit"
-                className="w-full rounded-lg bg-[#0747a6] py-2.5 text-sm font-bold text-white cursor-pointer"
+                disabled={saving}
+                className="w-full rounded-lg bg-[#0747a6] disabled:opacity-60 py-2.5 text-sm font-bold text-white cursor-pointer"
               >
                 {t.saveBtn}
               </button>

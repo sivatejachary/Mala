@@ -10,35 +10,67 @@ import type {
 } from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
 
+function sanitizePortalHref(rawUrl: string): {
+  safeHref: string;
+  isExternal: boolean;
+} {
+  const cleaned = rawUrl.trim();
+  if (!cleaned) return { safeHref: "/", isExternal: false };
+  if (/^(javascript|data|vbscript):/i.test(cleaned)) {
+    return { safeHref: "/", isExternal: false };
+  }
+  const normalized = /^www\./i.test(cleaned) ? `https://${cleaned}` : cleaned;
+  const isExternal = /^https?:\/\//i.test(normalized);
+  if (isExternal) {
+    return { safeHref: normalized, isExternal: true };
+  }
+  return {
+    safeHref: normalized.startsWith("/") ? normalized : `/${normalized}`,
+    isExternal: false,
+  };
+}
+
 function normalizeGoogleFormEmbedUrl(rawUrl: string): {
   canEmbed: boolean;
   embedUrl: string;
   openUrl: string;
 } {
   const cleaned = rawUrl.trim();
-  if (!cleaned) {
+  if (!cleaned || /^(javascript|data|vbscript):/i.test(cleaned)) {
     return { canEmbed: false, embedUrl: "", openUrl: "" };
   }
 
+  const normalizedUrl = /^www\./i.test(cleaned)
+    ? `https://${cleaned}`
+    : cleaned;
+
   try {
-    const parsed = new URL(cleaned);
+    const parsed = new URL(normalizedUrl);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return { canEmbed: false, embedUrl: "", openUrl: "" };
+    }
+
     const isDocsForm =
       parsed.hostname.includes("docs.google.com") &&
       parsed.pathname.includes("/forms/");
 
     if (isDocsForm) {
-      const embedParsed = new URL(cleaned);
+      const viewParsed = new URL(normalizedUrl);
+      viewParsed.pathname = viewParsed.pathname.replace(/\/edit\/?$/i, "/viewform");
+      const openUrl = viewParsed.toString();
+
+      const embedParsed = new URL(openUrl);
       embedParsed.searchParams.set("embedded", "true");
       return {
         canEmbed: true,
         embedUrl: embedParsed.toString(),
-        openUrl: cleaned,
+        openUrl,
       };
     }
 
-    return { canEmbed: false, embedUrl: "", openUrl: cleaned };
+    return { canEmbed: false, embedUrl: "", openUrl: normalizedUrl };
   } catch {
-    return { canEmbed: false, embedUrl: "", openUrl: cleaned };
+    return { canEmbed: false, embedUrl: "", openUrl: "" };
   }
 }
 
@@ -68,14 +100,15 @@ export function AdBannerFeedSection({
         )}
       >
         {ads.map((ad) => {
-          const isExternal = /^https?:\/\//i.test(ad.linkUrl);
-          const targetHref = ad.linkUrl || "/";
+          const { safeHref: targetHref, isExternal } = sanitizePortalHref(ad.linkUrl);
           const cardContent = (
             <div className="group rounded-xl border border-amber-300 bg-gradient-to-r from-[#fffdf6] via-white to-[#e5f0ff]/40 p-3 sm:p-4 shadow-sm hover:border-[#0747a6] hover:shadow-md transition-all flex flex-col sm:flex-row items-center gap-4">
               {ad.imageUrl && (
                 <img
                   src={ad.imageUrl}
                   alt={ad.headline}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full sm:w-56 h-28 sm:h-24 rounded-lg object-cover bg-slate-100 shrink-0"
                 />
               )}

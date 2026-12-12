@@ -142,42 +142,60 @@ export const PRIMARY_NAV_EN: NavMenuItem[] = [
   { label: "Admin", href: "/admin-login" },
 ];
 
-export const TICKER_HEADLINES_EN: { id: string; label: string; href: string }[] = [
+export const TICKER_HEADLINES_EN: {
+  id: string;
+  label: string;
+  href: string;
+  region: "central" | "telangana" | "andhra_pradesh";
+}[] = [
   {
     id: "maha-dharna-ticker",
     label:
       "SEVERE INJUSTICE IN MALA ROSTER ALLOCATION! Where Are Job Opportunities? Where Is Equal Share in Education? Allocate 2 Points to Malas in First 20 Roster Points! — Mala Maha Dharna (Dec 27, 2026 | Indira Park, Hyderabad)",
     href: "/#news-bulletins",
+    region: "telangana",
   },
   {
     id: "maha-dharna-roster-ticker-2",
     label:
       "ROSTER TRUTH: Point 7 Gr-I | Pts 2 & 16 Gr-II | Point 22 Gr-III — ZERO Opportunities in First 20! We Want Our Share – Justice for Our Rights!",
     href: "/#social-campaign-kit",
+    region: "telangana",
+  },
+  {
+    id: "ap-mobilization-ticker",
+    label:
+      "Andhra Pradesh Coastal & Rayalaseema Conclave: Digital Membership Enrollment, Overseas Scholarship Support & Village Committee Strengthening",
+    href: "/#news-bulletins",
+    region: "andhra_pradesh",
   },
   {
     id: "simha-garjana-ticker",
     label:
       "\"Malala Simha Garjana\" Poster Unveiled at Tank Bund Ambedkar Statue by National President G. Chennaiah Ahead of Secunderabad Parade Ground Sabha",
     href: "/#news-bulletins",
+    region: "telangana",
   },
   {
     id: "adilabad-ticker",
     label:
       "\"Mala Community Must Prepare for Another Movement\" — MLA Dr. Vivek Venkataswamy & G. Chennaiah Address Joint Adilabad District Conclave",
     href: "/#news-bulletins",
+    region: "telangana",
   },
   {
     id: "jntuh-ticker",
     label:
       "JNTUH Non-Teaching SC Mala Employees Felicitated G. Chennaiah & State General Secretary Manda Ranjith Kumar After Grievance Assurance",
     href: "/#news-bulletins",
+    region: "telangana",
   },
   {
     id: "ddp-t1",
     label:
       "Mala Community Data & Development Digital Platform — 3-Month Aadhaar-Verified Drive Across TG & AP & 24/7 Support Desk",
     href: "/#digital-movement",
+    region: "central",
   },
 ];
 
@@ -188,7 +206,7 @@ export const HERO_SLIDES_EN: HeroSlideItem[] = [
       "Severe Injustice to Malas in Roster Allocation! Allocate 2 Points in First 20 Roster Points! — Mala Maha Dharna (Dec 27, 2026)",
     image: "/sites/malamahanadu/hero-banner-en-roster-campaign.png",
     href: "/#news-bulletins",
-    region: "central",
+    region: "telangana",
   },
   {
     id: "banner-maha-dharna",
@@ -196,7 +214,7 @@ export const HERO_SLIDES_EN: HeroSlideItem[] = [
       "Maha Dharna (Dec 27, 2026 | Indira Park, Hyderabad) — Correct the Injustice Done to Malas in Roster Point Allocation! Allocate 2 Points in First 20 Roster Points!",
     image: "/sites/malamahanadu/hero-banner-en-maha-dharna.png",
     href: "/#news-bulletins",
-    region: "central",
+    region: "telangana",
   },
   {
     id: "banner-maha-dharna-demands",
@@ -204,7 +222,7 @@ export const HERO_SLIDES_EN: HeroSlideItem[] = [
       "We Demand Our Rights… We Reject Injustice! — 5 Key Demands & Dec 27 Indira Park Maha Dharna Call",
     image: "/sites/malamahanadu/hero-banner-en-demands-campaign.png",
     href: "/#social-campaign-kit",
-    region: "central",
+    region: "telangana",
   },
   {
     id: "banner-1",
@@ -273,7 +291,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     ],
     author: "G. Chennaiah & Dr. Ranjith Kumar Manda • Mala Mahanadu",
     featured: true,
-    region: "central",
+    region: "telangana",
   },
   {
     id: "maha-dharna-demands-charter-2026",
@@ -442,7 +460,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
       "Families across Andhra Pradesh can submit education, employment, agriculture, or medical requests online and track real-time action privately.",
     ],
     author: "Andhra Pradesh Mala Mahanadu Unit",
-    featured: false,
+    featured: true,
     region: "andhra_pradesh",
   },
 ];

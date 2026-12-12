@@ -28,7 +28,11 @@ import {
 
 export default function AdminDashboardPage() {
   const locale = useLocale();
-  const t = getUiCopy(locale).admin;
+  const ui = getUiCopy(locale);
+  const t = ui.admin;
+  const categoryLabels = new Map(
+    ui.complaints.categories.map((cat) => [cat.value, cat.label]),
+  );
   const members = useMembers().map((m) => localizeMemberRecord(m, locale));
   const donations = useDonations();
   const complaints = useComplaints().map((c) => localizeComplaintRecord(c, locale));
@@ -175,22 +179,30 @@ export default function AdminDashboardPage() {
               </Link>
             </div>
             <div className="divide-y divide-slate-100">
-              {members.slice(0, 5).map((m) => (
-                <div
-                  key={m.id}
-                  className="py-2.5 flex items-center justify-between text-sm"
-                >
-                  <div>
-                    <p className="font-bold text-[#1a232c]">{m.fullName}</p>
-                    <p className="text-xs text-slate-500">
-                      {m.memberId} • {m.district}
-                    </p>
+              {members.length === 0 ? (
+                <p className="py-6 text-center text-xs font-medium text-slate-500">
+                  {locale === "en"
+                    ? "No membership applications recorded yet."
+                    : "ఇంకా సభ్యత్వ దరఖాస్తులు నమోదు కాలేదు."}
+                </p>
+              ) : (
+                members.slice(0, 5).map((m) => (
+                  <div
+                    key={m.id}
+                    className="py-2.5 flex items-center justify-between text-sm"
+                  >
+                    <div>
+                      <p className="font-bold text-[#1a232c]">{m.fullName}</p>
+                      <p className="text-xs text-slate-500">
+                        {m.memberId} • {m.district}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-[#0747a6]">
+                      {formatMemberStatus(m.status, locale)}
+                    </span>
                   </div>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-[#0747a6]">
-                    {formatMemberStatus(m.status, locale)}
-                  </span>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
 
@@ -207,24 +219,33 @@ export default function AdminDashboardPage() {
               </Link>
             </div>
             <div className="divide-y divide-slate-100">
-              {complaints.slice(0, 3).map((c) => (
-                <div
-                  key={c.id}
-                  className="py-2.5 flex items-center justify-between text-sm"
-                >
-                  <div className="min-w-0 pr-3">
-                    <p className="font-bold text-[#1a232c] truncate">
-                      {c.subject}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {c.referenceId} • {c.complaintType}
-                    </p>
+              {complaints.length === 0 ? (
+                <p className="py-6 text-center text-xs font-medium text-slate-500">
+                  {locale === "en"
+                    ? "No complaints recorded yet."
+                    : "ఇంకా ఫిర్యాదులు నమోదు కాలేదు."}
+                </p>
+              ) : (
+                complaints.slice(0, 3).map((c) => (
+                  <div
+                    key={c.id}
+                    className="py-2.5 flex items-center justify-between text-sm"
+                  >
+                    <div className="min-w-0 pr-3">
+                      <p className="font-bold text-[#1a232c] truncate">
+                        {c.subject}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {c.referenceId} •{" "}
+                        {categoryLabels.get(c.complaintType) ?? c.complaintType}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 shrink-0">
+                      {formatComplaintStatus(c.status, locale)}
+                    </span>
                   </div>
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 shrink-0">
-                    {formatComplaintStatus(c.status, locale)}
-                  </span>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </div>

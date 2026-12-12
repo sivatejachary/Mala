@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 interface ListEditorCommonProps {
   locale: PortalLocale;
   saving: boolean;
-  onSaveSection: <T>(section: CmsSectionKey, nextData: T, msg: string) => Promise<void>;
+  onSaveSection: <T>(section: CmsSectionKey, nextData: T, msg: string) => Promise<boolean>;
   onResetSection: (section: CmsSectionKey, msg: string) => Promise<void>;
 }
 
@@ -83,6 +83,15 @@ export function NewsArticlesEditor({
   const [editing, setEditing] = useState<NewsArticle | null>(null);
   const [isNew, setIsNew] = useState(false);
 
+  useEffect(() => {
+    if (!editing) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditing(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [editing]);
+
   const openNew = () => {
     setIsNew(true);
     setEditing({
@@ -116,15 +125,24 @@ export function NewsArticlesEditor({
     const next = isNew
       ? [cleaned, ...items]
       : items.map((x) => (x.id === cleaned.id ? cleaned : x));
-    await onSaveSection(
+    const ok = await onSaveSection(
       "newsArticles",
       next,
       locale === "en" ? "News post saved!" : "వార్తా పోస్ట్ సేవ్ చేయబడింది!",
     );
-    setEditing(null);
+    if (ok) setEditing(null);
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: string, title: string) => {
+    if (
+      !window.confirm(
+        locale === "en"
+          ? `Delete news post "${title}"?`
+          : `"${title}" వార్తా పోస్ట్‌ను తొలగించాలా?`,
+      )
+    ) {
+      return;
+    }
     const next = items.filter((x) => x.id !== id);
     await onSaveSection(
       "newsArticles",
@@ -160,15 +178,23 @@ export function NewsArticlesEditor({
           <button
             type="button"
             disabled={saving}
-            onClick={() =>
-              onResetSection(
-                "newsArticles",
-                locale === "en"
-                  ? "News posts reset to defaults."
-                  : "వార్తలు డిఫాల్ట్‌కు మార్చబడ్డాయి.",
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            onClick={() => {
+              if (
+                window.confirm(
+                  locale === "en"
+                    ? "Reset all news posts to default?"
+                    : "అన్ని వార్తలను డిఫాల్ట్‌కు మార్చాలా?",
+                )
+              ) {
+                void onResetSection(
+                  "newsArticles",
+                  locale === "en"
+                    ? "News posts reset to defaults."
+                    : "వార్తలు డిఫాల్ట్‌కు మార్చబడ్డాయి.",
+                );
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 disabled:opacity-60 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             <RotateCcw className="size-3.5" />
             <span>{locale === "en" ? "Reset" : "డిఫాల్ట్"}</span>
@@ -250,8 +276,8 @@ export function NewsArticlesEditor({
               <button
                 type="button"
                 disabled={saving}
-                onClick={() => handleDelete(article.id)}
-                className="inline-flex items-center gap-1 rounded bg-[#d71920] px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+                onClick={() => void handleDelete(article.id, article.title)}
+                className="inline-flex items-center gap-1 rounded bg-[#d71920] disabled:opacity-60 px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer"
               >
                 <Trash2 className="size-3.5" />
                 <span>{locale === "en" ? "Delete" : "తొలగించు"}</span>
@@ -262,8 +288,16 @@ export function NewsArticlesEditor({
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-2xl bg-white overflow-hidden shadow-2xl my-8">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditing(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-2xl bg-white overflow-hidden shadow-2xl my-8"
+          >
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {isNew
@@ -449,6 +483,15 @@ export function SchemesEditor({
   const [editing, setEditing] = useState<GovernmentSchemeItem | null>(null);
   const [isNew, setIsNew] = useState(false);
 
+  useEffect(() => {
+    if (!editing) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditing(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [editing]);
+
   const openNew = () => {
     setIsNew(true);
     setEditing({
@@ -483,12 +526,12 @@ export function SchemesEditor({
     const next = isNew
       ? [cleaned, ...items]
       : items.map((x) => (x.id === cleaned.id ? cleaned : x));
-    await onSaveSection(
+    const ok = await onSaveSection(
       "governmentSchemes",
       next,
       locale === "en" ? "Government scheme saved!" : "ప్రభుత్వ పథకం సేవ్ చేయబడింది!",
     );
-    setEditing(null);
+    if (ok) setEditing(null);
   };
 
   return (
@@ -510,13 +553,21 @@ export function SchemesEditor({
           <button
             type="button"
             disabled={saving}
-            onClick={() =>
-              onResetSection(
-                "governmentSchemes",
-                locale === "en" ? "Schemes reset." : "పథకాలు డిఫాల్ట్‌కు మారాయి.",
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
+            onClick={() => {
+              if (
+                window.confirm(
+                  locale === "en"
+                    ? "Reset all welfare schemes to default?"
+                    : "ప్రభుత్వ పథకాలను డిఫాల్ట్‌కు మార్చాలా?",
+                )
+              ) {
+                void onResetSection(
+                  "governmentSchemes",
+                  locale === "en" ? "Schemes reset." : "పథకాలు డిఫాల్ట్‌కు మారాయి.",
+                );
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 disabled:opacity-60 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
           >
             <RotateCcw className="size-3.5" />
             <span>{locale === "en" ? "Reset" : "డిఫాల్ట్"}</span>
@@ -570,14 +621,22 @@ export function SchemesEditor({
               <button
                 type="button"
                 disabled={saving}
-                onClick={() =>
-                  onSaveSection(
-                    "governmentSchemes",
-                    items.filter((x) => x.id !== scheme.id),
-                    locale === "en" ? "Scheme deleted." : "పథకం తొలగించబడింది.",
-                  )
-                }
-                className="inline-flex items-center gap-1 rounded bg-[#d71920] px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      locale === "en"
+                        ? `Delete scheme "${scheme.headline}"?`
+                        : `"${scheme.headline}" పథకాన్ని తొలగించాలా?`,
+                    )
+                  ) {
+                    void onSaveSection(
+                      "governmentSchemes",
+                      items.filter((x) => x.id !== scheme.id),
+                      locale === "en" ? "Scheme deleted." : "పథకం తొలగించబడింది.",
+                    );
+                  }
+                }}
+                className="inline-flex items-center gap-1 rounded bg-[#d71920] disabled:opacity-60 px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer"
               >
                 <Trash2 className="size-3.5" />
                 <span>{locale === "en" ? "Delete" : "తొలగించు"}</span>
@@ -588,8 +647,16 @@ export function SchemesEditor({
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-2xl bg-white overflow-hidden shadow-2xl my-8">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditing(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-2xl bg-white overflow-hidden shadow-2xl my-8"
+          >
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {isNew
@@ -608,19 +675,34 @@ export function SchemesEditor({
               onSubmit={handleSave}
               className="p-5 space-y-3.5 max-h-[80vh] overflow-y-auto text-xs sm:text-sm"
             >
-              <div>
-                <label className="block text-xs font-bold mb-1">
-                  {locale === "en" ? "Scheme Headline *" : "పథకం శీర్షిక *"}
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editing.headline}
-                  onChange={(e) =>
-                    setEditing({ ...editing, headline: e.target.value })
-                  }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-xs font-bold mb-1">
+                    {locale === "en" ? "Prefix Label" : "ప్రారంభ లేబుల్"}
+                  </label>
+                  <input
+                    type="text"
+                    value={editing.prefix}
+                    onChange={(e) =>
+                      setEditing({ ...editing, prefix: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
+                <div className="sm:col-span-3">
+                  <label className="block text-xs font-bold mb-1">
+                    {locale === "en" ? "Scheme Headline *" : "పథకం శీర్షిక *"}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editing.headline}
+                    onChange={(e) =>
+                      setEditing({ ...editing, headline: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
@@ -807,6 +889,15 @@ export function InitiativesEditor({
   const [editing, setEditing] = useState<RegionalInitiativeItem | null>(null);
   const [isNew, setIsNew] = useState(false);
 
+  useEffect(() => {
+    if (!editing) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditing(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [editing]);
+
   const openNew = () => {
     setIsNew(true);
     setEditing({
@@ -830,12 +921,12 @@ export function InitiativesEditor({
     const next = isNew
       ? [cleaned, ...items]
       : items.map((x) => (x.id === cleaned.id ? cleaned : x));
-    await onSaveSection(
+    const ok = await onSaveSection(
       "regionalInitiatives",
       next,
       locale === "en" ? "Initiative saved!" : "కార్యక్రమం సేవ్ చేయబడింది!",
     );
-    setEditing(null);
+    if (ok) setEditing(null);
   };
 
   return (
@@ -852,13 +943,21 @@ export function InitiativesEditor({
           <button
             type="button"
             disabled={saving}
-            onClick={() =>
-              onResetSection(
-                "regionalInitiatives",
-                locale === "en" ? "Initiatives reset." : "కార్యక్రమాలు డిఫాల్ట్‌కు మారాయి.",
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
+            onClick={() => {
+              if (
+                window.confirm(
+                  locale === "en"
+                    ? "Reset programs and events to default?"
+                    : "కార్యక్రమాలను డిఫాల్ట్‌కు మార్చాలా?",
+                )
+              ) {
+                void onResetSection(
+                  "regionalInitiatives",
+                  locale === "en" ? "Initiatives reset." : "కార్యక్రమాలు డిఫాల్ట్‌కు మారాయి.",
+                );
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 disabled:opacity-60 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
           >
             <RotateCcw className="size-3.5" />
             <span>{locale === "en" ? "Reset" : "డిఫాల్ట్"}</span>
@@ -909,14 +1008,22 @@ export function InitiativesEditor({
               <button
                 type="button"
                 disabled={saving}
-                onClick={() =>
-                  onSaveSection(
-                    "regionalInitiatives",
-                    items.filter((x) => x.id !== item.id),
-                    locale === "en" ? "Initiative deleted." : "కార్యక్రమం తొలగించబడింది.",
-                  )
-                }
-                className="inline-flex items-center gap-1 rounded bg-[#d71920] px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      locale === "en"
+                        ? `Delete program "${item.title}"?`
+                        : `"${item.title}" కార్యక్రమాన్ని తొలగించాలా?`,
+                    )
+                  ) {
+                    void onSaveSection(
+                      "regionalInitiatives",
+                      items.filter((x) => x.id !== item.id),
+                      locale === "en" ? "Initiative deleted." : "కార్యక్రమం తొలగించబడింది.",
+                    );
+                  }
+                }}
+                className="inline-flex items-center gap-1 rounded bg-[#d71920] disabled:opacity-60 px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer"
               >
                 <Trash2 className="size-3.5" />
                 <span>{locale === "en" ? "Delete" : "తొలగించు"}</span>
@@ -927,8 +1034,16 @@ export function InitiativesEditor({
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-2xl bg-white overflow-hidden shadow-2xl my-8">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditing(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl rounded-2xl bg-white overflow-hidden shadow-2xl my-8"
+          >
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {isNew
@@ -1090,6 +1205,16 @@ export function BannersAndTickerEditor({
 
   const [newTickerLabel, setNewTickerLabel] = useState("");
   const [newTickerHref, setNewTickerHref] = useState("/#news-bulletins");
+  const [newTickerRegion, setNewTickerRegion] = useState<PortalRegion>("central");
+
+  useEffect(() => {
+    if (!editingBanner) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditingBanner(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [editingBanner]);
 
   const handleSaveBanner = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1099,12 +1224,12 @@ export function BannersAndTickerEditor({
     const next = isNewBanner
       ? [editingBanner, ...heroSlides]
       : heroSlides.map((b) => (b.id === editingBanner.id ? editingBanner : b));
-    await onSaveSection(
+    const ok = await onSaveSection(
       "heroSlides",
       next,
       locale === "en" ? "Hero banner saved!" : "బ్యానర్ సేవ్ చేయబడింది!",
     );
-    setEditingBanner(null);
+    if (ok) setEditingBanner(null);
   };
 
   const handleAddTicker = async (e: React.FormEvent) => {
@@ -1115,15 +1240,16 @@ export function BannersAndTickerEditor({
         id: `t-${Date.now()}`,
         label: newTickerLabel.trim(),
         href: newTickerHref.trim() || "/#news-bulletins",
+        region: newTickerRegion,
       },
       ...tickerHeadlines,
     ];
-    await onSaveSection(
+    const ok = await onSaveSection(
       "tickerHeadlines",
       next,
       locale === "en" ? "Ticker announcement added!" : "తాజా వార్త జోడించబడింది!",
     );
-    setNewTickerLabel("");
+    if (ok) setNewTickerLabel("");
   };
 
   return (
@@ -1139,13 +1265,22 @@ export function BannersAndTickerEditor({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() =>
-                onResetSection(
-                  "heroSlides",
-                  locale === "en" ? "Banners reset." : "బ్యానర్లు డిఫాల్ట్‌కు మారాయి.",
-                )
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
+              disabled={saving}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    locale === "en"
+                      ? "Reset hero banners to default?"
+                      : "బ్యానర్లను డిఫాల్ట్‌కు మార్చాలా?",
+                  )
+                ) {
+                  void onResetSection(
+                    "heroSlides",
+                    locale === "en" ? "Banners reset." : "బ్యానర్లు డిఫాల్ట్‌కు మారాయి.",
+                  );
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 disabled:opacity-60 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
             >
               <RotateCcw className="size-3.5" />
               <span>{locale === "en" ? "Reset" : "డిఫాల్ట్"}</span>
@@ -1204,14 +1339,22 @@ export function BannersAndTickerEditor({
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() =>
-                      onSaveSection(
-                        "heroSlides",
-                        heroSlides.filter((s) => s.id !== slide.id),
-                        locale === "en" ? "Banner deleted." : "బ్యానర్ తొలగించబడింది.",
-                      )
-                    }
-                    className="rounded bg-[#d71920] p-1.5 text-white cursor-pointer"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          locale === "en"
+                            ? `Delete hero banner "${slide.title}"?`
+                            : `"${slide.title}" బ్యానర్‌ను తొలగించాలా?`,
+                        )
+                      ) {
+                        void onSaveSection(
+                          "heroSlides",
+                          heroSlides.filter((s) => s.id !== slide.id),
+                          locale === "en" ? "Banner deleted." : "బ్యానర్ తొలగించబడింది.",
+                        );
+                      }
+                    }}
+                    className="rounded bg-[#d71920] disabled:opacity-60 p-1.5 text-white cursor-pointer"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -1232,13 +1375,22 @@ export function BannersAndTickerEditor({
           </h3>
           <button
             type="button"
-            onClick={() =>
-              onResetSection(
-                "tickerHeadlines",
-                locale === "en" ? "Ticker reset." : "టిక్కర్ డిఫాల్ట్‌కు మారింది.",
-              )
-            }
-            className="inline-flex items-center gap-1 rounded border border-slate-300 px-2.5 py-1 text-xs font-bold cursor-pointer"
+            disabled={saving}
+            onClick={() => {
+              if (
+                window.confirm(
+                  locale === "en"
+                    ? "Reset ticker announcements to default?"
+                    : "తాజా వార్తల టిక్కర్‌ను డిఫాల్ట్‌కు మార్చాలా?",
+                )
+              ) {
+                void onResetSection(
+                  "tickerHeadlines",
+                  locale === "en" ? "Ticker reset." : "టిక్కర్ డిఫాల్ట్‌కు మారింది.",
+                );
+              }
+            }}
+            className="inline-flex items-center gap-1 rounded border border-slate-300 disabled:opacity-60 px-2.5 py-1 text-xs font-bold cursor-pointer"
           >
             <RotateCcw className="size-3" />
             <span>{locale === "en" ? "Reset" : "డిఫాల్ట్"}</span>
@@ -1255,7 +1407,7 @@ export function BannersAndTickerEditor({
                 ? "New breaking news text..."
                 : "కొత్త బ్రేకింగ్ న్యూస్ వాక్యం..."
             }
-            className="sm:col-span-7 rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="sm:col-span-5 rounded-lg border border-slate-300 px-3 py-2 text-xs"
           />
           <input
             type="text"
@@ -1264,10 +1416,17 @@ export function BannersAndTickerEditor({
             placeholder="/#news-bulletins"
             className="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono"
           />
+          <div className="sm:col-span-2">
+            <RegionSelect
+              value={newTickerRegion}
+              onChange={(r) => setNewTickerRegion(r)}
+              locale={locale}
+            />
+          </div>
           <button
             type="submit"
             disabled={saving}
-            className="sm:col-span-2 rounded-lg bg-[#018141] px-3 py-2 text-xs font-bold text-white cursor-pointer"
+            className="sm:col-span-2 rounded-lg bg-[#018141] disabled:opacity-60 px-3 py-2 text-xs font-bold text-white cursor-pointer"
           >
             {locale === "en" ? "Add Line" : "జోడించు"}
           </button>
@@ -1279,18 +1438,31 @@ export function BannersAndTickerEditor({
               key={tItem.id}
               className="py-2.5 flex items-center justify-between gap-3 text-xs"
             >
-              <span className="font-medium text-slate-800">{tItem.label}</span>
+              <div className="min-w-0 flex items-center gap-2">
+                <span className="rounded bg-[#e5f0ff] px-2 py-0.5 text-[10px] font-bold text-[#0747a6] shrink-0">
+                  {tItem.region ?? "central"}
+                </span>
+                <span className="font-medium text-slate-800 truncate">{tItem.label}</span>
+              </div>
               <button
                 type="button"
                 disabled={saving}
-                onClick={() =>
-                  onSaveSection(
-                    "tickerHeadlines",
-                    tickerHeadlines.filter((x) => x.id !== tItem.id),
-                    locale === "en" ? "Ticker line removed." : "వాక్యం తొలగించబడింది.",
-                  )
-                }
-                className="rounded bg-[#d71920] p-1.5 text-white shrink-0 cursor-pointer"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      locale === "en"
+                        ? "Remove this ticker line?"
+                        : "ఈ బ్రేకింగ్ న్యూస్ వాక్యాన్ని తొలగించాలా?",
+                    )
+                  ) {
+                    void onSaveSection(
+                      "tickerHeadlines",
+                      tickerHeadlines.filter((x) => x.id !== tItem.id),
+                      locale === "en" ? "Ticker line removed." : "వాక్యం తొలగించబడింది.",
+                    );
+                  }
+                }}
+                className="rounded bg-[#d71920] disabled:opacity-60 p-1.5 text-white shrink-0 cursor-pointer"
               >
                 <Trash2 className="size-3.5" />
               </button>
@@ -1300,8 +1472,16 @@ export function BannersAndTickerEditor({
       </div>
 
       {editingBanner && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <div className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditingBanner(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl my-8"
+          >
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {isNewBanner
@@ -1407,18 +1587,30 @@ export function LeadersAndDistrictsEditor({
     useState<DistrictPresident | null>(null);
   const [isNewDistrict, setIsNewDistrict] = useState(false);
 
+  useEffect(() => {
+    if (!editingLeader && !editingDistrict) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setEditingLeader(null);
+        setEditingDistrict(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [editingLeader, editingDistrict]);
+
   const handleSaveLeader = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingLeader || !editingLeader.name.trim()) return;
     const next = isNewLeader
       ? [...keyLeaders, editingLeader]
       : keyLeaders.map((l) => (l.id === editingLeader.id ? editingLeader : l));
-    await onSaveSection(
+    const ok = await onSaveSection(
       "keyLeaders",
       next,
       locale === "en" ? "Leader saved!" : "నాయకుని వివరాలు సేవ్ చేయబడ్డాయి!",
     );
-    setEditingLeader(null);
+    if (ok) setEditingLeader(null);
   };
 
   const handleSaveDistrict = async (e: React.FormEvent) => {
@@ -1429,12 +1621,12 @@ export function LeadersAndDistrictsEditor({
       : districtPresidents.map((d) =>
           d.id === editingDistrict.id ? editingDistrict : d,
         );
-    await onSaveSection(
+    const ok = await onSaveSection(
       "districtPresidents",
       next,
       locale === "en" ? "District president saved!" : "జిల్లా అధ్యక్షుడు సేవ్ చేయబడ్డారు!",
     );
-    setEditingDistrict(null);
+    if (ok) setEditingDistrict(null);
   };
 
   return (
@@ -1450,13 +1642,22 @@ export function LeadersAndDistrictsEditor({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() =>
-                onResetSection(
-                  "keyLeaders",
-                  locale === "en" ? "Leaders reset." : "నాయకులు డిఫాల్ట్‌కు మారారు.",
-                )
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
+              disabled={saving}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    locale === "en"
+                      ? "Reset key leaders to default?"
+                      : "ప్రధాన నాయకులను డిఫాల్ట్‌కు మార్చాలా?",
+                  )
+                ) {
+                  void onResetSection(
+                    "keyLeaders",
+                    locale === "en" ? "Leaders reset." : "నాయకులు డిఫాల్ట్‌కు మారారు.",
+                  );
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 disabled:opacity-60 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
             >
               <RotateCcw className="size-3.5" />
               <span>{locale === "en" ? "Reset" : "డిఫాల్ట్"}</span>
@@ -1521,14 +1722,22 @@ export function LeadersAndDistrictsEditor({
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() =>
-                    onSaveSection(
-                      "keyLeaders",
-                      keyLeaders.filter((x) => x.id !== leader.id),
-                      locale === "en" ? "Leader removed." : "నాయకుడు తొలగించబడ్డారు.",
-                    )
-                  }
-                  className="rounded bg-[#d71920] p-1.5 text-white cursor-pointer"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        locale === "en"
+                          ? `Remove leader "${leader.name}"?`
+                          : `"${leader.name}" నాయకుడిని తొలగించాలా?`,
+                      )
+                    ) {
+                      void onSaveSection(
+                        "keyLeaders",
+                        keyLeaders.filter((x) => x.id !== leader.id),
+                        locale === "en" ? "Leader removed." : "నాయకుడు తొలగించబడ్డారు.",
+                      );
+                    }
+                  }}
+                  className="rounded bg-[#d71920] disabled:opacity-60 p-1.5 text-white cursor-pointer"
                 >
                   <Trash2 className="size-3.5" />
                 </button>
@@ -1546,27 +1755,51 @@ export function LeadersAndDistrictsEditor({
               ? `District Presidents (${districtPresidents.length})`
               : `జిల్లా అధ్యక్షులు (${districtPresidents.length})`}
           </h2>
-          <button
-            type="button"
-            onClick={() => {
-              setIsNewDistrict(true);
-              setEditingDistrict({
-                id: `dp-${Date.now()}`,
-                name: "",
-                role:
-                  locale === "en" ? "District President" : "జిల్లా అధ్యక్షుడు",
-                district: "",
-                location: "",
-                phone: "",
-                email: "info@malamahanadu.org",
-                region: "telangana",
-              });
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#018141] px-4 py-2 text-xs font-bold text-white cursor-pointer"
-          >
-            <Plus className="size-4" />
-            <span>{locale === "en" ? "Add District President" : "జిల్లా అధ్యక్షుని జోడింపు"}</span>
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    locale === "en"
+                      ? "Reset district presidents list to default?"
+                      : "జిల్లా అధ్యక్షుల జాబితాను డిఫాల్ట్‌కు మార్చాలా?",
+                  )
+                ) {
+                  void onResetSection(
+                    "districtPresidents",
+                    locale === "en" ? "District list reset." : "జిల్లా జాబితా రీసెట్ అయింది.",
+                  );
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 disabled:opacity-60 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
+            >
+              <RotateCcw className="size-3.5" />
+              <span>{locale === "en" ? "Reset" : "డిఫాల్ట్"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsNewDistrict(true);
+                setEditingDistrict({
+                  id: `dp-${Date.now()}`,
+                  name: "",
+                  role:
+                    locale === "en" ? "District President" : "జిల్లా అధ్యక్షుడు",
+                  district: "",
+                  location: "",
+                  phone: "",
+                  email: "info@malamahanadu.org",
+                  region: "telangana",
+                });
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#018141] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+            >
+              <Plus className="size-4" />
+              <span>{locale === "en" ? "Add District President" : "జిల్లా అధ్యక్షుని జోడింపు"}</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1604,14 +1837,22 @@ export function LeadersAndDistrictsEditor({
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() =>
-                      onSaveSection(
-                        "districtPresidents",
-                        districtPresidents.filter((x) => x.id !== dp.id),
-                        locale === "en" ? "Removed." : "తొలగించబడింది.",
-                      )
-                    }
-                    className="rounded bg-[#d71920] p-1.5 text-white cursor-pointer"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          locale === "en"
+                            ? `Remove "${dp.name}"?`
+                            : `"${dp.name}" ను తొలగించాలా?`,
+                        )
+                      ) {
+                        void onSaveSection(
+                          "districtPresidents",
+                          districtPresidents.filter((x) => x.id !== dp.id),
+                          locale === "en" ? "Removed." : "తొలగించబడింది.",
+                        );
+                      }
+                    }}
+                    className="rounded bg-[#d71920] disabled:opacity-60 p-1.5 text-white cursor-pointer"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -1623,8 +1864,16 @@ export function LeadersAndDistrictsEditor({
       </div>
 
       {editingLeader && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-2xl bg-white overflow-hidden shadow-2xl my-8">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditingLeader(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl rounded-2xl bg-white overflow-hidden shadow-2xl my-8"
+          >
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {isNewLeader ? "Add Leader" : "Edit Leader"}
@@ -1737,21 +1986,50 @@ export function LeadersAndDistrictsEditor({
                   className="w-full rounded-lg border border-slate-300 px-3 py-2"
                 />
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold mb-1">
+                    {locale === "en" ? "Card Highlight Summary" : "కార్డు హైలైట్ సారాంశం"}
+                  </label>
+                  <input
+                    type="text"
+                    value={editingLeader.cardSummary ?? ""}
+                    onChange={(e) =>
+                      setEditingLeader({ ...editingLeader, cardSummary: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold mb-1">
+                    {locale === "en" ? "Email" : "ఇమెయిల్"}
+                  </label>
+                  <input
+                    type="email"
+                    value={editingLeader.email ?? ""}
+                    onChange={(e) =>
+                      setEditingLeader({ ...editingLeader, email: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditingLeader(null)}
                   className="rounded-lg border border-slate-300 px-4 py-2 font-bold cursor-pointer"
                 >
-                  Cancel
+                  {locale === "en" ? "Cancel" : "రద్దు"}
                 </button>
                 <button
                   type="submit"
+                  disabled={saving}
                   className={cn(
-                    "rounded-lg bg-[#0747a6] px-5 py-2 font-bold text-white cursor-pointer",
+                    "rounded-lg bg-[#0747a6] disabled:opacity-60 px-5 py-2 font-bold text-white cursor-pointer",
                   )}
                 >
-                  Save Leader
+                  {locale === "en" ? "Save Leader" : "సేవ్ చేయండి"}
                 </button>
               </div>
             </form>
@@ -1760,8 +2038,16 @@ export function LeadersAndDistrictsEditor({
       )}
 
       {editingDistrict && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <div className="w-full max-w-md rounded-2xl bg-white overflow-hidden shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditingDistrict(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white overflow-hidden shadow-2xl my-8"
+          >
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {isNewDistrict ? "Add District President" : "Edit District President"}
@@ -1842,19 +2128,49 @@ export function LeadersAndDistrictsEditor({
                   />
                 </div>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold mb-1">
+                    {locale === "en" ? "Role / Designation *" : "హోదా / బాధ్యత *"}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editingDistrict.role}
+                    onChange={(e) =>
+                      setEditingDistrict({ ...editingDistrict, role: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold mb-1">
+                    {locale === "en" ? "Email" : "ఇమెయిల్"}
+                  </label>
+                  <input
+                    type="email"
+                    value={editingDistrict.email}
+                    onChange={(e) =>
+                      setEditingDistrict({ ...editingDistrict, email: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditingDistrict(null)}
                   className="rounded-lg border border-slate-300 px-4 py-2 font-bold cursor-pointer"
                 >
-                  Cancel
+                  {locale === "en" ? "Cancel" : "రద్దు"}
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0747a6] px-5 py-2 font-bold text-white cursor-pointer"
+                  disabled={saving}
+                  className="rounded-lg bg-[#0747a6] disabled:opacity-60 px-5 py-2 font-bold text-white cursor-pointer"
                 >
-                  Save
+                  {locale === "en" ? "Save" : "సేవ్ చేయండి"}
                 </button>
               </div>
             </form>

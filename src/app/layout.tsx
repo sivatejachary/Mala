@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import {
-  Hind_Guntur,
   Inter,
-  Mallanna,
   Noto_Sans_Telugu,
-  Playfair_Display,
   Poppins,
 } from "next/font/google";
 import { SeoStructuredData } from "@/components/sites/malamahanadu/SeoStructuredData";
@@ -17,36 +14,21 @@ import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
+  display: "swap",
   variable: "--font-inter",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-playfair",
 });
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700"],
+  display: "swap",
   variable: "--font-poppins",
-});
-
-const mallanna = Mallanna({
-  subsets: ["telugu"],
-  weight: "400",
-  variable: "--font-mallanna",
-});
-
-const hindGuntur = Hind_Guntur({
-  subsets: ["telugu"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-hind-guntur",
 });
 
 const notoTelugu = Noto_Sans_Telugu({
   subsets: ["telugu"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["400", "600", "700"],
+  display: "swap",
   variable: "--font-noto-telugu",
 });
 
@@ -134,7 +116,7 @@ export default function RootLayout({
   return (
     <html
       lang="te"
-      className={`${inter.variable} ${playfair.variable} ${poppins.variable} ${mallanna.variable} ${hindGuntur.variable} ${notoTelugu.variable} h-full`}
+      className={`${inter.variable} ${poppins.variable} ${notoTelugu.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-white text-[#1a232c]">
         <SeoStructuredData />

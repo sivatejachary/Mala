@@ -8,56 +8,10 @@ import {
   ChevronDown,
   Database,
   Flame,
-  GraduationCap,
-  Headphones,
-  HeartHandshake,
-  HelpCircle,
-  Laptop,
-  MapPinned,
-  ShieldCheck,
-  Target,
 } from "lucide-react";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { useLocale, usePortalContent } from "@/lib/malamahanadu-store";
-import type { DigitalMovementSectionCard } from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
-
-const CARD_ICON_MAP = {
-  "why-website": HelpCircle,
-  "core-objectives": Target,
-  "registration-method": ShieldCheck,
-  "support-24x7": Headphones,
-  "tg-ap-target": MapPinned,
-  "free-insurance": HeartHandshake,
-  "education-cell": GraduationCap,
-  "modern-tech": Laptop,
-} as const;
-
-const TONE_STYLES: Record<
-  DigitalMovementSectionCard["tone"],
-  { border: string; badgeBg: string; iconBg: string }
-> = {
-  blue: {
-    border: "border-l-[#0747a6]",
-    badgeBg: "bg-[#e5f0ff] text-[#0747a6]",
-    iconBg: "bg-[#0747a6] text-white",
-  },
-  gold: {
-    border: "border-l-[#f59e0b]",
-    badgeBg: "bg-[#ffcb05]/30 text-[#1a232c]",
-    iconBg: "bg-[#ffcb05] text-[#1a232c]",
-  },
-  green: {
-    border: "border-l-[#018141]",
-    badgeBg: "bg-emerald-50 text-[#018141]",
-    iconBg: "bg-[#018141] text-white",
-  },
-  red: {
-    border: "border-l-[#d71920]",
-    badgeBg: "bg-red-50 text-[#d71920]",
-    iconBg: "bg-[#d71920] text-white",
-  },
-};
 
 export function DigitalMovementSection() {
   const locale = useLocale();
@@ -99,6 +53,8 @@ export function DigitalMovementSection() {
               <img
                 src={SITE_ASSETS.ranjithKumar}
                 alt={charter.signedName}
+                loading="lazy"
+                decoding="async"
                 className="size-full object-cover object-top"
               />
             </div>
@@ -127,7 +83,7 @@ export function DigitalMovementSection() {
             <div className="grid grid-cols-1 gap-2.5">
               {charter.visionItems.map((vision, idx) => (
                 <div
-                  key={vision}
+                  key={`${idx}-${vision}`}
                   className="flex items-center gap-3 rounded-lg border border-amber-200/80 bg-white px-3.5 py-2.5 shadow-2xs"
                 >
                   <span className="size-7 rounded-full bg-[#0747a6] text-[#ffcb05] font-extrabold text-xs inline-flex items-center justify-center shrink-0">
@@ -154,9 +110,9 @@ export function DigitalMovementSection() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {charter.closingStatements.map((stmt) => (
+              {charter.closingStatements.map((stmt, idx) => (
                 <div
-                  key={stmt}
+                  key={`${idx}-${stmt}`}
                   className="rounded-lg bg-white/10 border border-white/15 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-blue-50 flex items-start gap-2"
                 >
                   <ArrowRight className="size-4 text-[#ffcb05] shrink-0 mt-0.5" />
@@ -232,15 +188,12 @@ export function DigitalMovementSection() {
 
         <div className="divide-y divide-slate-200">
           {charter.cards.map((card) => {
-            const Icon =
-              CARD_ICON_MAP[card.id as keyof typeof CARD_ICON_MAP] ?? Target;
-            const style = TONE_STYLES[card.tone];
             const isOpen = openQuestionId === card.id;
 
             return (
               <div
                 key={card.id}
-                className={cn("border-l-4 transition-colors", style.border)}
+                className="bg-white transition-colors"
               >
                 <button
                   type="button"
@@ -249,35 +202,17 @@ export function DigitalMovementSection() {
                   onClick={() => toggleQuestion(card.id)}
                   className={cn(
                     "w-full text-left px-4 sm:px-6 py-4 flex items-center justify-between gap-3 transition-colors cursor-pointer",
-                    isOpen ? "bg-[#e5f0ff]/60" : "hover:bg-slate-50",
+                    isOpen ? "bg-slate-50" : "hover:bg-slate-50/80",
                   )}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={cn(
-                        "size-8 rounded-lg inline-flex items-center justify-center shrink-0",
-                        style.iconBg,
-                      )}
-                    >
-                      <Icon className="size-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <span
-                        className={cn(
-                          "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-none mb-1",
-                          style.badgeBg,
-                        )}
-                      >
-                        {card.badge}
-                      </span>
-                      <h4 className="font-[family-name:var(--font-display)] text-sm sm:text-base font-bold text-[#0747a6] leading-snug">
-                        {card.title}
-                      </h4>
-                    </div>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="font-[family-name:var(--font-display)] text-sm sm:text-base font-bold text-[#1a232c] leading-snug">
+                      {card.title}
+                    </h4>
                   </div>
                   <ChevronDown
                     className={cn(
-                      "size-5 text-[#0747a6] shrink-0 transition-transform duration-200",
+                      "size-5 text-slate-500 shrink-0 transition-transform duration-200",
                       isOpen && "rotate-180",
                     )}
                   />
@@ -286,7 +221,7 @@ export function DigitalMovementSection() {
                 {isOpen && (
                   <div
                     data-testid={`faq-answer-${card.id}`}
-                    className="px-4 sm:px-6 pb-5 pt-2 bg-[#fffdf6] border-t border-slate-100 space-y-2.5"
+                    className="px-4 sm:px-6 pb-5 pt-2.5 bg-slate-50/70 border-t border-slate-100 space-y-2.5"
                   >
                     {card.subtitle && (
                       <p className="text-xs sm:text-sm font-bold text-[#1a232c] leading-snug">
@@ -295,19 +230,19 @@ export function DigitalMovementSection() {
                     )}
 
                     <ul className="space-y-2">
-                      {card.points.map((point) => (
+                      {card.points.map((point, pIdx) => (
                         <li
-                          key={point}
+                          key={`${pIdx}-${point}`}
                           className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed"
                         >
-                          <CheckCircle2 className="size-4 text-[#018141] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="size-4 text-slate-500 shrink-0 mt-0.5" />
                           <span>{point}</span>
                         </li>
                       ))}
                     </ul>
 
                     {card.highlightNote && (
-                      <div className="rounded-lg bg-white border border-amber-200 px-3.5 py-2.5 text-xs font-bold text-[#1a232c] leading-snug shadow-2xs">
+                      <div className="rounded-lg bg-white border border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-[#1a232c] leading-snug">
                         {card.highlightNote}
                       </div>
                     )}

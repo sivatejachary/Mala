@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { localizeGalleryItem } from "@/lib/malamahanadu-i18n";
 import {
   jsonError,
   jsonOk,
@@ -15,10 +16,18 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const type = searchParams.get("type");
   const category = searchParams.get("category");
+  const region = searchParams.get("region");
 
   const items = listGalleryItems().filter((item) => {
     if (type && item.type !== type) return false;
-    if (category && item.category !== category) return false;
+    if (category) {
+      const catEn = localizeGalleryItem(item, "en").category;
+      const catTe = localizeGalleryItem(item, "te").category;
+      if (item.category !== category && catEn !== category && catTe !== category) {
+        return false;
+      }
+    }
+    if (region && item.region !== region && item.region !== "central") return false;
     return true;
   });
 

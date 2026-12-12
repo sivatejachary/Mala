@@ -11,6 +11,7 @@ import {
   GOVERNMENT_SCHEMES_EN,
   REGIONAL_INITIATIVES_EN,
 } from "@/lib/malamahanadu-data-en";
+import { getCmsOverrides } from "@/lib/server/repositories";
 
 const DEFAULT_PRODUCTION_URL = "https://www.malamahanadu.org";
 
@@ -25,8 +26,9 @@ export function getSiteUrl(): string {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
       : "");
 
-  const base = configured || DEFAULT_PRODUCTION_URL;
-  return base.replace(/\/+$/, "");
+  const raw = (configured || DEFAULT_PRODUCTION_URL).replace(/\/+$/, "");
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return `https://${raw}`;
 }
 
 /**
@@ -279,13 +281,38 @@ export function getRouteMetadata(path: keyof typeof ROUTE_SEO): Metadata {
 }
 
 export function getNoticeMetadata(rawId: string): Metadata {
-  const id = decodeURIComponent(rawId);
-  const gov = GOVERNMENT_SCHEMES.find((s) => s.id === id);
-  const govEn = GOVERNMENT_SCHEMES_EN.find((s) => s.id === id);
-  const init = REGIONAL_INITIATIVES.find((i) => i.id === id);
-  const initEn = REGIONAL_INITIATIVES_EN.find((i) => i.id === id);
+  let id = rawId;
+  try {
+    id = decodeURIComponent(rawId);
+  } catch {
+    id = rawId;
+  }
 
-  const title = gov?.headline ?? init?.title ?? "పథక & కార్యక్రమ ప్రకటన";
+  let gov = GOVERNMENT_SCHEMES.find((s) => s.id === id);
+  let govEn = GOVERNMENT_SCHEMES_EN.find((s) => s.id === id);
+  let init = REGIONAL_INITIATIVES.find((i) => i.id === id);
+  let initEn = REGIONAL_INITIATIVES_EN.find((i) => i.id === id);
+
+  try {
+    const overrides = getCmsOverrides();
+    if (overrides.te.governmentSchemes) {
+      gov = overrides.te.governmentSchemes.find((s) => s.id === id) ?? gov;
+    }
+    if (overrides.en.governmentSchemes) {
+      govEn = overrides.en.governmentSchemes.find((s) => s.id === id) ?? govEn;
+    }
+    if (overrides.te.regionalInitiatives) {
+      init = overrides.te.regionalInitiatives.find((i) => i.id === id) ?? init;
+    }
+    if (overrides.en.regionalInitiatives) {
+      initEn = overrides.en.regionalInitiatives.find((i) => i.id === id) ?? initEn;
+    }
+  } catch {
+    // Ignore DB fallback failures during metadata extraction
+  }
+
+  const found = Boolean(gov || govEn || init || initEn);
+  const title = gov?.headline ?? govEn?.headline ?? init?.title ?? initEn?.title ?? "పథక & కార్యక్రమ ప్రకటన";
   const description =
     gov?.benefitSummary ??
     govEn?.benefitSummary ??
@@ -298,6 +325,7 @@ export function getNoticeMetadata(rawId: string): Metadata {
     title,
     description,
     keywords: [title, govEn?.headline ?? "", initEn?.title ?? ""].filter(Boolean),
+    noIndex: !found,
   });
 }
 

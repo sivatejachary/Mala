@@ -10,6 +10,7 @@ import {
   resetCmsSection,
   upsertCmsSection,
 } from "@/lib/server/repositories";
+import { validateCmsSectionPayload } from "@/lib/server/validators";
 import type { CmsSectionKey, PortalLocale } from "@/types/malamahanadu";
 
 export const runtime = "nodejs";
@@ -55,8 +56,9 @@ export async function PUT(request: Request) {
   if (!ALLOWED_SECTIONS.has(section)) {
     return jsonError("Invalid CMS section key.", 400);
   }
-  if (body.data === undefined || body.data === null) {
-    return jsonError("Payload data is required.", 400);
+  const check = validateCmsSectionPayload(section, body.data);
+  if (!check.ok) {
+    return jsonError(check.error, 400);
   }
 
   const overrides = upsertCmsSection(locale, section, body.data);

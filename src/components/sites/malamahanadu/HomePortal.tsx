@@ -60,8 +60,43 @@ import {
   hasLatinLetters,
   transliterateToTelugu,
 } from "@/lib/telugu-transliterate";
-import type { InitiativeCategory, PortalRegion } from "@/types/malamahanadu";
+import type {
+  GalleryMediaItem,
+  InitiativeCategory,
+  PortalRegion,
+} from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
+
+function getVideoEmbedInfo(src: string): { isDirectVideo: boolean; embedSrc: string } {
+  const cleaned = src.trim();
+  if (
+    /\.(mp4|webm|ogg)(\?|#|$)/i.test(cleaned) ||
+    cleaned.startsWith("/sites/") ||
+    cleaned.startsWith("/api/uploads/")
+  ) {
+    return { isDirectVideo: true, embedSrc: cleaned };
+  }
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.hostname.includes("youtube.com") && parsed.searchParams.get("v")) {
+      const vidId = parsed.searchParams.get("v")!;
+      return {
+        isDirectVideo: false,
+        embedSrc: `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1`,
+      };
+    }
+    if (parsed.hostname === "youtu.be" && parsed.pathname.length > 1) {
+      const vidId = parsed.pathname.slice(1).split("/")[0];
+      return {
+        isDirectVideo: false,
+        embedSrc: `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1`,
+      };
+    }
+  } catch {
+    // ignore malformed URL
+  }
+  return { isDirectVideo: false, embedSrc: cleaned };
+}
 
 const SOCIAL_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   facebook: FacebookIcon,
@@ -80,9 +115,11 @@ export function HomePortal() {
   const content = usePortalContent();
 
   const [heroIdx, setHeroIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [initiativeCategory, setInitiativeCategory] = useState<"all" | InitiativeCategory>("all");
   const [featuredIdx, setFeaturedIdx] = useState(0);
   const [leaderIdx, setLeaderIdx] = useState(0);
+  const [pollError, setPollError] = useState("");
 
   const livePollConfig = usePollConfig();
   const storePollOptions = usePollOptions();
@@ -108,6 +145,7 @@ export function HomePortal() {
   if (trackedRegion !== region) {
     setTrackedRegion(region);
     setHeroIdx(0);
+    setInitiativeCategory("all");
     setFeaturedIdx(0);
     setLeaderIdx(0);
     setGalleryOffset(0);
@@ -166,16 +204,46 @@ export function HomePortal() {
   const safeHeroIdx = heroIdx % slideCount;
 
   useEffect(() => {
+    if (slideCount <= 1 || heroPaused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     const timer = setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % slideCount);
-    }, 4000);
+    }, 4500);
     return () => clearInterval(timer);
-  }, [safeHeroIdx, slideCount]);
+  }, [slideCount, heroPaused]);
 
-  const handlePollSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!lightboxItemId && !activeArticleId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightboxItemId(null);
+        setActiveArticleId(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxItemId, activeArticleId]);
+
+  const handlePollSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (votedOption || !effectiveSelectedOption || !isPollOpen) return;
-    voteInPoll(effectiveSelectedOption);
+    setPollError("");
+    try {
+      await voteInPoll(effectiveSelectedOption);
+    } catch (err) {
+      setPollError(
+        err instanceof Error
+          ? err.message
+          : locale === "en"
+            ? "Could not submit your vote. Please retry."
+            : "మీ ఓటును నమోదు చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.",
+      );
+    }
   };
 
   const totalVotes = pollOptions.reduce((sum, opt) => sum + opt.votes, 0);
@@ -226,10 +294,21 @@ export function HomePortal() {
   ).slice(0, 4);
 
   const articlesById = new Map(content.newsArticles.map((n) => [n.id, n]));
-  const pickArticles = (ids: string[]) =>
-    ids
+  const pickArticles = (ids: string[]) => {
+    const curated = ids
       .map((id) => articlesById.get(id))
       .filter((a): a is NonNullable<typeof a> => Boolean(a));
+    if (curated.length >= 2) return curated;
+    const seen = new Set(curated.map((c) => c.id));
+    for (const candidate of scopedNews) {
+      if (!seen.has(candidate.id)) {
+        curated.push(candidate);
+        seen.add(candidate.id);
+      }
+      if (curated.length >= 2) break;
+    }
+    return curated;
+  };
 
   const regionalColumns =
     region === "telangana"
@@ -278,7 +357,7 @@ export function HomePortal() {
             {
               title: locale === "en" ? "24/7 Support & Case Tracker" : "24/7 సపోర్ట్ & దరఖాస్తు ట్రాకర్",
               barColor: "bg-[#00a651]",
-              items: pickArticles(["ddp-24x7-support"]),
+              items: pickArticles(["ddp-24x7-support", "ddp-welfare-edu"]),
               moreHref: "/track",
               moreLabel: t.moreCol,
             },
@@ -320,18 +399,102 @@ export function HomePortal() {
   const videoItems =
     videoPool.length > 0
       ? videoPool
-      : galleryItems.filter((g) => g.type === "video");
+      : region === "central"
+        ? galleryItems.filter((g) => g.type === "video")
+        : [];
   const safeVideoIdx = activeVideoIdx % Math.max(videoItems.length, 1);
-  const currentVideo = videoItems[safeVideoIdx] ?? scopedGallery[0] ?? galleryItems[0];
+  const currentVideo = videoItems[safeVideoIdx] ?? null;
   const activeSocial =
     content.socialChannels.find((s) => s.id === activeSocialTab) ??
     content.socialChannels[0];
+
+  const campaignCards = [
+    {
+      id: "poster-facts",
+      galleryId: "gal-roster-facts-poster-2026",
+      title:
+        locale === "en"
+          ? "1. Roster Justice Campaign Poster"
+          : "1. రోస్టర్ పాయింట్ల అన్యాయ పోస్టర్",
+      sub:
+        locale === "en"
+          ? "Shared Photo • Point 22 vs First 20"
+          : "తొలి 20లో 0 — జి. చెన్నయ్య & డా. రంజిత్",
+      src:
+        locale === "en"
+          ? "/sites/malamahanadu/maha-dharna-roster-facts-en.png"
+          : "/sites/malamahanadu/maha-dharna-roster-facts-te.png",
+    },
+    {
+      id: "poster-demands",
+      galleryId: "gal-roster-demands-poster-2026",
+      title:
+        locale === "en"
+          ? "2. 4 Problems & 5 Demands"
+          : "2. 4 సమస్యలు & 5 డిమాండ్ల పోస్టర్",
+      sub:
+        locale === "en"
+          ? "Complete Youth & Student Charter"
+          : "నిరుద్యోగ యువత & విద్యార్థుల డిమాండ్లు",
+      src:
+        locale === "en"
+          ? "/sites/malamahanadu/maha-dharna-demands-en.png"
+          : "/sites/malamahanadu/maha-dharna-demands-te.png",
+    },
+    {
+      id: "poster-maha-dharna",
+      galleryId: "gal-maha-dharna-poster-2026",
+      title:
+        locale === "en"
+          ? "3. Dec 27 Maha Dharna Call"
+          : "3. డిసెంబర్ 27 మహా ధర్నా పోస్టర్",
+      sub:
+        locale === "en"
+          ? "Indira Park • Sunday Rally Call"
+          : "ఇందిరా పార్క్ • ఆదివారం ప్రచార పోస్టర్",
+      src:
+        locale === "en"
+          ? SITE_ASSETS.posterMahaDharnaEn
+          : SITE_ASSETS.posterMahaDharnaTe,
+    },
+    {
+      id: "photo-leaders",
+      galleryId: "gal-chennaiah-ranjith-roster-call",
+      title:
+        locale === "en"
+          ? "4. Leadership Rally Visual"
+          : "4. నాయకత్వ పిలుపు ఫోటో",
+      sub:
+        locale === "en"
+          ? "G. Chennaiah & Dr. Ranjith Kumar"
+          : "జి. చెన్నయ్య & డా. రంజిత్ కుమార్ మంద",
+      src: SITE_ASSETS.chennaiahRanjithRoster,
+    },
+  ];
+  const matchedCampaignFallback = lightboxItemId
+    ? campaignCards.find((card) => card.galleryId === lightboxItemId)
+    : undefined;
+  const fallbackCampaignItem: GalleryMediaItem | null = matchedCampaignFallback
+    ? {
+        id: matchedCampaignFallback.galleryId,
+        type: "image",
+        title: matchedCampaignFallback.title,
+        category: locale === "en" ? "Maha Dharna" : "మహా ధర్నా",
+        date: "27 Dec 2026",
+        thumbnail: matchedCampaignFallback.src,
+        src: matchedCampaignFallback.src,
+        description: matchedCampaignFallback.sub,
+      }
+    : null;
+
   const lightboxItem = lightboxItemId
-    ? galleryItems.find((item) => item.id === lightboxItemId) ?? null
+    ? galleryItems.find((item) => item.id === lightboxItemId) ?? fallbackCampaignItem
     : null;
   const activeArticle = activeArticleId
     ? content.newsArticles.find((article) => article.id === activeArticleId) ?? null
     : null;
+
+  const scopedTickers = filterByRegion(content.tickerHeadlines, region);
 
   const visibleGallery =
     scopedGallery.length > 0
@@ -343,7 +506,9 @@ export function HomePortal() {
   return (
     <div className="bg-white">
       <h1 className="sr-only">
-        మాల మహానాడు (Mala Mahanadu) — తెలంగాణ మరియు ఆంధ్రప్రదేశ్ అధికారిక డిజిటల్ సభ్యత్వం, మాల జాతి డేటా ప్లాట్‌ఫామ్, 24/7 ప్రజా సేవలు &amp; ప్రభుత్వ సంక్షేమ వేదిక
+        {locale === "en"
+          ? "Mala Mahanadu — Official Telangana & Andhra Pradesh Digital Membership, Mala Community Data Platform, 24/7 Public Services & Welfare Portal"
+          : "మాల మహానాడు (Mala Mahanadu) — తెలంగాణ మరియు ఆంధ్రప్రదేశ్ అధికారిక డిజిటల్ సభ్యత్వం, మాల జాతి డేటా ప్లాట్‌ఫామ్, 24/7 ప్రజా సేవలు & ప్రభుత్వ సంక్షేమ వేదిక"}
       </h1>
       {/* 1. YSRCP Breaking News Ticker */}
       <section aria-label={t.breakingLabel} className="bg-[#f4f6f9] border-b border-slate-200 py-2">
@@ -352,30 +517,41 @@ export function HomePortal() {
             {t.breakingLabel}
           </span>
           <div className="ticker-wrapper flex-1 overflow-hidden rounded-md bg-white border border-slate-200 px-3 py-1">
-            {content.tickerHeadlines.length === 0 ? (
+            {scopedTickers.length === 0 ? (
               <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-600 py-0.5">
                 <img
                   src={SITE_ASSETS.logo}
                   alt=""
+                  decoding="async"
                   className="size-4 rounded-full object-contain shrink-0"
                 />
                 <span>{t.emptyTicker}</span>
               </div>
             ) : (
-              <div className="animate-ticker items-center gap-8 text-xs sm:text-sm font-medium text-[#1a232c]">
-                {[...content.tickerHeadlines, ...content.tickerHeadlines].map((item, idx) => (
-                  <Link
-                    key={`${item.id}-${idx}`}
-                    href={item.href}
-                    className="inline-flex items-center gap-2.5 whitespace-nowrap hover:text-[#0747a6] transition-colors"
-                  >
-                    <img
-                      src={SITE_ASSETS.logo}
-                      alt=""
-                      className="size-4 rounded-full object-contain shrink-0"
-                    />
-                    <span>{item.label}</span>
-                  </Link>
+              <div
+                className="animate-ticker items-center text-xs sm:text-sm font-medium text-[#1a232c]"
+                style={{
+                  animationDuration: `${Math.max(60, scopedTickers.length * 22)}s`,
+                }}
+              >
+                {[0, 1].map((copyIdx) => (
+                  <div key={copyIdx} className="flex shrink-0 items-center gap-8 pr-8">
+                    {scopedTickers.map((item) => (
+                      <Link
+                        key={`${item.id}-${copyIdx}`}
+                        href={item.href}
+                        className="inline-flex items-center gap-2.5 whitespace-nowrap hover:text-[#0747a6] transition-colors"
+                      >
+                        <img
+                          src={SITE_ASSETS.logo}
+                          alt=""
+                          decoding="async"
+                          className="size-4 rounded-full object-contain shrink-0"
+                        />
+                        <span>{item.label}</span>
+                      </Link>
+                    ))}
+                  </div>
                 ))}
               </div>
             )}
@@ -384,13 +560,20 @@ export function HomePortal() {
       </section>
 
       {/* 2. TDP-Style Full-Width Auto-Sliding Campaign Banner Images */}
-      <section aria-label={t.heroAria} className="w-full bg-[#111827] border-b border-slate-200">
+      <section
+        aria-label={t.heroAria}
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onFocusCapture={() => setHeroPaused(true)}
+        onBlurCapture={() => setHeroPaused(false)}
+        className="w-full bg-[#111827] border-b border-slate-200"
+      >
         <div className="relative w-full overflow-hidden">
           <div
             className="flex transition-transform duration-700 ease-in-out will-change-transform"
             style={{ transform: `translateX(-${safeHeroIdx * 100}%)` }}
           >
-            {scopedHeroSlides.map((slide) => (
+            {scopedHeroSlides.map((slide, idx) => (
               <Link
                 key={slide.id}
                 href={slide.href}
@@ -400,6 +583,9 @@ export function HomePortal() {
                 <img
                   src={slide.image}
                   alt={slide.title}
+                  loading={idx === safeHeroIdx ? "eager" : "lazy"}
+                  fetchPriority={idx === 0 ? "high" : "low"}
+                  decoding="async"
                   className="w-full h-auto block select-none"
                 />
               </Link>
@@ -560,6 +746,8 @@ export function HomePortal() {
                       <img
                         src={currentFeatured.image}
                         alt={currentFeatured.title}
+                        loading="lazy"
+                        decoding="async"
                         className={cn(
                           "size-full",
                           currentFeatured.posterImage
@@ -642,6 +830,8 @@ export function HomePortal() {
                       <img
                         src={article.image}
                         alt={article.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-20 h-16 rounded object-cover shrink-0 bg-slate-100"
                       />
                       <div className="min-w-0 flex-1">
@@ -704,6 +894,8 @@ export function HomePortal() {
                   <img
                     src={activeLeader.image}
                     alt={activeLeader.name}
+                    loading="lazy"
+                    decoding="async"
                     className="size-full object-cover object-top"
                   />
                 </div>
@@ -761,6 +953,8 @@ export function HomePortal() {
                         <img
                           src={leader.image}
                           alt={leader.name}
+                          loading="lazy"
+                          decoding="async"
                           className="size-full object-cover object-top"
                         />
                       </button>
@@ -814,9 +1008,13 @@ export function HomePortal() {
                       type="button"
                       onClick={() => {
                         if (typeof navigator !== "undefined" && navigator.clipboard) {
-                          navigator.clipboard.writeText(viralCaption);
-                          setCopiedCampaign(true);
-                          setTimeout(() => setCopiedCampaign(false), 2500);
+                          void navigator.clipboard
+                            .writeText(viralCaption)
+                            .then(() => {
+                              setCopiedCampaign(true);
+                              setTimeout(() => setCopiedCampaign(false), 2500);
+                            })
+                            .catch(() => {});
                         }
                       }}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-[#0747a6] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#053580] transition-colors cursor-pointer"
@@ -860,69 +1058,7 @@ export function HomePortal() {
           </div>
 
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              {
-                id: "poster-facts",
-                galleryId: "gal-roster-facts-poster-2026",
-                title:
-                  locale === "en"
-                    ? "1. Roster Justice Campaign Poster"
-                    : "1. రోస్టర్ పాయింట్ల అన్యాయ పోస్టర్",
-                sub:
-                  locale === "en"
-                    ? "Shared Photo • Point 22 vs First 20"
-                    : "తొలి 20లో 0 — జి. చెన్నయ్య & డా. రంజిత్",
-                src:
-                  locale === "en"
-                    ? "/sites/malamahanadu/maha-dharna-roster-facts-en.png"
-                    : "/sites/malamahanadu/maha-dharna-roster-facts-te.png",
-              },
-              {
-                id: "poster-demands",
-                galleryId: "gal-roster-demands-poster-2026",
-                title:
-                  locale === "en"
-                    ? "2. 4 Problems & 5 Demands"
-                    : "2. 4 సమస్యలు & 5 డిమాండ్ల పోస్టర్",
-                sub:
-                  locale === "en"
-                    ? "Complete Youth & Student Charter"
-                    : "నిరుద్యోగ యువత & విద్యార్థుల డిమాండ్లు",
-                src:
-                  locale === "en"
-                    ? "/sites/malamahanadu/maha-dharna-demands-en.png"
-                    : "/sites/malamahanadu/maha-dharna-demands-te.png",
-              },
-              {
-                id: "poster-maha-dharna",
-                galleryId: "gal-maha-dharna-poster-2026",
-                title:
-                  locale === "en"
-                    ? "3. Dec 27 Maha Dharna Call"
-                    : "3. డిసెంబర్ 27 మహా ధర్నా పోస్టర్",
-                sub:
-                  locale === "en"
-                    ? "Indira Park • Sunday Rally Call"
-                    : "ఇందిరా పార్క్ • ఆదివారం ప్రచార పోస్టర్",
-                src:
-                  locale === "en"
-                    ? SITE_ASSETS.posterMahaDharnaEn
-                    : SITE_ASSETS.posterMahaDharnaTe,
-              },
-              {
-                id: "photo-leaders",
-                galleryId: "gal-chennaiah-ranjith-roster-call",
-                title:
-                  locale === "en"
-                    ? "4. Leadership Rally Visual"
-                    : "4. నాయకత్వ పిలుపు ఫోటో",
-                sub:
-                  locale === "en"
-                    ? "G. Chennaiah & Dr. Ranjith Kumar"
-                    : "జి. చెన్నయ్య & డా. రంజిత్ కుమార్ మంద",
-                src: SITE_ASSETS.chennaiahRanjithRoster,
-              },
-            ].map((card) => (
+            {campaignCards.map((card) => (
               <div
                 key={card.id}
                 className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs flex flex-col justify-between"
@@ -935,6 +1071,8 @@ export function HomePortal() {
                   <img
                     src={card.src}
                     alt={card.title}
+                    loading="lazy"
+                    decoding="async"
                     className="size-full object-contain group-hover:scale-105 transition-transform duration-300"
                   />
                 </button>
@@ -1106,6 +1244,8 @@ export function HomePortal() {
                         <img
                           src={item.image}
                           alt={item.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-16 h-12 rounded object-cover shrink-0 bg-slate-100"
                         />
                         <div className="min-w-0">
@@ -1226,8 +1366,12 @@ export function HomePortal() {
                           : 0;
                       const isChosen = votedOption === option.id;
                       const localizedLabel =
-                        content.poll.options.find((o) => o.id === option.id)?.label ??
-                        option.label;
+                        locale === "en"
+                          ? (content.poll.options.find((o) => o.id === option.id)?.label ??
+                              option.labelEn ??
+                              option.label)
+                          : (content.poll.options.find((o) => o.id === option.id)?.label ??
+                              option.label);
                       return (
                         <label
                           key={option.id}
@@ -1267,6 +1411,12 @@ export function HomePortal() {
                         </label>
                       );
                     })}
+
+                    {pollError && (
+                      <p className="text-xs font-semibold text-[#ffcb05] mt-2">
+                        {pollError}
+                      </p>
+                    )}
 
                     <div className="pt-2 flex items-center justify-between gap-2">
                       <button
@@ -1311,6 +1461,8 @@ export function HomePortal() {
                       <img
                         src={currentVideo.thumbnail}
                         alt={currentVideo.title}
+                        loading="lazy"
+                        decoding="async"
                         className="size-full object-cover opacity-85 group-hover:scale-105 transition-transform"
                       />
                       <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
@@ -1389,6 +1541,8 @@ export function HomePortal() {
               <img
                 src={SITE_ASSETS.bannerFounderTribute}
                 alt={locale === "en" ? "Tribute at Babasaheb Dr. B.R. Ambedkar Statue" : "బాబాసాహెబ్ అంబేద్కర్ విగ్రహానికి నివాళి"}
+                loading="lazy"
+                decoding="async"
                 className="size-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-5">
@@ -1397,10 +1551,12 @@ export function HomePortal() {
                 </p>
               </div>
             </div>
-            <div className="md:col-span-4 rounded-xl bg-[#fffdf6] border border-amber-200 p-5 shadow-md flex flex-col items-center text-center space-y-3 h-64 sm:h-80 justify-center">
+            <div className="md:col-span-4 rounded-xl bg-[#fffdf6] border border-amber-200 p-5 shadow-md flex flex-col items-center text-center space-y-3 min-h-64 sm:min-h-80 justify-center">
               <img
                 src={SITE_ASSETS.pvRao}
                 alt={t.pvRaoName}
+                loading="lazy"
+                decoding="async"
                 className="size-32 rounded-full object-cover border-4 border-[#0747a6] shadow"
               />
               <div>
@@ -1440,6 +1596,8 @@ export function HomePortal() {
               <img
                 src={pillar.image}
                 alt={pillar.title}
+                loading="lazy"
+                decoding="async"
                 className="size-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 via-40% to-transparent p-4 sm:p-5 flex flex-col justify-between text-white">
@@ -1473,7 +1631,7 @@ export function HomePortal() {
       {/* 8. YSRCP Horizontal Photo & Video Gallery Carousel */}
       <section className="mx-auto max-w-[1240px] px-4 py-6">
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <div className="bg-gradient-to-r from-[#0747a6] to-[#018141] text-white px-5 py-3 flex items-center justify-between">
+          <div className="bg-gradient-to-r from-[#0747a6] to-[#018141] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Images className="size-5 text-[#ffcb05]" />
               <h2 className="text-base sm:text-lg font-bold">
@@ -1532,6 +1690,8 @@ export function HomePortal() {
                     <img
                       src={item.thumbnail}
                       alt={item.title}
+                      loading="lazy"
+                      decoding="async"
                       className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     {item.type === "video" && (
@@ -1593,6 +1753,8 @@ export function HomePortal() {
                   <img
                     src={SITE_ASSETS.logo}
                     alt={content.brand.shortName}
+                    loading="lazy"
+                    decoding="async"
                     className="size-12 rounded-full border border-slate-200 p-1 object-contain"
                   />
                   <div>
@@ -1609,6 +1771,8 @@ export function HomePortal() {
                   <img
                     src={SITE_ASSETS.gathering1}
                     alt={activeSocial.label}
+                    loading="lazy"
+                    decoding="async"
                     className="size-full object-cover"
                   />
                 </div>
@@ -1630,7 +1794,7 @@ export function HomePortal() {
           </div>
 
           <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-            <div className="bg-[#ed1c24] text-white px-5 py-3 flex items-center justify-between">
+            <div className="bg-[#ed1c24] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base sm:text-lg font-bold">
                 {t.quickJoinHeading}
               </h2>
@@ -1639,7 +1803,7 @@ export function HomePortal() {
               </span>
             </div>
 
-            <form onSubmit={handleQuickJoinSubmit} className="p-5 space-y-4">
+            <form noValidate onSubmit={handleQuickJoinSubmit} className="p-5 space-y-4">
               <p className="text-sm font-bold text-[#1a232c]">
                 {t.quickJoinStep}
               </p>
@@ -1694,9 +1858,10 @@ export function HomePortal() {
                   </label>
                   <input
                     type="tel"
+                    inputMode="numeric"
                     maxLength={10}
                     value={quickPhone}
-                    onChange={(e) => setQuickPhone(e.target.value)}
+                    onChange={(e) => setQuickPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     placeholder={t.phonePlaceholder}
                     className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
                   />
@@ -1709,7 +1874,7 @@ export function HomePortal() {
                     type="email"
                     value={quickEmail}
                     onChange={(e) => setQuickEmail(e.target.value)}
-                    placeholder="your.email@example.com"
+                    placeholder={locale === "en" ? "your.email@example.com" : "మీరు@example.com"}
                     className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
                   />
                 </div>
@@ -1839,11 +2004,15 @@ export function HomePortal() {
             <img
               src={SITE_ASSETS.gathering1}
               alt={locale === "en" ? "Mala Mahanadu Solidarity Sabha" : "మాల మహానాడు సభ"}
+              loading="lazy"
+              decoding="async"
               className="w-full h-48 sm:h-56 object-cover rounded-xl border-2 border-[#ffcb05]/60"
             />
             <img
               src={SITE_ASSETS.gathering2}
               alt={locale === "en" ? "Ambedkar Statue Tribute" : "అంబేద్కర్ నివాళి కార్యక్రమం"}
+              loading="lazy"
+              decoding="async"
               className="w-full h-48 sm:h-56 object-cover rounded-xl border-2 border-[#ffcb05]/60"
             />
           </div>
@@ -1851,68 +2020,87 @@ export function HomePortal() {
       </section>
 
       {/* Lightbox Modal */}
-      {lightboxItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-          <div className="w-full max-w-3xl rounded-xl bg-white overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between px-4 py-3 bg-[#0747a6] text-white">
-              <h3 className="text-sm sm:text-base font-bold truncate pr-4">
-                {lightboxItem.title}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setLightboxItemId(null)}
-                aria-label={t.closeLabel}
-                className="rounded-full p-1 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="size-5" />
-              </button>
-            </div>
-            <div className="bg-black flex items-center justify-center">
-              {lightboxItem.type === "video" ? (
-                <div className="w-full aspect-video bg-black flex items-center justify-center">
-                  {lightboxItem.src.endsWith(".mp4") ||
-                  lightboxItem.src.endsWith(".webm") ||
-                  lightboxItem.src.startsWith("/sites/") ? (
-                    <video
-                      src={lightboxItem.src}
-                      poster={lightboxItem.thumbnail}
-                      controls
-                      autoPlay
-                      playsInline
-                      className="size-full object-contain"
-                    />
-                  ) : (
-                    <iframe
-                      src={lightboxItem.src}
-                      title={lightboxItem.title}
-                      className="size-full"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  )}
-                </div>
-              ) : (
-                <img
-                  src={lightboxItem.src}
-                  alt={lightboxItem.title}
-                  className="max-h-[70vh] w-auto object-contain"
-                />
-              )}
-            </div>
-            <div className="p-4 text-sm text-slate-700 flex items-center justify-between gap-4">
-              <p>{lightboxItem.description}</p>
-              <span className="shrink-0 text-xs font-semibold text-[#0747a6]">
-                {lightboxItem.date}
-              </span>
+      {lightboxItem && (() => {
+        const videoMedia = getVideoEmbedInfo(lightboxItem.src);
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={lightboxItem.title}
+            onClick={() => setLightboxItemId(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-3xl rounded-xl bg-white overflow-hidden shadow-2xl"
+            >
+              <div className="flex items-center justify-between px-4 py-3 bg-[#0747a6] text-white">
+                <h3 className="text-sm sm:text-base font-bold truncate pr-4">
+                  {lightboxItem.title}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setLightboxItemId(null)}
+                  aria-label={t.closeLabel}
+                  className="rounded-full p-1 hover:bg-white/20 cursor-pointer"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+              <div className="bg-black flex items-center justify-center">
+                {lightboxItem.type === "video" ? (
+                  <div className="w-full aspect-video bg-black flex items-center justify-center">
+                    {videoMedia.isDirectVideo ? (
+                      <video
+                        src={videoMedia.embedSrc}
+                        poster={lightboxItem.thumbnail}
+                        controls
+                        autoPlay
+                        playsInline
+                        className="size-full object-contain"
+                      />
+                    ) : (
+                      <iframe
+                        src={videoMedia.embedSrc}
+                        title={lightboxItem.title}
+                        className="size-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <img
+                    src={lightboxItem.src}
+                    alt={lightboxItem.title}
+                    className="max-h-[70vh] w-auto object-contain"
+                  />
+                )}
+              </div>
+              <div className="p-4 text-sm text-slate-700 flex items-center justify-between gap-4">
+                <p>{lightboxItem.description}</p>
+                <span className="shrink-0 text-xs font-semibold text-[#0747a6]">
+                  {lightboxItem.date}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Article Reader Modal */}
       {activeArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-xl bg-white overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeArticle.title}
+          onClick={() => setActiveArticleId(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-xl bg-white overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
+          >
             <div className="flex items-center justify-between px-5 py-3.5 bg-[#0747a6] text-white">
               <span className="inline-flex items-center rounded bg-[#ffcb05] px-2.5 py-1 text-xs font-bold leading-none text-[#1a232c]">
                 {activeArticle.category}

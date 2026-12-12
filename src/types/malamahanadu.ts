@@ -210,6 +210,7 @@ export interface ComplaintRecord {
   subject: string;
   detailedDescription: string;
   attachmentName?: string;
+  attachmentDataUrl?: string;
   status: ComplaintStatus;
   assignedUnit?: string;
   actionNote?: string;
@@ -249,6 +250,7 @@ export interface KnowledgeCentreArticle {
 export interface PollOption {
   id: string;
   label: string;
+  labelEn?: string;
   votes: number;
 }
 
@@ -299,6 +301,7 @@ export interface TickerHeadlineItem {
   id: string;
   label: string;
   href: string;
+  region?: PortalRegion;
 }
 
 export interface GoogleFormItem {
@@ -326,6 +329,7 @@ export interface AdBannerItem {
 }
 
 export interface PollConfigState {
+  version?: number;
   question: string;
   questionTe: string;
   active: boolean;

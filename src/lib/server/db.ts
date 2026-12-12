@@ -85,6 +85,7 @@ function ensureSchema(db: DatabaseSync): void {
       subject TEXT NOT NULL,
       detailed_description TEXT NOT NULL,
       attachment_name TEXT,
+      attachment_data_url TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'pending',
       assigned_unit TEXT NOT NULL DEFAULT '24/7 Monitoring & Support Cell',
       action_note TEXT NOT NULL DEFAULT '',
@@ -101,18 +102,26 @@ function ensureSchema(db: DatabaseSync): void {
       thumbnail TEXT NOT NULL,
       date TEXT NOT NULL,
       description TEXT NOT NULL,
+      region TEXT NOT NULL DEFAULT 'central',
+      updated_at TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS poll_options (
       id TEXT PRIMARY KEY,
       label TEXT NOT NULL,
+      label_en TEXT NOT NULL DEFAULT '',
       votes INTEGER NOT NULL DEFAULT 0,
       sort_order INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS site_metrics (
       key TEXT PRIMARY KEY,
+      value INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS sequences (
+      name TEXT PRIMARY KEY,
       value INTEGER NOT NULL DEFAULT 0
     );
 
@@ -139,6 +148,28 @@ function ensureSchema(db: DatabaseSync): void {
   }
   if (!colNames.has("updated_at")) {
     db.exec("ALTER TABLE complaints ADD COLUMN updated_at TEXT NOT NULL DEFAULT '';");
+  }
+  if (!colNames.has("attachment_data_url")) {
+    db.exec("ALTER TABLE complaints ADD COLUMN attachment_data_url TEXT NOT NULL DEFAULT '';");
+  }
+
+  const galleryCols = db
+    .prepare("PRAGMA table_info(gallery_items)")
+    .all() as unknown as { name: string }[];
+  const galleryColNames = new Set(galleryCols.map((c) => c.name));
+  if (!galleryColNames.has("region")) {
+    db.exec("ALTER TABLE gallery_items ADD COLUMN region TEXT NOT NULL DEFAULT 'central';");
+  }
+  if (!galleryColNames.has("updated_at")) {
+    db.exec("ALTER TABLE gallery_items ADD COLUMN updated_at TEXT NOT NULL DEFAULT '';");
+  }
+
+  const pollCols = db
+    .prepare("PRAGMA table_info(poll_options)")
+    .all() as unknown as { name: string }[];
+  const pollColNames = new Set(pollCols.map((c) => c.name));
+  if (!pollColNames.has("label_en")) {
+    db.exec("ALTER TABLE poll_options ADD COLUMN label_en TEXT NOT NULL DEFAULT '';");
   }
 }
 
@@ -238,8 +269,8 @@ function seedDatabase(db: DatabaseSync): void {
 
     const insertGallery = db.prepare(`
       INSERT OR IGNORE INTO gallery_items (
-        id, title, category, type, src, thumbnail, date, description, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        id, title, category, type, src, thumbnail, date, description, region, updated_at, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const hasDummyCleanup = db
@@ -277,6 +308,8 @@ function seedDatabase(db: DatabaseSync): void {
           item.thumbnail,
           item.date,
           item.description,
+          item.region ?? "central",
+          "",
           createdAt,
         );
       });
@@ -301,8 +334,8 @@ function seedDatabase(db: DatabaseSync): void {
         ).toISOString();
         db.prepare(`
           INSERT OR REPLACE INTO gallery_items (
-            id, title, category, type, src, thumbnail, date, description, created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            id, title, category, type, src, thumbnail, date, description, region, updated_at, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(
           item.id,
           item.title,
@@ -312,6 +345,8 @@ function seedDatabase(db: DatabaseSync): void {
           item.thumbnail,
           item.date,
           item.description,
+          item.region ?? "central",
+          "",
           createdAt,
         );
       });
@@ -320,13 +355,29 @@ function seedDatabase(db: DatabaseSync): void {
       `);
     }
 
+    const hasGalleryRegionSync = db
+      .prepare(`SELECT value FROM site_metrics WHERE key = 'gallery_region_sync_v1'`)
+      .get() as { value?: number } | undefined;
+
+    if (!hasGalleryRegionSync) {
+      const updateRegion = db.prepare(
+        "UPDATE gallery_items SET region = ? WHERE id = ? AND updated_at = ''",
+      );
+      for (const item of INITIAL_GALLERY_ITEMS) {
+        updateRegion.run(item.region ?? "central", item.id);
+      }
+      db.exec(`
+        INSERT OR REPLACE INTO site_metrics (key, value) VALUES ('gallery_region_sync_v1', 1);
+      `);
+    }
+
     if (getRowCount(db, "poll_options") === 0 && INITIAL_POLL.options.length > 0) {
       const insertPoll = db.prepare(`
-        INSERT OR IGNORE INTO poll_options (id, label, votes, sort_order)
-        VALUES (?, ?, ?, ?)
+        INSERT OR IGNORE INTO poll_options (id, label, label_en, votes, sort_order)
+        VALUES (?, ?, ?, ?, ?)
       `);
       INITIAL_POLL.options.forEach((opt, idx) => {
-        insertPoll.run(opt.id, opt.label, opt.votes, idx);
+        insertPoll.run(opt.id, opt.label, opt.labelEn ?? "", opt.votes, idx);
       });
     }
 

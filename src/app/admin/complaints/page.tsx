@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Edit3, Trash2, X } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Download, Edit3, Paperclip, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/sites/malamahanadu/AdminShell";
 import {
   deleteComplaintRecord,
@@ -27,8 +27,19 @@ export default function AdminComplaintsPage() {
   const [editStatus, setEditStatus] = useState<ComplaintStatus>("pending");
   const [editUnit, setEditUnit] = useState("");
   const [editNote, setEditNote] = useState("");
+  const [actionError, setActionError] = useState("");
+
+  useEffect(() => {
+    if (!editing) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditing(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [editing]);
 
   const openEditor = (c: ComplaintRecord) => {
+    setActionError("");
     setEditing(c);
     setEditStatus(c.status);
     setEditUnit(c.assignedUnit ?? "");
@@ -38,8 +49,56 @@ export default function AdminComplaintsPage() {
   const handleSaveCase = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editing) return;
-    await updateComplaintStatus(editing.id, editStatus, editUnit.trim(), editNote.trim());
-    setEditing(null);
+    setActionError("");
+    try {
+      await updateComplaintStatus(editing.id, editStatus, editUnit.trim(), editNote.trim());
+      setEditing(null);
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : locale === "en"
+            ? "Could not update complaint record."
+            : "ఫిర్యాదు స్థితిని నవీకరించలేకపోయాము.",
+      );
+    }
+  };
+
+  const handleStatusChange = async (id: string, status: ComplaintStatus) => {
+    setActionError("");
+    try {
+      await updateComplaintStatus(id, status);
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : locale === "en"
+            ? "Could not update complaint status."
+            : "ఫిర్యాదు స్థితిని నవీకరించలేకపోయాము.",
+      );
+    }
+  };
+
+  const handleDelete = async (id: string, referenceId: string) => {
+    const confirmed = window.confirm(
+      locale === "en"
+        ? `Delete complaint "${referenceId}"? This cannot be undone.`
+        : `ఫిర్యాదు "${referenceId}" ను శాశ్వతంగా తొలగించాలా?`,
+    );
+    if (!confirmed) return;
+    setActionError("");
+    try {
+      await deleteComplaintRecord(id);
+      if (editing?.id === id) setEditing(null);
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : locale === "en"
+            ? "Could not delete complaint record."
+            : "ఫిర్యాదు రికార్డును తొలగించలేకపోయాము.",
+      );
+    }
   };
 
   const filtered = complaints.filter((c) => {
@@ -115,12 +174,30 @@ export default function AdminComplaintsPage() {
           </select>
         </div>
 
+        {actionError && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-bold text-[#d71920]">
+            {actionError}
+          </div>
+        )}
+
         <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          {filtered.length === 0 ? (
+            <div className="p-10 text-center text-sm font-medium text-slate-500">
+              {locale === "en"
+                ? "No complaint records match these filters."
+                : "ఈ ఫిల్టర్లకు సరిపోయే ఫిర్యాదులు లేవు."}
+            </div>
+          ) : (
+            <>
           <div className="divide-y divide-slate-200 md:hidden">
             {filtered.map((c) => {
               const localizedCategory =
                 cCopy.categories.find((cat) => cat.value === c.complaintType)?.label ??
                 c.complaintType;
+              const safeAttachmentHref =
+                c.attachmentDataUrl && c.attachmentDataUrl.startsWith("data:")
+                  ? c.attachmentDataUrl
+                  : "";
               return (
                 <div key={c.id} className="p-4 space-y-2.5 text-xs">
                   <div className="flex items-start justify-between gap-2">
@@ -139,11 +216,27 @@ export default function AdminComplaintsPage() {
                     <span className="font-bold text-slate-800">{c.fullName}</span> • {c.phoneNumber} •{" "}
                     {c.createdAt.slice(0, 10)}
                   </p>
+                  {c.attachmentName && (
+                    <div className="flex items-center gap-2 text-[11px] font-semibold text-[#0747a6]">
+                      <Paperclip className="size-3.5 shrink-0" />
+                      {safeAttachmentHref ? (
+                        <a
+                          href={safeAttachmentHref}
+                          download={c.attachmentName}
+                          className="underline hover:text-[#018141] truncate"
+                        >
+                          {c.attachmentName}
+                        </a>
+                      ) : (
+                        <span className="truncate">{c.attachmentName}</span>
+                      )}
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2 pt-1">
                     <select
                       value={c.status}
                       onChange={(e) =>
-                        updateComplaintStatus(
+                        void handleStatusChange(
                           c.id,
                           e.target.value as ComplaintStatus,
                         )
@@ -165,7 +258,7 @@ export default function AdminComplaintsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteComplaintRecord(c.id)}
+                      onClick={() => void handleDelete(c.id, c.referenceId)}
                       title={locale === "en" ? "Delete" : "తొలగించండి"}
                       className="rounded bg-[#d71920] p-2 text-white cursor-pointer"
                     >
@@ -195,6 +288,10 @@ export default function AdminComplaintsPage() {
                   const localizedCategory =
                     cCopy.categories.find((cat) => cat.value === c.complaintType)?.label ??
                     c.complaintType;
+                  const safeAttachmentHref =
+                    c.attachmentDataUrl && c.attachmentDataUrl.startsWith("data:")
+                      ? c.attachmentDataUrl
+                      : "";
                   return (
                     <tr key={c.id} className="hover:bg-slate-50">
                       <td className="px-2.5 lg:px-4 py-2.5 lg:py-3">
@@ -212,6 +309,22 @@ export default function AdminComplaintsPage() {
                         <p className="text-[11px] lg:text-xs text-slate-500 line-clamp-1">
                           {c.detailedDescription}
                         </p>
+                        {c.attachmentName && (
+                          <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#0747a6]">
+                            <Paperclip className="size-3 shrink-0" />
+                            {safeAttachmentHref ? (
+                              <a
+                                href={safeAttachmentHref}
+                                download={c.attachmentName}
+                                className="underline hover:text-[#018141]"
+                              >
+                                {c.attachmentName}
+                              </a>
+                            ) : (
+                              <span>{c.attachmentName}</span>
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td className="px-2.5 lg:px-4 py-2.5 lg:py-3 font-mono text-[11px] lg:text-xs font-bold text-[#0747a6] break-all">
                         {c.referenceId}
@@ -223,7 +336,7 @@ export default function AdminComplaintsPage() {
                         <select
                           value={c.status}
                           onChange={(e) =>
-                            updateComplaintStatus(
+                            void handleStatusChange(
                               c.id,
                               e.target.value as ComplaintStatus,
                             )
@@ -248,7 +361,7 @@ export default function AdminComplaintsPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => deleteComplaintRecord(c.id)}
+                            onClick={() => void handleDelete(c.id, c.referenceId)}
                             title={locale === "en" ? "Delete" : "తొలగించండి"}
                             className="rounded bg-[#d71920] p-1.5 text-white cursor-pointer"
                           >
@@ -262,12 +375,22 @@ export default function AdminComplaintsPage() {
               </tbody>
             </table>
           </div>
+            </>
+          )}
         </div>
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditing(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl"
+          >
             <div className="flex items-center justify-between px-5 py-3.5 bg-[#0747a6] text-white">
               <h3 className="text-sm sm:text-base font-bold">
                 {locale === "en"
@@ -284,6 +407,25 @@ export default function AdminComplaintsPage() {
             </div>
 
             <form onSubmit={handleSaveCase} className="p-5 space-y-4">
+              {editing.attachmentName && (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 min-w-0 font-semibold text-slate-700">
+                    <Paperclip className="size-4 text-[#0747a6] shrink-0" />
+                    <span className="truncate">{editing.attachmentName}</span>
+                  </div>
+                  {editing.attachmentDataUrl && editing.attachmentDataUrl.startsWith("data:") && (
+                    <a
+                      href={editing.attachmentDataUrl}
+                      download={editing.attachmentName}
+                      className="inline-flex items-center gap-1 rounded bg-[#0747a6] px-2.5 py-1 text-[11px] font-bold text-white shrink-0"
+                    >
+                      <Download className="size-3" />
+                      <span>{locale === "en" ? "Download" : "డౌన్‌లోడ్"}</span>
+                    </a>
+                  )}
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   {locale === "en" ? "Application Status" : "దరఖాస్తు స్థితి"}

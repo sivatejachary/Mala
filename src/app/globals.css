@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), "Inter", var(--font-noto-telugu), var(--font-hind-guntur), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-poppins), "Poppins", var(--font-inter), var(--font-noto-telugu), var(--font-hind-guntur), var(--font-mallanna), system-ui, sans-serif;
-  --font-telugu: var(--font-noto-telugu), var(--font-hind-guntur), var(--font-mallanna), sans-serif;
+  --font-sans: var(--font-inter), "Inter", var(--font-noto-telugu), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), "Poppins", var(--font-inter), var(--font-noto-telugu), system-ui, sans-serif;
+  --font-telugu: var(--font-noto-telugu), sans-serif;
   --font-poppins: var(--font-poppins), "Poppins", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-heading: var(--font-display);
@@ -99,7 +99,7 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -145,10 +145,11 @@
 .animate-ticker {
   display: flex;
   width: max-content;
-  animation: tickerScroll 42s linear infinite;
+  animation: tickerScroll 95s linear infinite;
 }
 
-.ticker-wrapper:hover .animate-ticker {
+.ticker-wrapper:hover .animate-ticker,
+.ticker-wrapper:focus-within .animate-ticker {
   animation-play-state: paused;
 }
 
@@ -187,5 +188,11 @@
     box-shadow: none !important;
     margin: 0 auto !important;
     break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-only-card * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

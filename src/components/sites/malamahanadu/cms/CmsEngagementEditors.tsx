@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ClipboardList,
   Edit3,
@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
 interface CmsSaveCallbacks {
   locale: PortalLocale;
   saving: boolean;
-  onSaveSection: <T>(section: CmsSectionKey, nextData: T, msg: string) => Promise<void>;
+  onSaveSection: <T>(section: CmsSectionKey, nextData: T, msg: string) => Promise<boolean>;
   onResetSection: (section: CmsSectionKey, msg: string) => Promise<void>;
 }
 
@@ -72,6 +72,15 @@ export function GoogleFormsEditor({
   const [editing, setEditing] = useState<GoogleFormItem | null>(null);
   const [isNew, setIsNew] = useState(false);
 
+  useEffect(() => {
+    if (!editing) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditing(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [editing]);
+
   const openNew = () => {
     setIsNew(true);
     setEditing({
@@ -97,12 +106,12 @@ export function GoogleFormsEditor({
     const next = isNew
       ? [cleaned, ...items]
       : items.map((x) => (x.id === cleaned.id ? cleaned : x));
-    await onSaveSection(
+    const ok = await onSaveSection(
       "googleForms",
       next,
       locale === "en" ? "Google Form published!" : "గూగుల్ ఫారమ్ పబ్లిష్ చేయబడింది!",
     );
-    setEditing(null);
+    if (ok) setEditing(null);
   };
 
   return (
@@ -116,8 +125,8 @@ export function GoogleFormsEditor({
           </h2>
           <p className="text-xs text-slate-500">
             {locale === "en"
-              ? "Paste any Google Forms link (docs.google.com/forms/... or forms.gle/...) to embed it directly on the homepage."
-              : "ఏదైనా గూగుల్ ఫారమ్ లింక్ ఇస్తే వెబ్‌సైట్ హోమ్ పేజీలో నేరుగా ప్రత్యక్షమవుతుంది."}
+              ? "Paste a full docs.google.com/forms/... link to embed inline on the homepage, or forms.gle/... for a direct action button."
+              : "పూర్తి గూగుల్ ఫారమ్ లింక్ (docs.google.com/forms/...) ఇస్తే హోమ్ పేజీలోనే నేరుగా ఫారమ్ ప్రత్యక్షమవుతుంది; forms.gle లింక్‌కు డైరెక్ట్ బటన్ వస్తుంది."}
           </p>
         </div>
         <button
@@ -187,14 +196,22 @@ export function GoogleFormsEditor({
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() =>
-                    onSaveSection(
-                      "googleForms",
-                      items.filter((x) => x.id !== form.id),
-                      locale === "en" ? "Google Form deleted." : "ఫారమ్ తొలగించబడింది.",
-                    )
-                  }
-                  className="rounded bg-[#d71920] px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        locale === "en"
+                          ? `Delete Google Form "${form.title}"?`
+                          : `"${form.title}" గూగుల్ ఫారమ్‌ను తొలగించాలా?`,
+                      )
+                    ) {
+                      void onSaveSection(
+                        "googleForms",
+                        items.filter((x) => x.id !== form.id),
+                        locale === "en" ? "Google Form deleted." : "ఫారమ్ తొలగించబడింది.",
+                      );
+                    }
+                  }}
+                  className="rounded bg-[#d71920] disabled:opacity-60 px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer"
                 >
                   <Trash2 className="size-3.5" />
                 </button>
@@ -205,8 +222,16 @@ export function GoogleFormsEditor({
       )}
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <div className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditing(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl my-8"
+          >
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {isNew
@@ -327,9 +352,10 @@ export function GoogleFormsEditor({
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0747a6] px-5 py-2 font-bold text-white cursor-pointer"
+                  disabled={saving}
+                  className="rounded-lg bg-[#0747a6] disabled:opacity-60 px-5 py-2 font-bold text-white cursor-pointer"
                 >
-                  Save &amp; Publish Form
+                  {locale === "en" ? "Save & Publish Form" : "సేవ్ & ప్రచురించు"}
                 </button>
               </div>
             </form>
@@ -359,13 +385,13 @@ export function PollAdminEditor({
   const [active, setActive] = useState(
     livePoll.options.length > 0 ? livePoll.active : true,
   );
-  const [options, setOptions] = useState<{ id: string; label: string }[]>(() =>
+  const [options, setOptions] = useState<{ id: string; label: string; labelEn?: string }[]>(() =>
     livePoll.options.length >= 2
-      ? livePoll.options.map((o) => ({ id: o.id, label: o.label }))
+      ? livePoll.options.map((o) => ({ id: o.id, label: o.label, labelEn: o.labelEn }))
       : [
-          { id: "opt-1", label: "విద్యార్థి స్కాలర్‌షిప్ & ఫీజు సహాయం (Student Scholarships)" },
-          { id: "opt-2", label: "నిరుద్యోగ యువతకు ఉద్యోగ & నైపుణ్య శిక్షణ (Youth Jobs)" },
-          { id: "opt-3", label: "గ్రామ స్థాయి ఆధార్ డేటా & ఉచిత ఇన్సూరెన్స్ (Family Data & Insurance)" },
+          { id: "opt-1", label: "విద్యార్థి స్కాలర్‌షిప్ & ఫీజు సహాయం", labelEn: "Student Scholarships & Fee Assistance" },
+          { id: "opt-2", label: "నిరుద్యోగ యువతకు ఉద్యోగ & నైపుణ్య శిక్షణ", labelEn: "Youth Jobs & Skill Training" },
+          { id: "opt-3", label: "గ్రామ స్థాయి ఆధార్ డేటా & ఉచిత ఇన్సూరెన్స్", labelEn: "Village Aadhaar Data & Free Insurance" },
         ],
   );
   const [resetVotes, setResetVotes] = useState(false);
@@ -379,6 +405,7 @@ export function PollAdminEditor({
       .map((o, idx) => ({
         id: o.id || `opt-${idx + 1}`,
         label: o.label.trim(),
+        labelEn: o.labelEn?.trim() || undefined,
       }))
       .filter((o) => o.label.length > 0);
     if (cleaned.length < 2) {
@@ -417,12 +444,28 @@ export function PollAdminEditor({
   };
 
   const handleResetOrClear = async (mode: "reset" | "clear") => {
+    const confirmed = window.confirm(
+      mode === "reset"
+        ? locale === "en"
+          ? "Reset all poll vote counts back to 0?"
+          : "అన్ని పోలింగ్ ఓట్లను 0కు రీసెట్ చేయాలా?"
+        : locale === "en"
+          ? "Clear the active poll from the website?"
+          : "వెబ్‌సైట్ నుండి ప్రస్తుత పోలింగ్‌ను తొలగించాలా?",
+    );
+    if (!confirmed) return;
+
     setSavingPoll(true);
     try {
       await resetOrClearAdminPoll(mode);
       if (mode === "clear") {
         setQuestionTe("");
         setQuestionEn("");
+        setActive(false);
+        setOptions([
+          { id: "opt-1", label: "", labelEn: "" },
+          { id: "opt-2", label: "", labelEn: "" },
+        ]);
       }
       onNotify(
         mode === "reset"
@@ -532,7 +575,7 @@ export function PollAdminEditor({
               onClick={() =>
                 setOptions([
                   ...options,
-                  { id: `opt-${Date.now()}`, label: "" },
+                  { id: `opt-${Date.now()}`, label: "", labelEn: "" },
                 ])
               }
               className="inline-flex items-center gap-1 rounded bg-[#0747a6] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
@@ -543,7 +586,7 @@ export function PollAdminEditor({
           </div>
 
           {options.map((opt, idx) => (
-            <div key={opt.id} className="flex items-center gap-2">
+            <div key={opt.id} className="flex flex-col sm:flex-row sm:items-center gap-2">
               <span className="size-6 rounded bg-slate-100 text-slate-600 font-bold inline-flex items-center justify-center shrink-0">
                 {idx + 1}
               </span>
@@ -557,7 +600,20 @@ export function PollAdminEditor({
                     ),
                   )
                 }
-                placeholder={`Option ${idx + 1}`}
+                placeholder={locale === "en" ? `Option ${idx + 1} (Telugu)` : `ఆప్షన్ ${idx + 1} (తెలుగు)`}
+                className="flex-1 rounded-lg border border-slate-300 px-3 py-2"
+              />
+              <input
+                type="text"
+                value={opt.labelEn ?? ""}
+                onChange={(e) =>
+                  setOptions(
+                    options.map((item, i) =>
+                      i === idx ? { ...item, labelEn: e.target.value } : item,
+                    ),
+                  )
+                }
+                placeholder={locale === "en" ? `Option ${idx + 1} (English - optional)` : `ఆప్షన్ ${idx + 1} (English - ఐచ్ఛికం)`}
                 className="flex-1 rounded-lg border border-slate-300 px-3 py-2"
               />
               {options.length > 2 && (
@@ -566,7 +622,7 @@ export function PollAdminEditor({
                   onClick={() =>
                     setOptions(options.filter((_, i) => i !== idx))
                   }
-                  className="rounded bg-red-50 text-[#d71920] p-2 cursor-pointer"
+                  className="rounded bg-red-50 text-[#d71920] p-2 cursor-pointer self-end sm:self-center"
                 >
                   <Trash2 className="size-3.5" />
                 </button>
@@ -655,6 +711,15 @@ export function AdsEditor({
   const [editing, setEditing] = useState<AdBannerItem | null>(null);
   const [isNew, setIsNew] = useState(false);
 
+  useEffect(() => {
+    if (!editing) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditing(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [editing]);
+
   const openNew = () => {
     setIsNew(true);
     setEditing({
@@ -678,12 +743,12 @@ export function AdsEditor({
     const next = isNew
       ? [cleaned, ...items]
       : items.map((x) => (x.id === cleaned.id ? cleaned : x));
-    await onSaveSection(
+    const ok = await onSaveSection(
       "ads",
       next,
       locale === "en" ? "Advertisement published!" : "ప్రకటన (Ad) పబ్లిష్ చేయబడింది!",
     );
-    setEditing(null);
+    if (ok) setEditing(null);
   };
 
   return (
@@ -776,14 +841,22 @@ export function AdsEditor({
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() =>
-                    onSaveSection(
-                      "ads",
-                      items.filter((x) => x.id !== ad.id),
-                      locale === "en" ? "Ad deleted." : "ప్రకటన తొలగించబడింది.",
-                    )
-                  }
-                  className="rounded bg-[#d71920] px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        locale === "en"
+                          ? `Delete ad banner "${ad.headline}"?`
+                          : `"${ad.headline}" ప్రకటనను తొలగించాలా?`,
+                      )
+                    ) {
+                      void onSaveSection(
+                        "ads",
+                        items.filter((x) => x.id !== ad.id),
+                        locale === "en" ? "Ad deleted." : "ప్రకటన తొలగించబడింది.",
+                      );
+                    }
+                  }}
+                  className="rounded bg-[#d71920] disabled:opacity-60 px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer"
                 >
                   <Trash2 className="size-3.5" />
                 </button>
@@ -794,8 +867,16 @@ export function AdsEditor({
       )}
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl my-8">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditing(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl my-8"
+          >
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {isNew
@@ -938,9 +1019,10 @@ export function AdsEditor({
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0747a6] px-5 py-2 font-bold text-white cursor-pointer"
+                  disabled={saving}
+                  className="rounded-lg bg-[#0747a6] disabled:opacity-60 px-5 py-2 font-bold text-white cursor-pointer"
                 >
-                  Save &amp; Publish Ad
+                  {locale === "en" ? "Save & Publish Ad" : "సేవ్ & ప్రచురించు"}
                 </button>
               </div>
             </form>

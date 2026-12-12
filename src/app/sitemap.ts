@@ -4,6 +4,9 @@ import {
   REGIONAL_INITIATIVES,
 } from "@/lib/malamahanadu-data";
 import { getSiteUrl } from "@/lib/seo";
+import { getCmsOverrides } from "@/lib/server/repositories";
+
+export const dynamic = "force-dynamic";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getSiteUrl();
@@ -37,10 +40,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route.priority,
   }));
 
+  let initiatives = REGIONAL_INITIATIVES;
+  let schemes = GOVERNMENT_SCHEMES;
+  try {
+    const overrides = getCmsOverrides();
+    if (overrides.te.regionalInitiatives) initiatives = overrides.te.regionalInitiatives;
+    if (overrides.te.governmentSchemes) schemes = overrides.te.governmentSchemes;
+  } catch {
+    // Keep static defaults if DB unavailable during build
+  }
+
   const noticeIds = Array.from(
     new Set([
-      ...REGIONAL_INITIATIVES.map((item) => item.id),
-      ...GOVERNMENT_SCHEMES.map((item) => item.id),
+      ...initiatives.map((item) => item.id),
+      ...schemes.map((item) => item.id),
     ]),
   );
 

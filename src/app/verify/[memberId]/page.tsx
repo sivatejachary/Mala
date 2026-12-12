@@ -8,10 +8,8 @@ import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { MembershipIdCard } from "@/components/sites/malamahanadu/MembershipIdCard";
 import {
   fetchMemberByVerifyId,
-  findMemberByVerifyIdFromList,
   useHydrated,
   useLocale,
-  useMembers,
 } from "@/lib/malamahanadu-store";
 import {
   formatMemberStatus,
@@ -26,12 +24,16 @@ export default function VerifyMemberResultPage({
   params: Promise<{ memberId: string }>;
 }) {
   const { memberId } = use(params);
-  const decodedId = decodeURIComponent(memberId);
+  let decodedId = memberId;
+  try {
+    decodedId = decodeURIComponent(memberId);
+  } catch {
+    decodedId = memberId;
+  }
 
   const locale = useLocale();
   const t = getUiCopy(locale).verify;
   const hydrated = useHydrated();
-  const members = useMembers();
   const [lookup, setLookup] = useState<{
     resolvedId: string;
     member: MemberRecord | null;
@@ -50,26 +52,25 @@ export default function VerifyMemberResultPage({
   }, [decodedId]);
 
   const loading = !hydrated || lookup.resolvedId !== decodedId;
-  const rawMember =
-    lookup.resolvedId === decodedId
-      ? lookup.member ?? findMemberByVerifyIdFromList(members, decodedId) ?? null
-      : null;
+  const rawMember = lookup.resolvedId === decodedId ? lookup.member : null;
   const member = rawMember ? localizeMemberRecord(rawMember, locale) : undefined;
 
   const isVerified = Boolean(member && member.status === "approved");
 
   return (
     <SiteShell>
-      <PageBanner
-        title={t.resultBannerTitle}
-        subtitle={`${t.resultBannerSub} ${decodedId}`}
-        breadcrumb={t.breadcrumb}
-      />
+      <div className="no-print">
+        <PageBanner
+          title={t.resultBannerTitle}
+          subtitle={`${t.resultBannerSub} ${decodedId}`}
+          breadcrumb={t.breadcrumb}
+        />
+      </div>
 
       <div className="mx-auto max-w-3xl px-4 py-10 space-y-6">
         <Link
           href="/verify"
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0747a6] hover:underline"
+          className="no-print inline-flex items-center gap-1.5 text-sm font-bold text-[#0747a6] hover:underline"
         >
           <ArrowLeft className="size-4" />
           {t.backLink}
@@ -81,7 +82,7 @@ export default function VerifyMemberResultPage({
           </div>
         ) : isVerified && member ? (
           <div className="space-y-6">
-            <div className="rounded-2xl border-2 border-[#00a651] bg-emerald-50/70 p-6 shadow-sm space-y-4">
+            <div className="no-print rounded-2xl border-2 border-[#00a651] bg-emerald-50/70 p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="size-9 text-[#00a651]" />
                 <div>
@@ -140,9 +141,13 @@ export default function VerifyMemberResultPage({
             </h2>
             <p className="text-sm text-slate-700">
               {member
-                ? locale === "en"
-                  ? `ID ${member.memberId} is currently '${formatMemberStatus(member.status, locale)}' — ${t.pendingNote}`
-                  : `ఐడీ ${member.memberId} ప్రస్తుతం '${formatMemberStatus(member.status, locale)}' స్థితిలో ఉంది — ${t.pendingNote}`
+                ? member.status === "pending"
+                  ? locale === "en"
+                    ? `ID ${member.memberId} is currently '${formatMemberStatus(member.status, locale)}' — ${t.pendingNote}`
+                    : `ఐడీ ${member.memberId} ప్రస్తుతం '${formatMemberStatus(member.status, locale)}' స్థితిలో ఉంది — ${t.pendingNote}`
+                  : locale === "en"
+                    ? `ID ${member.memberId} is marked as '${formatMemberStatus(member.status, locale)}' and is not active for verification.`
+                    : `ఐడీ ${member.memberId} ప్రస్తుతం '${formatMemberStatus(member.status, locale)}' స్థితిలో ఉన్నందున ధృవీకరణకు చెల్లుబాటు కాదు.`
                 : t.notFoundEmpty}
             </p>
           </div>

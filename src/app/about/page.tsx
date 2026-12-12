@@ -141,8 +141,8 @@ export default function AboutPage() {
                   </h3>
                 </div>
                 <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
-                  {act.bullets.map((bullet) => (
-                    <li key={bullet} className="flex items-start gap-2">
+                  {act.bullets.map((bullet, bIdx) => (
+                    <li key={`${act.id}-b-${bIdx}`} className="flex items-start gap-2">
                       <span className="text-[#018141] font-bold">•</span>
                       <span>{bullet}</span>
                     </li>
@@ -186,7 +186,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {content.keyElements.map((item, idx) => (
               <div
-                key={item.title}
+                key={`${item.title}-${idx}`}
                 className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm hover:border-[#0747a6] transition-colors space-y-2"
               >
                 <span className="inline-flex size-9 rounded-full bg-[#ffcb05] text-[#1a232c] font-bold text-sm items-center justify-center">

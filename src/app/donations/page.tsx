@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -63,6 +63,15 @@ export default function DonationsPage() {
     setPaymentMethod(method);
   };
 
+  useEffect(() => {
+    if (!submittedRecord) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSubmittedRecord(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [submittedRecord]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerError("");
@@ -70,12 +79,13 @@ export default function DonationsPage() {
       setErrorKey("name");
       return;
     }
-    if (!/^\d{10}$/.test(phone.trim())) {
+    const cleanPhone = phone.replace(/\D/g, "");
+    if (!/^\d{10}$/.test(cleanPhone)) {
       setErrorKey("phone");
       return;
     }
     const numericAmount = Number(amount);
-    if (!numericAmount || numericAmount < 1) {
+    if (!numericAmount || numericAmount < 1 || numericAmount > 100_000_000) {
       setErrorKey("amount");
       return;
     }
@@ -85,7 +95,7 @@ export default function DonationsPage() {
       const record = await addDonationRecord({
         fullName: fullName.trim(),
         emailAddress: email.trim(),
-        phoneNumber: phone.trim(),
+        phoneNumber: cleanPhone,
         paymentMethod,
         amount: numericAmount,
         notes: notes.trim(),
@@ -334,7 +344,7 @@ export default function DonationsPage() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form noValidate onSubmit={handleSubmit} className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   {t.fullName}
@@ -356,10 +366,11 @@ export default function DonationsPage() {
                   </label>
                   <input
                     type="tel"
+                    inputMode="numeric"
                     required
                     maxLength={10}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     placeholder="9876543210"
                     className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0747a6] focus:outline-none"
                   />
@@ -372,7 +383,7 @@ export default function DonationsPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="your.email@example.com"
+                    placeholder={locale === "en" ? "your.email@example.com" : "మీరు@example.com"}
                     className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0747a6] focus:outline-none"
                   />
                 </div>
@@ -386,7 +397,7 @@ export default function DonationsPage() {
                   <select
                     value={paymentMethod}
                     onChange={(e) =>
-                      setPaymentMethod(e.target.value as PaymentMethod)
+                      handleTabSelect(e.target.value as PaymentMethod)
                     }
                     className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#0747a6] focus:outline-none"
                   >
@@ -404,12 +415,30 @@ export default function DonationsPage() {
                   <input
                     type="number"
                     min={1}
+                    max={100000000}
                     required
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder={t.amountPlaceholder}
                     className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0747a6] focus:outline-none"
                   />
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {[100, 500, 1000, 2500, 5000].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setAmount(String(preset))}
+                        className={cn(
+                          "rounded-md border px-2 py-1 text-[11px] font-bold transition-colors cursor-pointer",
+                          amount === String(preset)
+                            ? "border-[#0747a6] bg-[#0747a6] text-white"
+                            : "border-slate-300 bg-slate-50 text-slate-700 hover:border-[#0747a6]",
+                        )}
+                      >
+                        ₹{preset.toLocaleString("en-IN")}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -449,8 +478,17 @@ export default function DonationsPage() {
       </div>
 
       {submittedRecord && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4 text-center">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.modalTitle}
+          onClick={() => setSubmittedRecord(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4 text-center"
+          >
             <div className="flex justify-end">
               <button
                 type="button"

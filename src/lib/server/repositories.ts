@@ -1,4 +1,3 @@
-import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { getDb } from "@/lib/server/db";
 import type {
   ApplicationTrackingResult,
@@ -14,6 +13,7 @@ import type {
   PollConfigState,
   PollOption,
   PortalLocale,
+  PortalRegion,
 } from "@/types/malamahanadu";
 
 interface MemberRow {
@@ -63,6 +63,7 @@ interface ComplaintRow {
   subject: string;
   detailed_description: string;
   attachment_name: string | null;
+  attachment_data_url?: string;
   status: ComplaintStatus;
   assigned_unit?: string;
   action_note?: string;
@@ -79,7 +80,17 @@ interface GalleryRow {
   thumbnail: string;
   date: string;
   description: string;
+  region?: PortalRegion;
+  updated_at?: string;
 }
+
+const AUTO_STAGE_NOTES = new Set([
+  "Application registered cleanly. Initial document verification queued.",
+  "Application recorded and queued for verification.",
+  "Assigned reviewer is verifying supporting documents and coordinating next steps.",
+  "Necessary support or institutional follow-up action has been completed.",
+  "Case closed after verification and resolution.",
+]);
 
 function mapMemberRow(r: MemberRow): MemberRecord {
   return {
@@ -133,6 +144,7 @@ function mapComplaintRow(r: ComplaintRow): ComplaintRecord {
     subject: r.subject,
     detailedDescription: r.detailed_description,
     attachmentName: r.attachment_name ?? undefined,
+    attachmentDataUrl: r.attachment_data_url || undefined,
     status: r.status,
     assignedUnit: r.assigned_unit || "24/7 Monitoring & Support Cell",
     actionNote: r.action_note || "",
@@ -141,7 +153,7 @@ function mapComplaintRow(r: ComplaintRow): ComplaintRecord {
   };
 }
 
-function mapGalleryRow(r: GalleryRow): GalleryMediaItem {
+function mapGalleryRow(r: GalleryRow): GalleryMediaItem & { updatedAt?: string } {
   return {
     id: r.id,
     title: r.title,
@@ -151,19 +163,90 @@ function mapGalleryRow(r: GalleryRow): GalleryMediaItem {
     thumbnail: r.thumbnail,
     date: r.date,
     description: r.description,
+    region: r.region || "central",
+    ...(r.updated_at ? { updatedAt: r.updated_at } : {}),
   };
 }
 
-function nextSequenceNumber(table: string, fallbackOffset: number): number {
-  const row = getDb()
-    .prepare(`SELECT COUNT(*) AS count FROM ${table}`)
-    .get() as { count: number } | undefined;
-  return Number(row?.count ?? 0) + fallbackOffset;
+/**
+ * Atomically allocates a monotonic sequence number inside SQLite using existing
+ * maximum numeric ID suffixes + persistent sequence table so deletes never cause ID collisions.
+ */
+function allocateNextSequence(
+  seqName: "members" | "donations" | "complaints",
+  table: "members" | "donations" | "complaints",
+  column: "member_id" | "reference_id",
+  fallbackStart: number,
+): number {
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    const seqRow = db
+      .prepare("SELECT value FROM sequences WHERE name = ?")
+      .get(seqName) as { value?: number } | undefined;
+
+    const rows = db
+      .prepare(`SELECT ${column} AS code FROM ${table}`)
+      .all() as unknown as { code: string }[];
+
+    let maxExisting = fallbackStart - 1;
+    for (const r of rows) {
+      const m = /(\d+)$/.exec(r.code || "");
+      if (m) {
+        const num = Number.parseInt(m[1], 10);
+        if (Number.isFinite(num) && num > maxExisting) {
+          maxExisting = num;
+        }
+      }
+    }
+
+    const nextValue = Math.max(Number(seqRow?.value ?? 0) + 1, maxExisting + 1, fallbackStart);
+    db.prepare(
+      `INSERT INTO sequences (name, value) VALUES (?, ?)
+       ON CONFLICT(name) DO UPDATE SET value = excluded.value`,
+    ).run(seqName, nextValue);
+    db.exec("COMMIT;");
+    return nextValue;
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
 }
 
 export function maskAadhaar(aadhaar: string): string {
   const tail = aadhaar.slice(-4);
   return `********${tail}`;
+}
+
+export function maskPhone(phone: string): string {
+  if (!phone || phone.length < 4) return "**********";
+  return `******${phone.slice(-4)}`;
+}
+
+/** Projects only public verification fields so sensitive PII stays protected on public lookups. */
+export function toPublicVerifiedMember(member: MemberRecord): MemberRecord {
+  return {
+    id: member.id,
+    memberId: member.memberId,
+    fullName: member.fullName,
+    fatherHusbandName: member.fatherHusbandName,
+    gender: member.gender,
+    dateOfBirth: "",
+    caste: "",
+    bloodGroup: member.bloodGroup,
+    aadhaarNumber: maskAadhaar(member.aadhaarNumber),
+    designation: member.designation,
+    phoneNumber: maskPhone(member.phoneNumber),
+    emailAddress: "",
+    state: member.state,
+    district: member.district,
+    mandal: member.mandal,
+    village: member.village,
+    fullAddress: "",
+    photoDataUrl: member.photoDataUrl,
+    status: member.status,
+    createdAt: member.createdAt,
+  };
 }
 
 export function listMembers(): MemberRecord[] {
@@ -188,11 +271,22 @@ export function findMemberByVerifyId(queryId: string): MemberRecord | null {
   return row ? mapMemberRow(row) : null;
 }
 
+export function findActiveMemberByAadhaar(aadhaar: string): MemberRecord | null {
+  const clean = aadhaar.trim();
+  const row = getDb()
+    .prepare(
+      "SELECT * FROM members WHERE aadhaar_number = ? AND status IN ('pending', 'approved') LIMIT 1",
+    )
+    .get(clean) as MemberRow | undefined;
+  return row ? mapMemberRow(row) : null;
+}
+
 export function createMember(
   input: Omit<MemberRecord, "id" | "memberId" | "status" | "createdAt">,
 ): MemberRecord {
   const db = getDb();
-  const nextSeq = String(nextSequenceNumber("members", 1)).padStart(4, "0");
+  const seqNum = allocateNextSequence("members", "members", "member_id", 1);
+  const nextSeq = String(seqNum).padStart(4, "0");
   const suffix = Math.floor(100 + Math.random() * 900);
   const stateCode =
     input.state === "ఆంధ్రప్రదేశ్" || input.state === "Andhra Pradesh"
@@ -200,7 +294,7 @@ export function createMember(
       : "TS";
   const record: MemberRecord = {
     ...input,
-    photoDataUrl: input.photoDataUrl || SITE_ASSETS.chennaiah,
+    photoDataUrl: input.photoDataUrl || "",
     id: `mem-${Date.now()}-${suffix}`,
     memberId: `MM-${stateCode}-STATE-${nextSeq}`,
     status: "pending",
@@ -268,7 +362,7 @@ export function createDonation(
   input: Omit<DonationRecord, "id" | "referenceId" | "status" | "createdAt">,
 ): DonationRecord {
   const db = getDb();
-  const nextSeq = nextSequenceNumber("donations", 101);
+  const nextSeq = allocateNextSequence("donations", "donations", "reference_id", 101);
   const record: DonationRecord = {
     ...input,
     id: `don-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
@@ -329,7 +423,7 @@ export function createComplaint(
   input: Omit<ComplaintRecord, "id" | "referenceId" | "status" | "createdAt">,
 ): ComplaintRecord {
   const db = getDb();
-  const nextSeq = nextSequenceNumber("complaints", 401);
+  const nextSeq = allocateNextSequence("complaints", "complaints", "reference_id", 401);
   const now = new Date().toISOString();
   const defaultUnit =
     input.complaintType === "Education" || input.complaintType === "Scholarship"
@@ -347,7 +441,7 @@ export function createComplaint(
     referenceId: `MM-CMP-2026-${nextSeq}`,
     status: "pending",
     assignedUnit: defaultUnit,
-    actionNote: "Application registered cleanly. Initial document verification queued.",
+    actionNote: "Application recorded and queued for verification.",
     updatedAt: now,
     createdAt: now,
   };
@@ -355,9 +449,9 @@ export function createComplaint(
   db.prepare(`
     INSERT INTO complaints (
       id, reference_id, full_name, email_address, phone_number, address,
-      complaint_type, subject, detailed_description, attachment_name,
+      complaint_type, subject, detailed_description, attachment_name, attachment_data_url,
       status, assigned_unit, action_note, updated_at, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     record.id,
     record.referenceId,
@@ -369,6 +463,7 @@ export function createComplaint(
     record.subject,
     record.detailedDescription,
     record.attachmentName ?? null,
+    record.attachmentDataUrl ?? "",
     record.status,
     record.assignedUnit ?? defaultUnit,
     record.actionNote ?? "",
@@ -401,7 +496,14 @@ export function setComplaintStatus(
         : status === "resolved"
           ? "Necessary support or institutional follow-up action has been completed."
           : "Case closed after verification and resolution.";
-  const nextNote = actionNote !== undefined ? actionNote.trim() : existing.action_note || defaultStageNote;
+
+  const existingIsAuto = !existing.action_note || AUTO_STAGE_NOTES.has(existing.action_note.trim());
+  const nextNote =
+    actionNote !== undefined && actionNote.trim().length > 0
+      ? actionNote.trim()
+      : existingIsAuto
+        ? defaultStageNote
+        : existing.action_note || defaultStageNote;
 
   db.prepare(
     "UPDATE complaints SET status = ?, assigned_unit = ?, action_note = ?, updated_at = ? WHERE id = ?",
@@ -442,24 +544,30 @@ export function trackComplaintStatus(
 
   if (!row) return null;
 
-  const stageMap: Record<ComplaintStatus, 1 | 2 | 3 | 4> = {
-    pending: 2,
-    in_progress: 3,
-    resolved: 4,
-    closed: 4,
-  };
+  const hasCustomActionNote =
+    Boolean(row.action_note?.trim()) && !AUTO_STAGE_NOTES.has(row.action_note!.trim());
+
+  const currentStageIndex: 1 | 2 | 3 | 4 =
+    row.status === "resolved" || row.status === "closed"
+      ? 4
+      : row.status === "in_progress"
+        ? hasCustomActionNote
+          ? 3
+          : 2
+        : 1;
+
   const fallbackActionMap: Record<ComplaintStatus, string> = {
-    pending: "Application received by the Monitoring Desk and queued for initial verification.",
-    in_progress: "Assigned unit is actively reviewing documents and coordinating support.",
-    resolved: "Requested guidance or support follow-up action has been completed.",
-    closed: "Application cycle completed and closed after resolution.",
+    pending: "Application recorded and queued for verification.",
+    in_progress: "Assigned reviewer is verifying supporting documents and coordinating next steps.",
+    resolved: "Necessary support or institutional follow-up action has been completed.",
+    closed: "Case closed after verification and resolution.",
   };
 
   return {
     referenceId: row.reference_id,
     category: row.complaint_type,
     status: row.status,
-    currentStageIndex: stageMap[row.status] ?? 2,
+    currentStageIndex,
     assignedUnit: row.assigned_unit || "24/7 Monitoring & Support Cell",
     actionNote: row.action_note?.trim() || fallbackActionMap[row.status],
     submittedDate: row.created_at,
@@ -483,14 +591,17 @@ export function createGalleryItem(
   item: Omit<GalleryMediaItem, "id">,
 ): GalleryMediaItem {
   const db = getDb();
-  const record: GalleryMediaItem = {
+  const now = new Date().toISOString();
+  const record: GalleryMediaItem & { updatedAt: string } = {
     ...item,
+    region: item.region || "central",
     id: `gal-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+    updatedAt: now,
   };
   db.prepare(`
     INSERT INTO gallery_items (
-      id, title, category, type, src, thumbnail, date, description, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      id, title, category, type, src, thumbnail, date, description, region, updated_at, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     record.id,
     record.title,
@@ -500,7 +611,9 @@ export function createGalleryItem(
     record.thumbnail,
     record.date,
     record.description,
-    new Date().toISOString(),
+    record.region ?? "central",
+    now,
+    now,
   );
   return record;
 }
@@ -510,10 +623,11 @@ export function updateGalleryItem(
   item: Omit<GalleryMediaItem, "id">,
 ): GalleryMediaItem | null {
   const db = getDb();
+  const now = new Date().toISOString();
   const res = db
     .prepare(
       `UPDATE gallery_items
-       SET title = ?, category = ?, type = ?, src = ?, thumbnail = ?, date = ?, description = ?
+       SET title = ?, category = ?, type = ?, src = ?, thumbnail = ?, date = ?, description = ?, region = ?, updated_at = ?
        WHERE id = ?`,
     )
     .run(
@@ -524,6 +638,8 @@ export function updateGalleryItem(
       item.thumbnail,
       item.date,
       item.description,
+      item.region || "central",
+      now,
       id,
     );
   if (Number(res.changes) === 0) return null;
@@ -589,11 +705,12 @@ export function resetCmsSection(
 
 export function listPollOptions(): PollOption[] {
   const rows = getDb()
-    .prepare("SELECT id, label, votes FROM poll_options ORDER BY sort_order ASC")
-    .all() as unknown as PollOption[];
+    .prepare("SELECT id, label, label_en, votes FROM poll_options ORDER BY sort_order ASC")
+    .all() as unknown as { id: string; label: string; label_en?: string; votes: number }[];
   return rows.map((r) => ({
     id: r.id,
     label: r.label,
+    ...(r.label_en ? { labelEn: r.label_en } : {}),
     votes: Number(r.votes),
   }));
 }
@@ -610,6 +727,7 @@ export function getPollState(): PollConfigState {
   let question = "";
   let questionTe = "";
   let active = options.length > 0;
+  let version = 1;
 
   if (row?.payload_json) {
     try {
@@ -617,16 +735,19 @@ export function getPollState(): PollConfigState {
         question?: string;
         questionTe?: string;
         active?: boolean;
+        version?: number;
       };
       question = parsed.question || "";
       questionTe = parsed.questionTe || "";
       active = parsed.active !== false;
+      version = typeof parsed.version === "number" && parsed.version > 0 ? parsed.version : 1;
     } catch {
       // Fallback to empty defaults
     }
   }
 
   return {
+    version,
     question,
     questionTe,
     active,
@@ -638,16 +759,32 @@ export function saveAdminPoll(input: {
   question: string;
   questionTe: string;
   active: boolean;
-  options: { id?: string; label: string }[];
+  options: { id?: string; label: string; labelEn?: string }[];
   resetVotes?: boolean;
 }): PollConfigState {
   const db = getDb();
-  const cleanOptions = input.options
-    .map((opt, idx) => ({
-      id: (opt.id || `opt-${idx + 1}`).trim() || `opt-${idx + 1}`,
-      label: opt.label.trim(),
-    }))
-    .filter((o) => o.label.length > 0);
+  const usedIds = new Set<string>();
+  const cleanOptions: { id: string; label: string; labelEn: string }[] = [];
+
+  input.options.forEach((opt, idx) => {
+    const label = opt.label.trim();
+    if (!label) return;
+    let candidate = (opt.id || `opt-${idx + 1}`).trim() || `opt-${idx + 1}`;
+    while (usedIds.has(candidate)) {
+      candidate = `opt-${idx + 1}-${Math.floor(100 + Math.random() * 900)}`;
+    }
+    usedIds.add(candidate);
+    cleanOptions.push({
+      id: candidate,
+      label,
+      labelEn: (opt.labelEn || "").trim(),
+    });
+  });
+
+  const currentMeta = getPollState();
+  const nextVersion = input.resetVotes
+    ? Date.now()
+    : currentMeta.version ?? 1;
 
   const existingVotes = new Map(
     listPollOptions().map((o) => [o.id, o.votes]),
@@ -665,17 +802,18 @@ export function saveAdminPoll(input: {
         question: input.question.trim(),
         questionTe: input.questionTe.trim(),
         active: Boolean(input.active),
+        version: nextVersion,
       }),
       new Date().toISOString(),
     );
 
     db.exec("DELETE FROM poll_options;");
     const insertOpt = db.prepare(
-      "INSERT INTO poll_options (id, label, votes, sort_order) VALUES (?, ?, ?, ?)",
+      "INSERT INTO poll_options (id, label, label_en, votes, sort_order) VALUES (?, ?, ?, ?, ?)",
     );
     cleanOptions.forEach((opt, idx) => {
       const votes = input.resetVotes ? 0 : (existingVotes.get(opt.id) ?? 0);
-      insertOpt.run(opt.id, opt.label, votes, idx);
+      insertOpt.run(opt.id, opt.label, opt.labelEn, votes, idx);
     });
     db.exec("COMMIT;");
   } catch (err) {
@@ -687,7 +825,30 @@ export function saveAdminPoll(input: {
 }
 
 export function resetPollVotes(): PollConfigState {
-  getDb().prepare("UPDATE poll_options SET votes = 0").run();
+  const db = getDb();
+  const current = getPollState();
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    db.prepare("UPDATE poll_options SET votes = 0").run();
+    db.prepare(
+      `INSERT INTO site_content (locale, section, payload_json, updated_at)
+       VALUES ('global', 'poll_meta', ?, ?)
+       ON CONFLICT(locale, section)
+       DO UPDATE SET payload_json = excluded.payload_json, updated_at = excluded.updated_at`,
+    ).run(
+      JSON.stringify({
+        question: current.question,
+        questionTe: current.questionTe,
+        active: current.active,
+        version: Date.now(),
+      }),
+      new Date().toISOString(),
+    );
+    db.exec("COMMIT;");
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
   return getPollState();
 }
 

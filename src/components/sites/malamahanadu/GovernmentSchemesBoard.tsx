@@ -7,7 +7,7 @@ import {
   getUiCopy,
 } from "@/lib/malamahanadu-i18n";
 import { useLocale, usePortalContent, useRegion } from "@/lib/malamahanadu-store";
-import type { GovernmentSchemeCategory } from "@/types/malamahanadu";
+import type { GovernmentSchemeCategory, PortalRegion } from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_OPTIONS: GovernmentSchemeCategory[] = [
@@ -31,6 +31,11 @@ export function GovernmentSchemesBoard() {
   const [categoryFilter, setCategoryFilter] = useState<
     "all" | GovernmentSchemeCategory
   >("all");
+  const [trackedRegion, setTrackedRegion] = useState<PortalRegion>(region);
+  if (trackedRegion !== region) {
+    setTrackedRegion(region);
+    setCategoryFilter("all");
+  }
 
   const scopedSchemes = filterByRegion(content.governmentSchemes, region);
   const visibleSchemes =
@@ -95,33 +100,41 @@ export function GovernmentSchemesBoard() {
           data-testid="government-schemes-list"
           className="gov-scroll max-h-[430px] sm:max-h-[470px] overflow-y-scroll divide-y divide-[#cbd8e0]"
         >
-          {visibleSchemes.map((scheme, idx) => (
-            <a
-              key={scheme.id}
-              href={`/notices/${scheme.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid={`scheme-row-${scheme.id}`}
-              className={cn(
-                "group w-full text-left px-4 py-3 sm:px-5 sm:py-3.5 transition-colors block",
-                idx % 2 === 0 ? "bg-[#f5f3e4]" : "bg-[#e8f0f4]",
-                "hover:bg-[#dcebf4]",
-              )}
-            >
-              <p className="text-[13px] sm:text-sm font-bold leading-relaxed text-[#0b3d70]">
-                <span>{scheme.prefix} </span>
-                <span>{scheme.headline}</span>
-                <span>
-                  {" "}
-                  ({scheme.notificationNo}) - ({t.publishedLabel}{" "}
-                  {scheme.publishedDate}) -{" "}
-                </span>
-                <span className="text-[#e11d24] group-hover:underline font-extrabold whitespace-nowrap">
-                  {t.clickHere}
-                </span>
-              </p>
-            </a>
-          ))}
+          {visibleSchemes.length === 0 ? (
+            <div className="bg-[#f5f3e4] p-8 text-center text-sm font-medium text-slate-600">
+              {locale === "en"
+                ? "No welfare scheme notifications match this filter right now."
+                : "ఈ విభాగంలో ప్రస్తుతానికి సంక్షేమ పథకాల ప్రకటనలు లేవు."}
+            </div>
+          ) : (
+            visibleSchemes.map((scheme, idx) => (
+              <a
+                key={scheme.id}
+                href={`/notices/${encodeURIComponent(scheme.id)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid={`scheme-row-${scheme.id}`}
+                className={cn(
+                  "group w-full text-left px-4 py-3 sm:px-5 sm:py-3.5 transition-colors block",
+                  idx % 2 === 0 ? "bg-[#f5f3e4]" : "bg-[#e8f0f4]",
+                  "hover:bg-[#dcebf4]",
+                )}
+              >
+                <p className="text-[13px] sm:text-sm font-bold leading-relaxed text-[#0b3d70]">
+                  <span>{scheme.prefix} </span>
+                  <span>{scheme.headline}</span>
+                  <span>
+                    {" "}
+                    ({scheme.notificationNo}) - ({t.publishedLabel}{" "}
+                    {scheme.publishedDate}) -{" "}
+                  </span>
+                  <span className="text-[#e11d24] group-hover:underline font-extrabold whitespace-nowrap">
+                    {t.clickHere}
+                  </span>
+                </p>
+              </a>
+            ))
+          )}
         </div>
       </div>
     </section>

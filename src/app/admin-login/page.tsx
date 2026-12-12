@@ -20,8 +20,8 @@ export default function AdminLoginPage() {
   const content = getPortalContent(locale);
   const hydrated = useHydrated();
   const authenticated = useAdminAuthenticated();
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("malamahanadu2026");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [hasError, setHasError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -72,6 +72,7 @@ export default function AdminLoginPage() {
                 <input
                   type="text"
                   required
+                  autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
@@ -88,17 +89,12 @@ export default function AdminLoginPage() {
                 <input
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-[#0747a6] focus:outline-none"
                 />
               </div>
-            </div>
-
-            <div className="rounded-lg bg-[#fffdf6] border border-amber-200 px-3 py-2 text-xs text-slate-600">
-              <strong>{t.demoCredentials}</strong> Username{" "}
-              <code className="font-mono text-[#0747a6]">admin</code> / Password{" "}
-              <code className="font-mono text-[#0747a6]">malamahanadu2026</code>
             </div>
 
             {hasError && (

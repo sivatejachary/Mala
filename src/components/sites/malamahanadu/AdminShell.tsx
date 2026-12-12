@@ -145,12 +145,13 @@ export function AdminShell({
             className="fixed inset-0 bg-black/60"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative z-10 w-64 bg-[#1a1f37] text-white h-full flex flex-col p-4 space-y-4">
+          <aside className="relative z-10 w-64 bg-[#1a1f37] text-white h-full overflow-y-auto flex flex-col p-4 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <span className="font-bold text-[#ffcb05]">{t.panelTitle}</span>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
+                aria-label={ui.shell.closeMenuAria}
                 className="text-slate-300 cursor-pointer"
               >
                 <X className="size-5" />
@@ -177,14 +178,24 @@ export function AdminShell({
                 );
               })}
             </nav>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex items-center gap-2 rounded-lg bg-red-900/50 px-3 py-2 text-xs font-bold text-red-200 cursor-pointer"
-            >
-              <LogOut className="size-4" />
-              <span>{t.logout}</span>
-            </button>
+            <div className="space-y-2 border-t border-slate-800 pt-3">
+              <Link
+                href="/"
+                onClick={() => setDrawerOpen(false)}
+                className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
+              >
+                <Home className="size-4" />
+                <span>{t.liveSite}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2 rounded-lg bg-red-900/50 px-3 py-2 text-xs font-bold text-red-200 cursor-pointer"
+              >
+                <LogOut className="size-4" />
+                <span>{t.logout}</span>
+              </button>
+            </div>
           </aside>
         </div>
       )}
@@ -195,7 +206,7 @@ export function AdminShell({
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              aria-label="Toggle admin menu"
+              aria-label={ui.shell.openMenuAria}
               className="lg:hidden rounded-md border border-slate-300 p-2 text-slate-700 shrink-0 cursor-pointer"
             >
               <Menu className="size-5" />
@@ -223,7 +234,8 @@ export function AdminShell({
           {children}
         </main>
         <footer className="border-t border-slate-200 bg-white px-4 sm:px-6 py-3 text-center sm:text-right text-xs font-semibold text-slate-600">
-          Developed by <span className="font-bold text-[#0747a6]">NavaVeera Technologies</span>
+          {locale === "en" ? "Developed by " : "రూపొందించినది: "}
+          <span className="font-bold text-[#0747a6]">NavaVeera Technologies</span>
         </footer>
       </div>
     </div>

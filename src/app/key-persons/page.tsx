@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Mail, MapPin, Phone, Quote, UserCheck, X } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
@@ -19,6 +19,15 @@ export default function KeyPersonsPage() {
   const selectedLeader = selectedLeaderId
     ? content.keyLeaders.find((l) => l.id === selectedLeaderId) ?? null
     : null;
+
+  useEffect(() => {
+    if (!selectedLeaderId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedLeaderId(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedLeaderId]);
 
   return (
     <SiteShell>
@@ -54,6 +63,8 @@ export default function KeyPersonsPage() {
                     <img
                       src={leader.image}
                       alt={leader.name}
+                      loading="lazy"
+                      decoding="async"
                       className="size-full object-cover object-top"
                     />
                   </div>
@@ -102,8 +113,17 @@ export default function KeyPersonsPage() {
       </div>
 
       {selectedLeader && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedLeader.name}
+          onClick={() => setSelectedLeaderId(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+          >
             <div className="bg-[#0747a6] text-white px-6 py-4 flex items-center justify-between">
               <div>
                 <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#ffcb05]">
@@ -160,8 +180,8 @@ export default function KeyPersonsPage() {
                 </div>
               </div>
 
-              {selectedLeader.modalSections.map((sec) => (
-                <div key={sec.heading} className="space-y-2">
+              {selectedLeader.modalSections.map((sec, sIdx) => (
+                <div key={`${sec.heading}-${sIdx}`} className="space-y-2">
                   <h4 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#0747a6]">
                     {sec.heading}
                   </h4>

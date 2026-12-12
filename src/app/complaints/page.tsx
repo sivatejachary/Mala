@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, FileUp, Lock, Search, ShieldAlert, X } from "lucide-react";
+import { CheckCircle2, FileUp, Lock, Search, ShieldAlert, Trash2, X } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import {
@@ -31,6 +31,8 @@ export default function ComplaintsPage() {
   const [subject, setSubject] = useState("");
   const [detailedDescription, setDetailedDescription] = useState("");
   const [attachmentName, setAttachmentName] = useState<string>("");
+  const [attachmentDataUrl, setAttachmentDataUrl] = useState<string>("");
+  const [attachmentErrMsg, setAttachmentErrMsg] = useState<string>("");
   const [errorKey, setErrorKey] = useState<"" | "name" | "phone" | "subject" | "desc">("");
   const [serverError, setServerError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,8 +40,18 @@ export default function ComplaintsPage() {
     null,
   );
 
+  useEffect(() => {
+    if (!submittedRecord) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSubmittedRecord(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [submittedRecord]);
+
   const error =
     serverError ||
+    attachmentErrMsg ||
     (errorKey === "name"
       ? t.errName
       : errorKey === "phone"
@@ -51,18 +63,45 @@ export default function ComplaintsPage() {
             : "");
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    setAttachmentName(file ? file.name : "");
+    const input = e.target;
+    const file = input.files?.[0];
+    input.value = "";
+    setAttachmentErrMsg("");
+    if (!file) {
+      setAttachmentName("");
+      setAttachmentDataUrl("");
+      return;
+    }
+    if (file.size > 1_050_000) {
+      setAttachmentName("");
+      setAttachmentDataUrl("");
+      setAttachmentErrMsg(
+        locale === "te"
+          ? "జోడింపు ఫైల్ 1 MB లోపు ఉండాలి."
+          : "Attachment file must be 1 MB or smaller.",
+      );
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAttachmentName(file.name);
+        setAttachmentDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerError("");
+    setAttachmentErrMsg("");
     if (!fullName.trim()) {
       setErrorKey("name");
       return;
     }
-    if (!/^\d{10}$/.test(phone.trim())) {
+    const cleanPhone = phone.replace(/\D/g, "");
+    if (!/^\d{10}$/.test(cleanPhone)) {
       setErrorKey("phone");
       return;
     }
@@ -81,12 +120,13 @@ export default function ComplaintsPage() {
       const created = await addComplaintRecord({
         fullName: fullName.trim(),
         emailAddress: email.trim(),
-        phoneNumber: phone.trim(),
+        phoneNumber: cleanPhone,
         address: address.trim(),
         complaintType,
         subject: subject.trim(),
         detailedDescription: detailedDescription.trim(),
         attachmentName: attachmentName || undefined,
+        attachmentDataUrl: attachmentDataUrl || undefined,
       });
       setSubmittedRecord(created);
       setFullName("");
@@ -96,9 +136,14 @@ export default function ComplaintsPage() {
       setSubject("");
       setDetailedDescription("");
       setAttachmentName("");
+      setAttachmentDataUrl("");
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : "Failed to submit complaint.",
+        err instanceof Error
+          ? err.message
+          : locale === "te"
+            ? "ఫిర్యాదును సమర్పించలేకపోయాము."
+            : "Failed to submit complaint.",
       );
     } finally {
       setIsSubmitting(false);
@@ -171,7 +216,7 @@ export default function ComplaintsPage() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          <form noValidate onSubmit={handleSubmit} className="p-6 space-y-6">
             <div className="space-y-4">
               <h3 className="text-sm font-bold tracking-wider text-[#0747a6] border-b border-slate-200 pb-1.5">
                 {t.secPersonal}
@@ -196,10 +241,11 @@ export default function ComplaintsPage() {
                   </label>
                   <input
                     type="tel"
+                    inputMode="numeric"
                     required
                     maxLength={10}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     placeholder="9876543210"
                     className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0747a6] focus:outline-none"
                   />
@@ -215,7 +261,7 @@ export default function ComplaintsPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="your.email@example.com"
+                    placeholder={locale === "en" ? "your.email@example.com" : "మీరు@example.com"}
                     className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0747a6] focus:outline-none"
                   />
                 </div>
@@ -288,7 +334,10 @@ export default function ComplaintsPage() {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {t.uploadLabel}
+                  {t.uploadLabel}{" "}
+                  <span className="font-normal text-slate-500">
+                    ({locale === "en" ? "Max 1 MB" : "గరిష్టంగా 1 MB"})
+                  </span>
                 </label>
                 <label className="flex items-center justify-between gap-3 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-3 cursor-pointer hover:border-[#0747a6]">
                   <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700">
@@ -307,6 +356,20 @@ export default function ComplaintsPage() {
                     className="hidden"
                   />
                 </label>
+                {attachmentName && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAttachmentName("");
+                      setAttachmentDataUrl("");
+                      setAttachmentErrMsg("");
+                    }}
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[#d71920] hover:underline cursor-pointer"
+                  >
+                    <Trash2 className="size-3.5" />
+                    <span>{locale === "en" ? "Remove Attachment" : "ఫైల్ తొలగించు"}</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -332,8 +395,17 @@ export default function ComplaintsPage() {
       </div>
 
       {submittedRecord && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4 text-center">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.modalTitle}
+          onClick={() => setSubmittedRecord(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4 text-center"
+          >
             <div className="flex justify-end">
               <button
                 type="button"

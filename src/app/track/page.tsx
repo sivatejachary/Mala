@@ -23,6 +23,34 @@ import {
 import { cn } from "@/lib/utils";
 import type { ApplicationTrackingResult } from "@/types/malamahanadu";
 
+const UNIT_TRANSLATIONS_TE: Record<string, string> = {
+  "Education Cell & Monitoring Desk": "ఎడ్యుకేషన్ సెల్ & మానిటరింగ్ డెస్క్",
+  "Employment & Legal Aid Wing": "ఉపాధి & న్యాయ సహాయ విభాగం",
+  "Rural & Farmer Support Cell": "గ్రామీణ & రైతు సహాయ విభాగం",
+  "Medical & Welfare Confidential Desk": "వైద్య & సంక్షేమ గోప్యతా విభాగం",
+  "24/7 Monitoring & Support Cell": "24/7 మానిటరింగ్ & సపోర్ట్ సెల్",
+};
+
+const NOTE_TRANSLATIONS_TE: Record<string, string> = {
+  "Application recorded and queued for verification.":
+    "దరఖాస్తు నమోదు చేయబడింది మరియు పరిశీలన కోసం క్యూలో ఉంచబడింది.",
+  "Assigned reviewer is verifying supporting documents and coordinating next steps.":
+    "నియమించబడిన అధికారి సంబంధిత పత్రాలను పరిశీలిస్తూ తదుపరి చర్యలు సమన్వయం చేస్తున్నారు.",
+  "Necessary support or institutional follow-up action has been completed.":
+    "అవసరమైన సహాయం లేదా సంస్థాగత ఫాలో-అప్ చర్యలు పూర్తయ్యాయి.",
+  "Case closed after verification and resolution.":
+    "పరిశీలన మరియు పరిష్కారం పూర్తయిన తర్వాత కేసు మూసివేయబడింది.",
+};
+
+function formatTrackingDate(raw: string, locale: "te" | "en"): string {
+  const parsed = Date.parse(raw);
+  if (Number.isNaN(parsed)) return raw;
+  return new Date(parsed).toLocaleDateString(
+    locale === "te" ? "te-IN" : "en-IN",
+    { day: "2-digit", month: "short", year: "numeric" },
+  );
+}
+
 function TrackApplicationContent() {
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -84,7 +112,7 @@ function TrackApplicationContent() {
               <p className="text-xs text-blue-100 mt-1">{t.formDesc}</p>
             </div>
 
-            <form onSubmit={handleTrack} className="p-6 space-y-4">
+            <form noValidate onSubmit={handleTrack} className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   {t.refLabel}
@@ -108,8 +136,8 @@ function TrackApplicationContent() {
                 </label>
                 <input
                   type="tel"
+                  inputMode="tel"
                   required
-                  maxLength={10}
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   placeholder={t.phonePlaceholder}
@@ -247,7 +275,11 @@ function TrackApplicationContent() {
                         <Building2 className="size-3.5" />
                         <span>{t.unitCaption}</span>
                       </p>
-                      <p className="font-bold text-[#1a232c]">{result.assignedUnit}</p>
+                      <p className="font-bold text-[#1a232c]">
+                        {locale === "te"
+                          ? UNIT_TRANSLATIONS_TE[result.assignedUnit] ?? result.assignedUnit
+                          : result.assignedUnit}
+                      </p>
                     </div>
 
                     <div className="rounded-xl bg-[#e5f0ff]/40 border border-blue-200 p-4 space-y-1.5 sm:col-span-2">
@@ -256,17 +288,21 @@ function TrackApplicationContent() {
                         <span>{t.actionCaption}</span>
                       </p>
                       <p className="text-slate-800 font-medium leading-relaxed">
-                        {result.actionNote}
+                        {locale === "te"
+                          ? NOTE_TRANSLATIONS_TE[result.actionNote] ?? result.actionNote
+                          : result.actionNote}
                       </p>
                     </div>
 
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-2 sm:col-span-2 text-xs text-slate-600">
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2 sm:col-span-2 text-xs text-slate-600">
                       <span className="inline-flex items-center gap-1.5">
                         <CalendarClock className="size-4 text-[#0747a6]" />
-                        <strong>{t.submittedCaption}:</strong> {result.submittedDate}
+                        <strong>{t.submittedCaption}:</strong>{" "}
+                        {formatTrackingDate(result.submittedDate, locale)}
                       </span>
                       <span>
-                        <strong>{t.updatedCaption}:</strong> {result.updatedDate}
+                        <strong>{t.updatedCaption}:</strong>{" "}
+                        {formatTrackingDate(result.updatedDate, locale)}
                       </span>
                     </div>
                   </div>

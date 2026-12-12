@@ -7,7 +7,7 @@ import { jsonError, jsonOk, requireAdmin } from "@/lib/server/http";
 
 export const runtime = "nodejs";
 
-const IMAGE_TYPES: Record<string, string> = {
+const IMAGE_EXT_BY_MIME: Record<string, string> = {
   "image/jpeg": ".jpg",
   "image/jpg": ".jpg",
   "image/png": ".png",
@@ -15,13 +15,53 @@ const IMAGE_TYPES: Record<string, string> = {
   "image/gif": ".gif",
 };
 
-const VIDEO_TYPES: Record<string, string> = {
+const VIDEO_EXT_BY_MIME: Record<string, string> = {
   "video/mp4": ".mp4",
   "video/webm": ".webm",
 };
 
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
+const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
+const VIDEO_EXTS = new Set([".mp4", ".webm"]);
+
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 4 * 1024 * 1024;
+
+function matchesSignature(buf: Buffer, ext: string): boolean {
+  if (buf.length < 12) return false;
+  if (ext === ".jpg" || ext === ".jpeg") {
+    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (ext === ".png") {
+    return (
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47
+    );
+  }
+  if (ext === ".gif") {
+    const hdr = buf.subarray(0, 6).toString("ascii");
+    return hdr === "GIF87a" || hdr === "GIF89a";
+  }
+  if (ext === ".webp") {
+    return (
+      buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buf.subarray(8, 12).toString("ascii") === "WEBP"
+    );
+  }
+  if (ext === ".mp4") {
+    return buf.subarray(4, 8).toString("ascii") === "ftyp";
+  }
+  if (ext === ".webm") {
+    return (
+      buf[0] === 0x1a &&
+      buf[1] === 0x45 &&
+      buf[2] === 0xdf &&
+      buf[3] === 0xa3
+    );
+  }
+  return false;
+}
 
 export async function POST(request: Request) {
   const auth = requireAdmin(request);
@@ -36,49 +76,56 @@ export async function POST(request: Request) {
 
     const mime = (entry.type || "").toLowerCase();
     const originalExt = path.extname(entry.name || "").toLowerCase();
-    const isVideo =
-      Boolean(VIDEO_TYPES[mime]) ||
-      originalExt === ".mp4" ||
-      originalExt === ".webm";
-    const isImage =
-      Boolean(IMAGE_TYPES[mime]) ||
-      [".jpg", ".jpeg", ".png", ".webp", ".gif"].includes(originalExt);
 
-    if (!isImage && !isVideo) {
+    const mimeVideoExt = VIDEO_EXT_BY_MIME[mime];
+    const mimeImageExt = IMAGE_EXT_BY_MIME[mime];
+
+    const isVideo =
+      Boolean(mimeVideoExt) && (!originalExt || VIDEO_EXTS.has(originalExt));
+    const isImage =
+      Boolean(mimeImageExt) && (!originalExt || IMAGE_EXTS.has(originalExt));
+
+    const inferredExt = mimeVideoExt || mimeImageExt || (IMAGE_EXTS.has(originalExt) ? originalExt : VIDEO_EXTS.has(originalExt) ? originalExt : "");
+
+    if (!isVideo && !isImage && !( !mime && inferredExt)) {
       return jsonError(
-        "Unsupported file type. Upload JPG, PNG, WebP, GIF, MP4, or WebM.",
+        "Unsupported or mismatched file type. Upload JPG, PNG, WebP, GIF, MP4, or WebM.",
         400,
       );
     }
 
-    const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+    const resolvedIsVideo = Boolean(mimeVideoExt) || (!mime && VIDEO_EXTS.has(originalExt));
+    const maxBytes = resolvedIsVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
     if (entry.size <= 0 || entry.size > maxBytes) {
       return jsonError(
-        isVideo
-          ? "Video must be 45 MB or smaller."
-          : "Image must be 10 MB or smaller.",
+        "File must be 4 MB or smaller for serverless upload.",
         400,
       );
     }
 
     const ext =
-      VIDEO_TYPES[mime] ||
-      IMAGE_TYPES[mime] ||
-      (originalExt === ".jpeg" ? ".jpg" : originalExt) ||
-      ".bin";
+      mimeVideoExt ||
+      mimeImageExt ||
+      (originalExt === ".jpeg" ? ".jpg" : originalExt);
+    if (!ext) {
+      return jsonError("Could not determine valid file extension.", 400);
+    }
+
+    const buffer = Buffer.from(await entry.arrayBuffer());
+    if (!matchesSignature(buffer, ext)) {
+      return jsonError("File content does not match the declared media type.", 400);
+    }
 
     const filename = `mm-${Date.now()}-${crypto.randomBytes(4).toString("hex")}${ext}`;
     const uploadsDir = getUploadsDir();
-    fs.mkdirSync(uploadsDir, { recursive: true });
-
-    const buffer = Buffer.from(await entry.arrayBuffer());
-    fs.writeFileSync(path.join(uploadsDir, filename), buffer);
+    await fs.promises.mkdir(uploadsDir, { recursive: true });
+    await fs.promises.writeFile(path.join(uploadsDir, filename), buffer);
 
     return jsonOk(
       {
         url: `/api/uploads/${filename}`,
         filename,
-        mediaType: isVideo ? "video" : "image",
+        mediaType: resolvedIsVideo ? "video" : "image",
         size: entry.size,
       },
       201,
