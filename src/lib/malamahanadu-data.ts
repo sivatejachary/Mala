@@ -59,6 +59,16 @@ export const SITE_ASSETS = {
   heroBanner4: "/sites/malamahanadu/hero-banner-4.png",
   heroBannerTs: "/sites/malamahanadu/hero-banner-ts.png",
   heroBannerAp: "/sites/malamahanadu/hero-banner-ap.png",
+  heroBannerMahaDharna: "/sites/malamahanadu/hero-banner-maha-dharna.png",
+  heroBannerRosterCampaignTe: "/sites/malamahanadu/hero-banner-roster-campaign-te.png",
+  heroBannerDemandsCampaignTe: "/sites/malamahanadu/hero-banner-demands-campaign-te.png",
+  posterMahaDharnaTe: "/sites/malamahanadu/maha-dharna-poster-te.png",
+  posterMahaDharnaEn: "/sites/malamahanadu/maha-dharna-poster-en.png",
+  posterRosterFactsTe: "/sites/malamahanadu/maha-dharna-roster-facts-te.png",
+  posterRosterFactsEn: "/sites/malamahanadu/maha-dharna-roster-facts-en.png",
+  posterRosterDemandsTe: "/sites/malamahanadu/maha-dharna-demands-te.png",
+  posterRosterDemandsEn: "/sites/malamahanadu/maha-dharna-demands-en.png",
+  chennaiahRanjithRoster: "/sites/malamahanadu/media/chennaiah-ranjith-roster-call.jpg",
 } as const;
 
 export const CONTACT_INFO = {
@@ -170,6 +180,18 @@ export const PRIMARY_NAV: NavMenuItem[] = [
 
 export const TICKER_HEADLINES: { id: string; label: string; href: string }[] = [
   {
+    id: "maha-dharna-ticker",
+    label:
+      "మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో తీవ్ర అన్యాయం! ఉద్యోగాల్లో అవకాశాలు ఎక్కడ? విద్యలో సమాన వాటా ఎక్కడ? మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు కేటాయించాలి! — మాలల మహా ధర్నా (డిసెంబర్ 27, 2026 | ఇందిరా పార్క్, హైదరాబాద్)",
+    href: "/#news-bulletins",
+  },
+  {
+    id: "maha-dharna-roster-ticker-2",
+    label:
+      "రోస్టర్ వాస్తవం: 7వ పాయింట్ గ్రూప్–I, 2 & 16 గ్రూప్–II, 22వ పాయింట్ గ్రూప్–III — అంటే మొదటి 20లో మాలలకు 0 అవకాశాలు! మా వాటా మాకు కావాలి – మా హక్కులకు న్యాయం కావాలి!",
+    href: "/#social-campaign-kit",
+  },
+  {
     id: "simha-garjana-ticker",
     label:
       "“మాలల సింహ గర్జన” పోస్టర్ ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం వద్ద జాతీయ అధ్యక్షులు జి. చెన్నయ్య చేతుల మీదుగా ఆవిష్కరణ — సికింద్రాబాద్ పరేడ్ గ్రౌండ్ మహాసభకు పిలుపు",
@@ -196,6 +218,30 @@ export const TICKER_HEADLINES: { id: string; label: string; href: string }[] = [
 ];
 
 export const HERO_SLIDES: HeroSlideItem[] = [
+  {
+    id: "banner-maha-dharna-roster",
+    title:
+      "మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో తీవ్ర అన్యాయం! మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు కేటాయించాలి! — మాలల మహా ధర్నా (డిసెంబర్ 27, 2026)",
+    image: SITE_ASSETS.heroBannerRosterCampaignTe,
+    href: "/#news-bulletins",
+    region: "central",
+  },
+  {
+    id: "banner-maha-dharna",
+    title:
+      "మహా ధర్నా (డిసెంబర్ 27, 2026 | ఇందిరా పార్క్, హైదరాబాద్) — మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో జరిగిన అన్యాయాన్ని సరిదిద్దాలి! మొదటి 20 రోస్టర్ పాయింట్లలో 2 పాయింట్లు కేటాయించాలి!",
+    image: SITE_ASSETS.heroBannerMahaDharna,
+    href: "/#news-bulletins",
+    region: "central",
+  },
+  {
+    id: "banner-maha-dharna-demands",
+    title:
+      "మా హక్కులు అడుగుతున్నాం… అన్యాయం వద్దంటున్నాం! — 5 ప్రధాన డిమాండ్లు & డిసెంబర్ 27 ఇందిరా పార్క్ మహా ధర్నా పిలుపు",
+    image: SITE_ASSETS.heroBannerDemandsCampaignTe,
+    href: "/#social-campaign-kit",
+    region: "central",
+  },
   {
     id: "banner-1",
     title: "మాల మహానాడు — 2026–28 డిజిటల్ ఐడీ సభ్యత్వ నమోదు కార్యక్రమం",
@@ -241,6 +287,52 @@ export const HERO_SLIDES: HeroSlideItem[] = [
 ];
 
 export const NEWS_ARTICLES: NewsArticle[] = [
+  {
+    id: "maha-dharna-roster-points-2026",
+    slug: "maha-dharna-dec-27-2026-indira-park-roster-points-justice",
+    title:
+      "మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో తీవ్ర అన్యాయం! ఉద్యోగాల్లో అవకాశాలు ఎక్కడ? విద్యలో సమాన వాటా ఎక్కడ? — మొదటి 20 రోస్టర్ పాయింట్లలో 2 పాయింట్లు కేటాయించాలి!",
+    category: "మహా ధర్నా • ప్రధాన వార్త",
+    categoryColor: "red",
+    date: "డిసెంబర్ 27, 2026 | ఆదివారం",
+    image: SITE_ASSETS.heroBannerRosterCampaignTe,
+    posterImage: SITE_ASSETS.posterRosterFactsTe,
+    excerpt:
+      "తెలంగాణ SC వర్గీకరణ రోస్టర్ విధానంలో 7వ పాయింట్ గ్రూప్–I, 2 & 16వ పాయింట్లు గ్రూప్–II, 22వ పాయింట్ గ్రూప్–III — అంటే మొదటి 20లో మాలలకు ఒక్క అవకాశం కూడా లేదు! డిసెంబర్ 27న ఇందిరా పార్క్, హైదరాబాద్ వద్ద మాలల మహా ధర్నా.",
+    body: [
+      "తెలంగాణ రాష్ట్రంలో ఎస్సీ వర్గీకరణ అమలులో భాగంగా రూపొందించిన రోస్టర్ విధానంలో మాలలు, మాల ఉపకులాలకు తీవ్ర అన్యాయం జరుగుతోంది.",
+      "ప్రభుత్వం ప్రకటించిన రోస్టర్ ప్రకారం: • 7వ పాయింట్ – గ్రూప్–I | • 2, 16వ పాయింట్లు – గ్రూప్–II | • 22వ పాయింట్ – గ్రూప్–III. అంటే మొదటి 20 రోస్టర్ పాయింట్లలో గ్రూప్–IIIకి ఒక్క అవకాశం కూడా లేదు!",
+      "మాలలు, మాల ఉపకులాలకు గ్రూప్–IIIలో 5 శాతం రిజర్వేషన్ కేటాయించినప్పటికీ, ఉద్యోగ నియామకాల రోస్టర్‌లో తొలి 20 పాయింట్లలో ప్రాతినిధ్యం లేకపోవడం తీవ్ర ఆందోళన కలిగిస్తోంది.",
+      "ఈ రోస్టర్ విధానం వల్ల ఎదురవుతున్న సమస్యలు: (1) ప్రభుత్వ ఉద్యోగ నియామకాల్లో ప్రారంభ రోస్టర్ అవకాశాలు కోల్పోయే పరిస్థితి. (2) నిరుద్యోగ మాల యువతకు ఉద్యోగ అవకాశాలు అందడంలో తీవ్ర అసమానత. (3) ఉన్నత విద్య, వృత్తి విద్యా కోర్సుల అడ్మిషన్లలో తమకు కేటాయించిన రిజర్వేషన్ వాటా సమర్థవంతంగా అమలవుతుందా అనే ఆందోళన. (4) మాల విద్యార్థులు, నిరుద్యోగ యువతకు గ్రూప్‌వారీగా ఎన్ని సీట్లు, ఎన్ని ఉద్యోగాలు లభించాయో ప్రభుత్వం స్పష్టమైన గణాంకాలు వెల్లడించాలి.",
+      "మా ప్రధాన డిమాండ్లు: (1) మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు రెండు రోస్టర్ పాయింట్లు కేటాయించాలి. (2) రోస్టర్ విధానాన్ని సమీక్షించి మాలలకు న్యాయం చేయాలి. (3) విద్యా ప్రవేశాల్లో మాలలకు కేటాయించిన 5 శాతం రిజర్వేషన్‌ను సమర్థవంతంగా అమలు చేయాలి. (4) ఉద్యోగ నియామకాలు, విద్యా ప్రవేశాల్లో గ్రూప్‌వారీగా భర్తీ చేసిన స్థానాల వివరాలను ప్రభుత్వం బహిర్గతం చేయాలి. (5) మాల విద్యార్థులు, నిరుద్యోగ యువతకు జరిగిన నష్టంపై సమగ్ర సమీక్ష నిర్వహించాలి.",
+      "మా హక్కులు అడుగుతున్నాం… అన్యాయం వద్దంటున్నాం! మాలల ఆత్మగౌరవం కోసం… విద్యార్థుల భవిష్యత్తు కోసం… నిరుద్యోగ యువత ఉద్యోగాల కోసం… మాలల మహా ధర్నా — డిసెంబర్ 27, 2026 | ఆదివారం | వేదిక: ఇందిరా పార్క్, హైదరాబాద్. రండి… కదలిరండి! మాలల హక్కుల సాధన కోసం ఐక్యంగా ఉద్యమిద్దాం! మా వాటా మాకు కావాలి – మా హక్కులకు న్యాయం కావాలి!",
+    ],
+    author: "జి. చెన్నయ్య & డా. రంజిత్ కుమార్ మంద • మాల మహానాడు",
+    featured: true,
+    region: "central",
+  },
+  {
+    id: "maha-dharna-demands-charter-2026",
+    slug: "maha-dharna-5-demands-charter-indira-park-dec-27",
+    title:
+      "మా హక్కులు అడుగుతున్నాం… అన్యాయం వద్దంటున్నాం! — డిసెంబర్ 27 మాలల మహా ధర్నా 5 ప్రధాన డిమాండ్లు & సమస్యల నివేదిక",
+    category: "5 ప్రధాన డిమాండ్లు",
+    categoryColor: "gold",
+    date: "డిసెంబర్ 27, 2026 | ఆదివారం",
+    image: SITE_ASSETS.heroBannerDemandsCampaignTe,
+    posterImage: SITE_ASSETS.posterRosterDemandsTe,
+    excerpt:
+      "మాలల ఆత్మగౌరవం కోసం, విద్యార్థుల భవిష్యత్తు కోసం, నిరుద్యోగ యువత ఉద్యోగాల కోసం ఇందిరా పార్క్, హైదరాబాద్‌లో డిసెంబర్ 27న జరిగే మహా ధర్నా డిమాండ్ల పత్రం.",
+    body: [
+      "మాలల ఆత్మగౌరవం కోసం… విద్యార్థుల భవిష్యత్తు కోసం… నిరుద్యోగ యువత ఉద్యోగాల కోసం… మాల మహానాడు ఆధ్వర్యంలో డిసెంబర్ 27, 2026 (ఆదివారం) ఇందిరా పార్క్, హైదరాబాద్ వద్ద భారీ మాలల మహా ధర్నా నిర్వహించబడుతోంది.",
+      "ప్రధాన డిమాండ్లు: (1) మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు రెండు రోస్టర్ పాయింట్లు కేటాయించాలి. (2) రోస్టర్ విధానాన్ని సమీక్షించి మాలలకు న్యాయం చేయాలి. (3) విద్యా ప్రవేశాల్లో మాలలకు కేటాయించిన 5 శాతం రిజర్వేషన్‌ను సమర్థవంతంగా అమలు చేయాలి.",
+      "(4) ఉద్యోగ నియామకాలు, విద్యా ప్రవేశాల్లో గ్రూప్‌వారీగా భర్తీ చేసిన స్థానాల వివరాలను ప్రభుత్వం బహిర్గతం చేయాలి. (5) మాల విద్యార్థులు, నిరుద్యోగ యువతకు జరిగిన నష్టంపై సమగ్ర సమీక్ష నిర్వహించాలి.",
+      "రండి… కదలిరండి! మాలల హక్కుల సాధన కోసం ఐక్యంగా ఉద్యమిద్దాం! మా వాటా మాకు కావాలి – మా హక్కులకు న్యాయం కావాలి!",
+    ],
+    author: "మాల మహానాడు • రాష్ట్ర & జాతీయ నాయకత్వం",
+    featured: true,
+    region: "telangana",
+  },
   {
     id: "simha-garjana-poster-release",
     slug: "malala-simha-garjana-poster-release-tankbund",
@@ -612,6 +704,20 @@ export const KEY_LEADERS: KeyLeader[] = [
 export const DISTRICT_PRESIDENTS: DistrictPresident[] = [];
 
 export const REGIONAL_INITIATIVES: RegionalInitiativeItem[] = [
+  {
+    id: "event-maha-dharna-dec27",
+    region: "telangana",
+    category: "event",
+    title:
+      "మహా ధర్నా: మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో జరిగిన అన్యాయాన్ని సరిదిద్దాలి! మొదటి 20 రోస్టర్ పాయింట్లలో 2 పాయింట్లు కేటాయించాలి!",
+    subtitle: "మా హక్కులు – మా వాటా – మా ఆత్మగౌరవం! | రండి… కదలిరండి…",
+    description:
+      "తెలంగాణ రాష్ట్రంలో ఎస్సీ వర్గీకరణ అమలులో భాగంగా రోస్టర్ పాయింట్ల కేటాయింపులో మాలలకు జరిగిన అన్యాయాన్ని సరిదిద్ది, మొదటి 20 రోస్టర్ పాయింట్లలో న్యాయంగా దక్కాల్సిన 2 రోస్టర్ పాయింట్లు కేటాయించాలని డిమాండ్ చేస్తూ ఇందిరా పార్క్ వద్ద భారీ మహా ధర్నా.",
+    locationOrScope: "ఇందిరా పార్క్, హైదరాబాద్",
+    scheduleOrBenefit: "తేదీ: 27 డిసెంబర్ 2026 | ఆదివారం",
+    href: "/#news-bulletins",
+    ctaLabel: "వివరాలు & పోస్టర్ చూడండి",
+  },
   {
     id: "prog-data-drive",
     region: "central",
@@ -1064,6 +1170,58 @@ export const GOOGLE_FORMS: GoogleFormItem[] = [];
 export const AD_BANNERS: AdBannerItem[] = [];
 
 export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
+  {
+    id: "gal-roster-facts-poster-2026",
+    type: "image",
+    title:
+      "రోస్టర్ పాయింట్ల అన్యాయంపై 1–22 విశ్లేషణ పోస్టర్ (జి. చెన్నయ్య & డా. రంజిత్ కుమార్) — మొదటి 20లో గ్రూప్–IIIకి 0 అవకాశాలు!",
+    category: "సభలు",
+    thumbnail: "/sites/malamahanadu/hero-banner-roster-campaign-te.png",
+    src: "/sites/malamahanadu/maha-dharna-roster-facts-te.png",
+    date: "డిసెంబర్ 27, 2026 | ఆదివారం",
+    description:
+      "7వ పాయింట్ గ్రూప్–I, 2 & 16 గ్రూప్–II, 22వ పాయింట్ గ్రూప్–III — మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు కేటాయించాలని డిమాండ్ చేస్తూ ఇందిరా పార్క్ మహా ధర్నా ప్రచార పోస్టర్.",
+    region: "central",
+  },
+  {
+    id: "gal-roster-demands-poster-2026",
+    type: "image",
+    title:
+      "మాలల మహా ధర్నా 4 సమస్యలు & 5 ప్రధాన డిమాండ్ల పోస్టర్ — డిసెంబర్ 27, 2026 | ఇందిరా పార్క్, హైదరాబాద్",
+    category: "సభలు",
+    thumbnail: "/sites/malamahanadu/hero-banner-demands-campaign-te.png",
+    src: "/sites/malamahanadu/maha-dharna-demands-te.png",
+    date: "డిసెంబర్ 27, 2026 | ఆదివారం",
+    description:
+      "మా హక్కులు అడుగుతున్నాం… అన్యాయం వద్దంటున్నాం! విద్యార్థుల భవిష్యత్తు & నిరుద్యోగ యువత ఉద్యోగాల కోసం 5 ప్రధాన డిమాండ్లు.",
+    region: "central",
+  },
+  {
+    id: "gal-chennaiah-ranjith-roster-call",
+    type: "image",
+    title:
+      "మాలల మహా ధర్నా ప్రచార చిత్రం — జి. చెన్నయ్య & డా. మంద రంజిత్ కుమార్ పిలుపు",
+    category: "నాయకత్వం",
+    thumbnail: "/sites/malamahanadu/media/chennaiah-ranjith-roster-call.jpg",
+    src: "/sites/malamahanadu/media/chennaiah-ranjith-roster-call.jpg",
+    date: "డిసెంబర్ 2026",
+    description:
+      "మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు కేటాయించాలని, డిసెంబర్ 27న ఇందిరా పార్క్ వద్దకు తరలిరావాలని పిలుపునిస్తున్న జాతీయ అధ్యక్షులు జి. చెన్నయ్య & రాష్ట్ర ప్రధాన కార్యదర్శి డా. రంజిత్ కుమార్ మంద.",
+    region: "central",
+  },
+  {
+    id: "gal-maha-dharna-poster-2026",
+    type: "image",
+    title:
+      "మహా ధర్నా అధికారిక పోస్టర్ (27 డిసెంబర్ 2026 • ఇందిరా పార్క్, హైదరాబాద్) — మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు!",
+    category: "సభలు",
+    thumbnail: "/sites/malamahanadu/hero-banner-maha-dharna.png",
+    src: "/sites/malamahanadu/maha-dharna-poster-te.png",
+    date: "27 డిసెంబర్ 2026 | ఆదివారం",
+    description:
+      "మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో జరిగిన అన్యాయాన్ని సరిదిద్దాలి! మా హక్కులు – మా వాటా – మా ఆత్మగౌరవం!",
+    region: "central",
+  },
   {
     id: "gal-simha-garjana-rally-video",
     type: "video",

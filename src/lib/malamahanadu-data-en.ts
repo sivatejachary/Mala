@@ -144,6 +144,18 @@ export const PRIMARY_NAV_EN: NavMenuItem[] = [
 
 export const TICKER_HEADLINES_EN: { id: string; label: string; href: string }[] = [
   {
+    id: "maha-dharna-ticker",
+    label:
+      "SEVERE INJUSTICE IN MALA ROSTER ALLOCATION! Where Are Job Opportunities? Where Is Equal Share in Education? Allocate 2 Points to Malas in First 20 Roster Points! — Mala Maha Dharna (Dec 27, 2026 | Indira Park, Hyderabad)",
+    href: "/#news-bulletins",
+  },
+  {
+    id: "maha-dharna-roster-ticker-2",
+    label:
+      "ROSTER TRUTH: Point 7 Gr-I | Pts 2 & 16 Gr-II | Point 22 Gr-III — ZERO Opportunities in First 20! We Want Our Share – Justice for Our Rights!",
+    href: "/#social-campaign-kit",
+  },
+  {
     id: "simha-garjana-ticker",
     label:
       "\"Malala Simha Garjana\" Poster Unveiled at Tank Bund Ambedkar Statue by National President G. Chennaiah Ahead of Secunderabad Parade Ground Sabha",
@@ -170,6 +182,30 @@ export const TICKER_HEADLINES_EN: { id: string; label: string; href: string }[] 
 ];
 
 export const HERO_SLIDES_EN: HeroSlideItem[] = [
+  {
+    id: "banner-maha-dharna-roster",
+    title:
+      "Severe Injustice to Malas in Roster Allocation! Allocate 2 Points in First 20 Roster Points! — Mala Maha Dharna (Dec 27, 2026)",
+    image: "/sites/malamahanadu/hero-banner-en-roster-campaign.png",
+    href: "/#news-bulletins",
+    region: "central",
+  },
+  {
+    id: "banner-maha-dharna",
+    title:
+      "Maha Dharna (Dec 27, 2026 | Indira Park, Hyderabad) — Correct the Injustice Done to Malas in Roster Point Allocation! Allocate 2 Points in First 20 Roster Points!",
+    image: "/sites/malamahanadu/hero-banner-en-maha-dharna.png",
+    href: "/#news-bulletins",
+    region: "central",
+  },
+  {
+    id: "banner-maha-dharna-demands",
+    title:
+      "We Demand Our Rights… We Reject Injustice! — 5 Key Demands & Dec 27 Indira Park Maha Dharna Call",
+    image: "/sites/malamahanadu/hero-banner-en-demands-campaign.png",
+    href: "/#social-campaign-kit",
+    region: "central",
+  },
   {
     id: "banner-1",
     title: "Mala Mahanadu — Digital ID Membership Drive (2026–2028)",
@@ -215,6 +251,52 @@ export const HERO_SLIDES_EN: HeroSlideItem[] = [
 ];
 
 export const NEWS_ARTICLES_EN: NewsArticle[] = [
+  {
+    id: "maha-dharna-roster-points-2026",
+    slug: "maha-dharna-dec-27-2026-indira-park-roster-points-justice",
+    title:
+      "Severe Injustice to Malas in Roster Point Allocation! Where Are Job Opportunities? Where Is Equal Share in Education? — Allocate 2 Points in First 20!",
+    category: "Maha Dharna • Main Headline",
+    categoryColor: "red",
+    date: "Dec 27, 2026 | Sunday",
+    image: "/sites/malamahanadu/hero-banner-en-roster-campaign.png",
+    posterImage: "/sites/malamahanadu/maha-dharna-roster-facts-en.png",
+    excerpt:
+      "Point 7 Gr-I, Points 2 & 16 Gr-II, Point 22 Gr-III — ZERO roster points for Group-III in the first 20 despite 5% reservation! Join Mala Maha Dharna on Dec 27, 2026 at Indira Park, Hyderabad.",
+    body: [
+      "Under Telangana State's SC sub-classification implementation, the notified roster point system inflicts severe injustice on the Mala community and its sub-sects.",
+      "According to the government roster notification: • 7th Point – Group–I | • 2nd & 16th Points – Group–II | • 22nd Point – Group–III. That means ZERO representation for Group–III within the first 20 roster points!",
+      "Although Malas and Mala sub-sects were allotted 5% reservation under Group–III, having no opportunity in the initial 20 recruitment roster points is causing deep alarm across students and job aspirants.",
+      "Problems Caused by This Roster System: (1) Loss of initial roster opportunities in government recruitment. (2) Severe inequality in employment opportunities for unemployed Mala youth. (3) Serious uncertainty over whether the rightful 5% quota is being implemented effectively in higher and professional college admissions. (4) The government must publish transparent group-wise statistics detailing exact seats and jobs allotted to Mala students and youth.",
+      "Our 5 Key Demands: (1) Allocate 2 roster points to Malas within the first 20 roster points. (2) Review the roster system and deliver justice to Malas. (3) Effectively enforce the 5% reservation in educational admissions. (4) Publicly disclose group-wise filled posts and admission numbers. (5) Conduct a comprehensive review of losses incurred by Mala students and unemployed youth.",
+      "We demand our rights… we reject injustice! For Mala self-respect… for students' future… for unemployed youth jobs… Mala Maha Dharna on Dec 27, 2026 (Sunday) at Indira Park, Hyderabad. We Want Our Share – Justice for Our Rights!",
+    ],
+    author: "G. Chennaiah & Dr. Ranjith Kumar Manda • Mala Mahanadu",
+    featured: true,
+    region: "central",
+  },
+  {
+    id: "maha-dharna-demands-charter-2026",
+    slug: "maha-dharna-5-demands-charter-indira-park-dec-27",
+    title:
+      "We Demand Our Rights… We Reject Injustice! — 5 Key Demands & Impact Report for Dec 27 Mala Maha Dharna at Indira Park",
+    category: "5 Key Demands",
+    categoryColor: "gold",
+    date: "Dec 27, 2026 | Sunday",
+    image: "/sites/malamahanadu/hero-banner-en-demands-campaign.png",
+    posterImage: "/sites/malamahanadu/maha-dharna-demands-en.png",
+    excerpt:
+      "For Mala self-respect, students' future, and unemployed youth jobs — charter of 4 problems & 5 core demands for Dec 27 Maha Dharna.",
+    body: [
+      "Mala Mahanadu is organizing a massive Mala Maha Dharna on Sunday, December 27, 2026 at Indira Park, Hyderabad for Mala self-respect, students' educational future, and youth employment.",
+      "Key Demands: (1) Allocate 2 roster points to Malas within the first 20 roster points. (2) Review the roster policy and render justice to Malas. (3) Effectively implement 5% educational reservation.",
+      "(4) Release complete group-wise data of jobs and admissions filled. (5) Conduct an immediate impact audit on losses faced by Mala youth and students.",
+      "Come… Step forward together! Let us fight unitedly for Mala rights! We Want Our Share – Justice for Our Rights!",
+    ],
+    author: "Mala Mahanadu • National & State Leadership",
+    featured: true,
+    region: "telangana",
+  },
   {
     id: "simha-garjana-poster-release",
     slug: "malala-simha-garjana-poster-release-tankbund",
@@ -586,6 +668,20 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
 export const DISTRICT_PRESIDENTS_EN: DistrictPresident[] = [];
 
 export const REGIONAL_INITIATIVES_EN: RegionalInitiativeItem[] = [
+  {
+    id: "event-maha-dharna-dec27",
+    region: "telangana",
+    category: "event",
+    title:
+      "Maha Dharna: Correct the Injustice in Mala Roster Point Allocation! Allocate 2 Points in First 20 Roster Points!",
+    subtitle: "Our Rights – Our Share – Our Self-Respect! | Fight Unitedly",
+    description:
+      "Grand protest at Indira Park, Hyderabad demanding immediate rectification of roster point injustice under Telangana SC classification and allocation of 2 rightful roster points to Malas within the first 20 roster points.",
+    locationOrScope: "Indira Park, Hyderabad",
+    scheduleOrBenefit: "Date: 27 December 2026 | Sunday",
+    href: "/#news-bulletins",
+    ctaLabel: "View Main Headline & Poster",
+  },
   {
     id: "prog-data-drive",
     region: "central",
@@ -1038,6 +1134,58 @@ export const GOOGLE_FORMS_EN: GoogleFormItem[] = [];
 export const AD_BANNERS_EN: AdBannerItem[] = [];
 
 export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
+  {
+    id: "gal-roster-facts-poster-2026",
+    type: "image",
+    title:
+      "Roster Point 1–22 Injustice Infographic Poster (G. Chennaiah & Dr. Ranjith Kumar) — Zero Group-III Points in First 20!",
+    category: "Rallies",
+    thumbnail: "/sites/malamahanadu/hero-banner-en-roster-campaign.png",
+    src: "/sites/malamahanadu/maha-dharna-roster-facts-en.png",
+    date: "Dec 27, 2026 | Sunday",
+    description:
+      "Point 7 Gr-I, Points 2 & 16 Gr-II, Point 22 Gr-III — official social campaign infographic demanding 2 roster points for Malas in first 20.",
+    region: "central",
+  },
+  {
+    id: "gal-roster-demands-poster-2026",
+    type: "image",
+    title:
+      "Mala Maha Dharna 4 Problems & 5 Key Demands Poster — Dec 27, 2026 | Indira Park, Hyderabad",
+    category: "Rallies",
+    thumbnail: "/sites/malamahanadu/hero-banner-en-demands-campaign.png",
+    src: "/sites/malamahanadu/maha-dharna-demands-en.png",
+    date: "Dec 27, 2026 | Sunday",
+    description:
+      "We Demand Our Rights… We Reject Injustice! Charter of 5 key demands for students, unemployed youth, and Mala self-respect.",
+    region: "central",
+  },
+  {
+    id: "gal-chennaiah-ranjith-roster-call",
+    type: "image",
+    title:
+      "Mala Maha Dharna Campaign Call — National President G. Chennaiah & State General Secretary Dr. Ranjith Kumar Manda",
+    category: "Leadership",
+    thumbnail: "/sites/malamahanadu/media/chennaiah-ranjith-roster-call.jpg",
+    src: "/sites/malamahanadu/media/chennaiah-ranjith-roster-call.jpg",
+    date: "Dec 2026",
+    description:
+      "Calling Mala families, students, and unemployed youth across Telangana to assemble on Dec 27 at Indira Park demanding 2 roster points in the first 20.",
+    region: "central",
+  },
+  {
+    id: "gal-maha-dharna-poster-2026",
+    type: "image",
+    title:
+      "Maha Dharna Official Poster (27 Dec 2026 • Indira Park, Hyderabad) — Allocate 2 Roster Points to Malas in First 20!",
+    category: "Rallies",
+    thumbnail: "/sites/malamahanadu/hero-banner-en-maha-dharna.png",
+    src: "/sites/malamahanadu/maha-dharna-poster-en.png",
+    date: "27 Dec 2026 | Sunday",
+    description:
+      "Correct the injustice in roster point allocation! Our Rights – Our Share – Our Self-Respect!",
+    region: "central",
+  },
   {
     id: "gal-simha-garjana-rally-video",
     type: "video",

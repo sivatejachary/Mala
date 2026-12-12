@@ -217,11 +217,15 @@ export function getPortalContent(
   };
 }
 
-export function filterByRegion<T extends { region?: PortalRegion }>(
+export function filterByRegion<T extends { region?: PortalRegion; id?: string }>(
   items: readonly T[],
   region: PortalRegion,
   includeCentralForState = true,
 ): T[] {
+  const isPriorityMahaDharna = (item: T) =>
+    typeof item.id === "string" &&
+    (item.id.includes("maha-dharna") || item.id === "banner-maha-dharna");
+
   if (region === "central") {
     const central = items.filter((item) => item.region === "central" || !item.region);
     const rest = items.filter((item) => item.region && item.region !== "central");
@@ -232,6 +236,11 @@ export function filterByRegion<T extends { region?: PortalRegion }>(
     return stateSpecific;
   }
   const centralItems = items.filter((item) => item.region === "central" || !item.region);
+  if (region === "telangana") {
+    const pinnedCentral = centralItems.filter(isPriorityMahaDharna);
+    const remainingCentral = centralItems.filter((item) => !isPriorityMahaDharna(item));
+    return [...pinnedCentral, ...stateSpecific, ...remainingCentral];
+  }
   return [...stateSpecific, ...centralItems];
 }
 

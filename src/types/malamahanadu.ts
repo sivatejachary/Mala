@@ -66,6 +66,7 @@ export interface NewsArticle {
   categoryColor: "green" | "red" | "blue" | "gold";
   date: string;
   image: string;
+  posterImage?: string;
   excerpt: string;
   body: string[];
   author?: string;

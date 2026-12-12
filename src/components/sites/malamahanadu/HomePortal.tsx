@@ -5,16 +5,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Copy,
+  Download,
   FileText,
   Images,
   Layers,
   MapPin,
   Play,
   Quote,
+  Share2,
   Star,
   Users,
   Vote,
@@ -97,6 +101,7 @@ export function HomePortal() {
 
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
   const [activeArticleId, setActiveArticleId] = useState<string | null>(null);
+  const [copiedCampaign, setCopiedCampaign] = useState(false);
   const [activeSocialTab, setActiveSocialTab] = useState<string>("facebook");
 
   const [trackedRegion, setTrackedRegion] = useState<PortalRegion>(region);
@@ -233,8 +238,8 @@ export function HomePortal() {
             title: locale === "en" ? "Telangana Public Assemblies" : "తెలంగాణ మహాసభలు & ఉద్యమాలు",
             barColor: "bg-[#00a651]",
             items: pickArticles([
+              "maha-dharna-roster-points-2026",
               "simha-garjana-poster-release",
-              "adilabad-vivek-venkataswamy-meeting",
             ]),
             moreHref: "/gallery",
             moreLabel: t.moreCol,
@@ -283,8 +288,8 @@ export function HomePortal() {
               title: locale === "en" ? "Sabhas & Field Gatherings" : "మహాసభలు & ప్రజా సమావేశాలు",
               barColor: "bg-[#00a651]",
               items: pickArticles([
+                "maha-dharna-roster-points-2026",
                 "simha-garjana-poster-release",
-                "adilabad-vivek-venkataswamy-meeting",
               ]),
               moreHref: "/gallery",
               moreLabel: t.moreCol,
@@ -461,8 +466,48 @@ export function HomePortal() {
 
       <AdBannerFeedSection ads={topAds} locale={locale} variant="top_banner" />
 
-      {/* 3. YSRCP + TDP 3-Column Row: Featured Carousel + 4 Stacked Bulletins + Circular Leader Carousel */}
+      {/* 3. YSRCP + TDP Main Headline & 3-Column Row */}
       <section id="news-bulletins" className="mx-auto max-w-[1240px] px-4 py-6">
+        {currentFeatured && (
+          <div className="mb-5 rounded-xl border-2 border-[#ed1c24] bg-gradient-to-r from-[#0747a6] via-[#0b3b8c] to-[#991b1b] p-4 sm:p-5 text-white shadow-md">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center rounded-full bg-[#ffcb05] px-3 py-1 text-[11px] font-extrabold leading-none text-[#1a232c]">
+                    {currentFeatured.category}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#ffea75]">
+                    <Clock className="size-3.5 shrink-0" />
+                    {currentFeatured.date}
+                  </span>
+                </div>
+                <h2 className="font-[family-name:var(--font-display)] text-lg sm:text-2xl font-extrabold leading-snug text-white">
+                  {currentFeatured.title}
+                </h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveArticleId(currentFeatured.id)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#ffcb05] px-4 py-2 text-xs sm:text-sm font-extrabold text-[#1a232c] hover:bg-[#fde047] transition-colors cursor-pointer"
+                >
+                  <span>{locale === "en" ? "Read & View Poster" : "వార్త & పోస్టర్ చూడండి"}</span>
+                  <ArrowRight className="size-4 shrink-0" />
+                </button>
+                {currentFeatured.posterImage && (
+                  <a
+                    href={currentFeatured.posterImage}
+                    download
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/50 bg-black/25 px-3.5 py-2 text-xs sm:text-sm font-bold text-white hover:bg-white/15 transition-colors"
+                  >
+                    <Download className="size-4 shrink-0" />
+                    <span>{locale === "en" ? "Download Poster" : "పోస్టర్ డౌన్‌లోడ్"}</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left Column */}
           <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
@@ -503,11 +548,24 @@ export function HomePortal() {
               {currentFeatured ? (
                 <>
                   <div>
-                    <div className="relative h-52 rounded-lg overflow-hidden bg-slate-100 mb-3">
+                    <div
+                      onClick={() => setActiveArticleId(currentFeatured.id)}
+                      className={cn(
+                        "relative rounded-lg overflow-hidden mb-3 cursor-pointer",
+                        currentFeatured.posterImage
+                          ? "aspect-[5/2] bg-[#071530]"
+                          : "h-52 bg-slate-100",
+                      )}
+                    >
                       <img
                         src={currentFeatured.image}
                         alt={currentFeatured.title}
-                        className="size-full object-cover"
+                        className={cn(
+                          "size-full",
+                          currentFeatured.posterImage
+                            ? "object-contain"
+                            : "object-cover",
+                        )}
                       />
                       <span className="absolute top-2.5 left-2.5 inline-flex items-center rounded bg-[#0747a6] px-2.5 py-1 text-[11px] font-bold leading-none text-white">
                         {currentFeatured.category}
@@ -524,14 +582,26 @@ export function HomePortal() {
                       {currentFeatured.excerpt}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveArticleId(currentFeatured.id)}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#d71920] hover:underline self-start cursor-pointer"
-                  >
-                    {t.readMoreBtn}
-                    <ArrowRight className="size-4" />
-                  </button>
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setActiveArticleId(currentFeatured.id)}
+                      className="inline-flex items-center gap-1.5 text-sm font-bold text-[#d71920] hover:underline cursor-pointer"
+                    >
+                      {t.readMoreBtn}
+                      <ArrowRight className="size-4" />
+                    </button>
+                    {currentFeatured.posterImage && (
+                      <a
+                        href={currentFeatured.posterImage}
+                        download
+                        className="inline-flex items-center gap-1 rounded-md bg-[#0747a6] px-2.5 py-1 text-xs font-bold text-white hover:bg-[#063682] transition-colors"
+                      >
+                        <Download className="size-3.5 shrink-0" />
+                        <span>{locale === "en" ? "Poster PNG" : "పోస్టర్"}</span>
+                      </a>
+                    )}
+                  </div>
                 </>
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center px-4 py-10 space-y-2.5">
@@ -707,6 +777,196 @@ export function HomePortal() {
                 </Link>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Viral Social Media Campaign Kit (Dec 27 Maha Dharna & Roster Points Justice) */}
+        <div
+          id="social-campaign-kit"
+          className="mt-6 rounded-xl border-2 border-[#0747a6]/30 bg-gradient-to-br from-[#f8faff] via-white to-[#fff7ed] p-4 sm:p-5 shadow-sm"
+        >
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-200">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ed1c24] px-3 py-1 text-[11px] font-extrabold text-white">
+                <Share2 className="size-3.5 shrink-0" />
+                <span>
+                  {locale === "en"
+                    ? "DECEMBER 27 MAHA DHARNA • DIGITAL CAMPAIGN KIT"
+                    : "డిసెంబర్ 27 మహా ధర్నా • సోషల్ మీడియా ప్రచార కిట్"}
+                </span>
+              </span>
+              <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-base sm:text-xl font-extrabold text-[#0747a6]">
+                {locale === "en"
+                  ? "Share Roster Point Facts (1–22), 5 Demands & Posters Across WhatsApp, Instagram & X"
+                  : "రోస్టర్ అన్యాయం (1–22), 5 డిమాండ్లు & పోస్టర్లను WhatsApp, Instagram & X లో షేర్ చేయండి"}
+              </h3>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {(() => {
+                const viralCaption =
+                  locale === "en"
+                    ? `Severe Injustice in Mala Roster Point Allocation!\n\nWhere are Job Opportunities? Where is Equal Share in Education?\n\nGovernment Roster Breakdown:\n• 7th Point: Group-I\n• 2nd & 16th Points: Group-II\n• 22nd Point: Group-III (ZERO in First 20 despite 5% quota!)\n\nDemand: Allocate 2 Roster Points to Malas in First 20 Roster Points!\n\nJoin MALA MAHA DHARNA\nDate: December 27, 2026 | Sunday\nVenue: Indira Park, Hyderabad\n\nWe Want Our Share - Justice for Our Rights!\n#MalaMahaDharnaDec27 #JusticeForMalasInRoster #2RosterPointsInFirst20`
+                    : `మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో తీవ్ర అన్యాయం!\n\nఉద్యోగాల్లో అవకాశాలు ఎక్కడ? విద్యలో సమాన వాటా ఎక్కడ?\n\nప్రభుత్వ రోస్టర్ విధానం:\n• 7వ పాయింట్ – గ్రూప్–I\n• 2, 16వ పాయింట్లు – గ్రూప్–II\n• 22వ పాయింట్ – గ్రూప్–III\nఅంటే మొదటి 20లో గ్రూప్–IIIకి ఒక్క అవకాశం కూడా లేదు!\n\nమా డిమాండ్: మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 రోస్టర్ పాయింట్లు కేటాయించాలి!\n\nమాలల మహా ధర్నా\nతేదీ: డిసెంబర్ 27, 2026 | ఆదివారం\nవేదిక: ఇందిరా పార్క్, హైదరాబాద్\n\nమా వాటా మాకు కావాలి – మా హక్కులకు న్యాయం కావాలి!\n#MalaMahaDharnaDec27 #JusticeForMalasInRoster #మాలలమహాధర్నా`;
+                return (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (typeof navigator !== "undefined" && navigator.clipboard) {
+                          navigator.clipboard.writeText(viralCaption);
+                          setCopiedCampaign(true);
+                          setTimeout(() => setCopiedCampaign(false), 2500);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0747a6] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#053580] transition-colors cursor-pointer"
+                    >
+                      {copiedCampaign ? (
+                        <Check className="size-3.5 shrink-0 text-[#ffcb05]" />
+                      ) : (
+                        <Copy className="size-3.5 shrink-0" />
+                      )}
+                      <span>
+                        {copiedCampaign
+                          ? locale === "en"
+                            ? "Caption Copied!"
+                            : "సందేశం కాపీ అయింది!"
+                          : locale === "en"
+                            ? "Copy Viral Post Text"
+                            : "ప్రచార సందేశం కాపీ చేయండి"}
+                      </span>
+                    </button>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(viralCaption)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#018141] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#016a35] transition-colors"
+                    >
+                      <Share2 className="size-3.5 shrink-0" />
+                      <span>WhatsApp</span>
+                    </a>
+                    <a
+                      href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(viralCaption.slice(0, 260))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-slate-800 transition-colors"
+                    >
+                      <span>{locale === "en" ? "Post on X" : "X లో షేర్"}</span>
+                    </a>
+                  </>
+                );
+              })()}
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                id: "poster-facts",
+                galleryId: "gal-roster-facts-poster-2026",
+                title:
+                  locale === "en"
+                    ? "1. Roster 1–22 Expose Poster"
+                    : "1. రోస్టర్ 1–22 అన్యాయ పోస్టర్",
+                sub:
+                  locale === "en"
+                    ? "Shared Photo • Point 22 vs First 20"
+                    : "తొలి 20లో 0 — జి. చెన్నయ్య & డా. రంజిత్",
+                src:
+                  locale === "en"
+                    ? "/sites/malamahanadu/maha-dharna-roster-facts-en.png"
+                    : "/sites/malamahanadu/maha-dharna-roster-facts-te.png",
+              },
+              {
+                id: "poster-demands",
+                galleryId: "gal-roster-demands-poster-2026",
+                title:
+                  locale === "en"
+                    ? "2. 4 Problems & 5 Demands"
+                    : "2. 4 సమస్యలు & 5 డిమాండ్ల పోస్టర్",
+                sub:
+                  locale === "en"
+                    ? "Complete Youth & Student Charter"
+                    : "నిరుద్యోగ యువత & విద్యార్థుల డిమాండ్లు",
+                src:
+                  locale === "en"
+                    ? "/sites/malamahanadu/maha-dharna-demands-en.png"
+                    : "/sites/malamahanadu/maha-dharna-demands-te.png",
+              },
+              {
+                id: "poster-maha-dharna",
+                galleryId: "gal-maha-dharna-poster-2026",
+                title:
+                  locale === "en"
+                    ? "3. Dec 27 Maha Dharna Call"
+                    : "3. డిసెంబర్ 27 మహా ధర్నా పోస్టర్",
+                sub:
+                  locale === "en"
+                    ? "Indira Park • Sunday Rally Call"
+                    : "ఇందిరా పార్క్ • ఆదివారం ప్రచార పోస్టర్",
+                src:
+                  locale === "en"
+                    ? SITE_ASSETS.posterMahaDharnaEn
+                    : SITE_ASSETS.posterMahaDharnaTe,
+              },
+              {
+                id: "photo-leaders",
+                galleryId: "gal-chennaiah-ranjith-roster-call",
+                title:
+                  locale === "en"
+                    ? "4. Leadership Rally Visual"
+                    : "4. నాయకత్వ పిలుపు ఫోటో",
+                sub:
+                  locale === "en"
+                    ? "G. Chennaiah & Dr. Ranjith Kumar"
+                    : "జి. చెన్నయ్య & డా. రంజిత్ కుమార్ మంద",
+                src: SITE_ASSETS.chennaiahRanjithRoster,
+              },
+            ].map((card) => (
+              <div
+                key={card.id}
+                className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs flex flex-col justify-between"
+              >
+                <button
+                  type="button"
+                  onClick={() => setLightboxItemId(card.galleryId)}
+                  className="block relative h-44 bg-[#071530] overflow-hidden cursor-pointer group"
+                >
+                  <img
+                    src={card.src}
+                    alt={card.title}
+                    className="size-full object-contain group-hover:scale-105 transition-transform duration-300"
+                  />
+                </button>
+                <div className="p-3 space-y-2">
+                  <div>
+                    <h4 className="text-xs font-extrabold text-[#1a232c] line-clamp-1">
+                      {card.title}
+                    </h4>
+                    <p className="text-[11px] text-slate-500 line-clamp-1">
+                      {card.sub}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setLightboxItemId(card.galleryId)}
+                      className="text-[11px] font-bold text-[#0747a6] hover:underline cursor-pointer"
+                    >
+                      {locale === "en" ? "Preview Full" : "పూర్తి పోస్టర్"}
+                    </button>
+                    <a
+                      href={card.src}
+                      download
+                      className="inline-flex items-center gap-1 rounded bg-[#ffcb05] px-2.5 py-1 text-[11px] font-extrabold text-[#1a232c] hover:bg-[#f5b800] transition-colors"
+                    >
+                      <Download className="size-3 shrink-0" />
+                      <span>{locale === "en" ? "Download" : "డౌన్‌లోడ్"}</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -1667,11 +1927,21 @@ export function HomePortal() {
               </button>
             </div>
             <div className="p-6 overflow-y-auto space-y-4">
-              <img
-                src={activeArticle.image}
-                alt={activeArticle.title}
-                className="w-full h-56 object-cover rounded-lg border border-slate-200"
-              />
+              {activeArticle.posterImage ? (
+                <div className="rounded-xl bg-[#071530] p-3 border border-amber-300 flex justify-center">
+                  <img
+                    src={activeArticle.posterImage}
+                    alt={activeArticle.title}
+                    className="max-h-[62vh] w-auto object-contain rounded-lg shadow-lg"
+                  />
+                </div>
+              ) : (
+                <img
+                  src={activeArticle.image}
+                  alt={activeArticle.title}
+                  className="w-full h-56 object-cover rounded-lg border border-slate-200"
+                />
+              )}
               <div>
                 <p className="text-xs text-slate-500 mb-1">
                   {activeArticle.date} • {activeArticle.author || content.brand.shortName}
@@ -1686,14 +1956,26 @@ export function HomePortal() {
                 ))}
               </div>
             </div>
-            <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
-              <Link
-                href="/membership"
-                className="text-xs font-bold text-[#0747a6] hover:underline inline-flex items-center gap-1"
-              >
-                <CheckCircle2 className="size-3.5" />
-                {t.joinMembership}
-              </Link>
+            <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/membership"
+                  className="text-xs font-bold text-[#0747a6] hover:underline inline-flex items-center gap-1"
+                >
+                  <CheckCircle2 className="size-3.5" />
+                  {t.joinMembership}
+                </Link>
+                {activeArticle.posterImage && (
+                  <a
+                    href={activeArticle.posterImage}
+                    download
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#018141] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#016a35] transition-colors"
+                  >
+                    <Download className="size-3.5 shrink-0" />
+                    <span>{locale === "en" ? "Download Official Poster" : "అధికారిక పోస్టర్ డౌన్‌లోడ్"}</span>
+                  </a>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setActiveArticleId(null)}

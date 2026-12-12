@@ -281,6 +281,41 @@ function seedDatabase(db: DatabaseSync): void {
       `);
     }
 
+    const hasMahaDharnaCampaign = db
+      .prepare(`SELECT value FROM site_metrics WHERE key = 'maha_dharna_campaign_v2'`)
+      .get() as { value?: number } | undefined;
+
+    if (!hasMahaDharnaCampaign) {
+      const campaignGallery = INITIAL_GALLERY_ITEMS.filter(
+        (item) =>
+          item.id.includes("maha-dharna") ||
+          item.id.includes("roster"),
+      );
+      campaignGallery.forEach((item, idx) => {
+        const createdAt = new Date(
+          Date.UTC(2026, 11, 27, 12, Math.max(0, 30 - idx)),
+        ).toISOString();
+        db.prepare(`
+          INSERT OR REPLACE INTO gallery_items (
+            id, title, category, type, src, thumbnail, date, description, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+          item.id,
+          item.title,
+          item.category,
+          item.type,
+          item.src,
+          item.thumbnail,
+          item.date,
+          item.description,
+          createdAt,
+        );
+      });
+      db.exec(`
+        INSERT OR REPLACE INTO site_metrics (key, value) VALUES ('maha_dharna_campaign_v2', 1);
+      `);
+    }
+
     if (getRowCount(db, "poll_options") === 0 && INITIAL_POLL.options.length > 0) {
       const insertPoll = db.prepare(`
         INSERT OR IGNORE INTO poll_options (id, label, votes, sort_order)
