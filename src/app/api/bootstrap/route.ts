@@ -5,13 +5,7 @@ import {
   POLL_COOKIE_NAME,
 } from "@/lib/server/auth";
 import { jsonOk } from "@/lib/server/http";
-import {
-  getCmsOverrides,
-  getPollState,
-  getVisitorCount,
-  incrementVisitorCount,
-  listGalleryItems,
-} from "@/lib/server/repositories";
+import { getPublicBootstrapSnapshot } from "@/lib/server/repositories";
 import type { PollConfigState } from "@/types/malamahanadu";
 
 export const runtime = "nodejs";
@@ -43,29 +37,26 @@ export async function GET(request: Request) {
   const trackVisit = searchParams.get("visit") === "1";
 
   const cookies = parseCookies(request);
-  const poll = await getPollState();
+  const [session, snapshot] = await Promise.all([
+    getSessionFromRequest(request),
+    getPublicBootstrapSnapshot(trackVisit),
+  ]);
   const votedOption = resolveVotedOptionFromCookie(
     cookies[POLL_COOKIE_NAME],
-    poll,
+    snapshot.poll,
   );
-  const [session, visitors, items, overrides] = await Promise.all([
-    getSessionFromRequest(request),
-    trackVisit ? incrementVisitorCount() : getVisitorCount(),
-    listGalleryItems(),
-    getCmsOverrides(),
-  ]);
 
   return jsonOk(
     {
-      items,
+      items: snapshot.items,
       poll: {
-        ...poll,
+        ...snapshot.poll,
         votedOption,
       },
       authenticated: Boolean(session),
       mfaEnabled: isAdminMfaConfigured(),
-      overrides,
-      visitors,
+      overrides: snapshot.overrides,
+      visitors: snapshot.visitors,
     },
     200,
     { privateNoStore: true },

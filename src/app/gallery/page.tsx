@@ -6,6 +6,7 @@ import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { useGalleryItems, useLocale, useRegion } from "@/lib/malamahanadu-store";
+import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { filterByRegion, getUiCopy, localizeGalleryItem } from "@/lib/malamahanadu-i18n";
 import { cn } from "@/lib/utils";
 
@@ -139,7 +140,7 @@ export default function GalleryPage() {
               </p>
             </div>
           ) : (
-            filtered.map((item) => (
+            filtered.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
@@ -148,9 +149,10 @@ export default function GalleryPage() {
               >
                 <div className="relative h-56 bg-slate-900 overflow-hidden">
                   <img
-                    src={item.thumbnail}
+                    src={optimizeCloudinaryImageUrl(item.thumbnail, 560)}
                     alt={item.title}
-                    loading="lazy"
+                    loading={idx < 6 ? "eager" : "lazy"}
+                    fetchPriority={idx < 3 ? "high" : "auto"}
                     decoding="async"
                     className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
@@ -218,10 +220,11 @@ export default function GalleryPage() {
                     {videoMedia.isDirectVideo ? (
                       <video
                         src={videoMedia.embedSrc}
-                        poster={selectedItem.thumbnail}
+                        poster={optimizeCloudinaryImageUrl(selectedItem.thumbnail, 800)}
                         controls
                         autoPlay
                         playsInline
+                        preload="metadata"
                         className="size-full object-contain"
                       />
                     ) : (
@@ -236,8 +239,9 @@ export default function GalleryPage() {
                   </div>
                 ) : (
                   <img
-                    src={selectedItem.src}
+                    src={optimizeCloudinaryImageUrl(selectedItem.src, 1400)}
                     alt={selectedItem.title}
+                    decoding="async"
                     className="max-h-[70vh] w-auto object-contain"
                   />
                 )}

@@ -39,6 +39,7 @@ import {
   AdBannerFeedSection,
   GoogleFormsEmbedSection,
 } from "@/components/sites/malamahanadu/HomeAdsAndForms";
+import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import {
   getMembershipDraft,
@@ -565,7 +566,7 @@ export function HomePortal() {
             {scopedTickers.length === 0 ? (
               <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-600 py-0.5">
                 <img
-                  src={SITE_ASSETS.logo}
+                  src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 96)}
                   alt=""
                   decoding="async"
                   className="size-4 rounded-full object-contain shrink-0"
@@ -588,7 +589,7 @@ export function HomePortal() {
                         className="inline-flex items-center gap-2.5 whitespace-nowrap hover:text-[#0747a6] transition-colors"
                       >
                         <img
-                          src={SITE_ASSETS.logo}
+                          src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 96)}
                           alt=""
                           decoding="async"
                           className="size-4 rounded-full object-contain shrink-0"
@@ -621,7 +622,7 @@ export function HomePortal() {
             {/* Invisible aspect-ratio sizer locking height with zero layout shift */}
             {scopedHeroSlides[0] && (
               <img
-                src={scopedHeroSlides[0].image}
+                src={optimizeCloudinaryImageUrl(scopedHeroSlides[0].image, 1280)}
                 alt=""
                 aria-hidden="true"
                 className="w-full h-auto block opacity-0 pointer-events-none select-none"
@@ -637,6 +638,7 @@ export function HomePortal() {
               const absRel = Math.abs(rel);
               const isActive = rel === 0;
               const isNeighbor = absRel === 1;
+              const shouldMountSlideImg = absRel <= 1;
               const angleRad = Math.max(-1, Math.min(1, rel)) * (Math.PI / 4.2);
               const txPct = Math.sin(angleRad) * 112;
               const tyPx = (1 - Math.cos(angleRad)) * 28;
@@ -667,14 +669,16 @@ export function HomePortal() {
                     isActive ? "pointer-events-auto" : "pointer-events-none",
                   )}
                 >
-                  <img
-                    src={slide.image}
-                    alt={slide.title}
-                    loading={isActive || (safeHeroIdx > 0 && isNeighbor) ? "eager" : "lazy"}
-                    fetchPriority={idx === 0 ? "high" : "low"}
-                    decoding="async"
-                    className="w-full h-full object-contain block select-none"
-                  />
+                  {shouldMountSlideImg && (
+                    <img
+                      src={optimizeCloudinaryImageUrl(slide.image, 1280)}
+                      alt={slide.title}
+                      loading="eager"
+                      fetchPriority={isActive && idx === 0 ? "high" : "auto"}
+                      decoding={isActive ? "sync" : "async"}
+                      className="w-full h-full object-contain block select-none"
+                    />
+                  )}
                 </Link>
               );
             })}
@@ -852,7 +856,10 @@ export function HomePortal() {
               aria-label={locale === "en" ? "View Dec 27 Maha Dharna Poster" : "డిసెంబర్ 27 మహా ధర్నా పోస్టర్ చూడండి"}
             >
               <img
-                src={locale === "en" ? SITE_ASSETS.posterMahaDharnaEn : SITE_ASSETS.posterMahaDharnaTe}
+                src={optimizeCloudinaryImageUrl(
+                  locale === "en" ? SITE_ASSETS.posterMahaDharnaEn : SITE_ASSETS.posterMahaDharnaTe,
+                  400,
+                )}
                 alt={locale === "en" ? "Dec 27 Maha Dharna Invitation Poster" : "డిసెంబర్ 27 మహా ధర్నా ఆహ్వాన పోస్టర్"}
                 loading="lazy"
                 decoding="async"
@@ -951,7 +958,7 @@ export function HomePortal() {
                       )}
                     >
                       <img
-                        src={currentFeatured.image}
+                        src={optimizeCloudinaryImageUrl(currentFeatured.image, 760)}
                         alt={currentFeatured.title}
                         loading="lazy"
                         decoding="async"
@@ -1035,7 +1042,7 @@ export function HomePortal() {
                       className="w-full text-left flex items-center gap-3 rounded-lg bg-white p-2.5 border border-slate-200/80 hover:border-[#0747a6] hover:bg-[#e5f0ff]/40 transition-colors cursor-pointer"
                     >
                       <img
-                        src={article.image}
+                        src={optimizeCloudinaryImageUrl(article.image, 240)}
                         alt={article.title}
                         loading="lazy"
                         decoding="async"
@@ -1100,7 +1107,7 @@ export function HomePortal() {
                 <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl border-2 border-[#ffcb05] ring-2 ring-white/20 overflow-hidden shadow-lg bg-white shrink-0">
                   {activeLeader.image ? (
                     <img
-                      src={activeLeader.image}
+                      src={optimizeCloudinaryImageUrl(activeLeader.image, 360)}
                       alt={activeLeader.name}
                       loading="lazy"
                       decoding="async"
@@ -1168,7 +1175,7 @@ export function HomePortal() {
                       >
                         {leader.image ? (
                           <img
-                            src={leader.image}
+                            src={optimizeCloudinaryImageUrl(leader.image, 120)}
                             alt={leader.name}
                             loading="lazy"
                             decoding="async"
@@ -1291,7 +1298,7 @@ export function HomePortal() {
                   className="block relative h-44 bg-[#071530] overflow-hidden cursor-pointer group"
                 >
                   <img
-                    src={card.src}
+                    src={optimizeCloudinaryImageUrl(card.src, 560)}
                     alt={card.title}
                     loading="lazy"
                     decoding="async"
@@ -1464,7 +1471,7 @@ export function HomePortal() {
                         className="w-full text-left p-3 flex items-center gap-3 hover:bg-[#e5f0ff]/45 transition-colors cursor-pointer"
                       >
                         <img
-                          src={item.image}
+                          src={optimizeCloudinaryImageUrl(item.image, 240)}
                           alt={item.title}
                           loading="lazy"
                           decoding="async"
@@ -1720,7 +1727,7 @@ export function HomePortal() {
                       className="group relative w-full aspect-video rounded-lg overflow-hidden bg-slate-900 cursor-pointer"
                     >
                       <img
-                        src={currentVideo.thumbnail}
+                        src={optimizeCloudinaryImageUrl(currentVideo.thumbnail, 640)}
                         alt={currentVideo.title}
                         loading="lazy"
                         decoding="async"
@@ -1800,7 +1807,7 @@ export function HomePortal() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
             <div className="md:col-span-8 rounded-xl overflow-hidden border border-slate-200 shadow-md h-64 sm:h-80 relative">
               <img
-                src={SITE_ASSETS.bannerFounderTribute}
+                src={optimizeCloudinaryImageUrl(SITE_ASSETS.bannerFounderTribute, 960)}
                 alt={locale === "en" ? "Tribute at Babasaheb Dr. B.R. Ambedkar Statue" : "బాబాసాహెబ్ అంబేద్కర్ విగ్రహానికి నివాళి"}
                 loading="lazy"
                 decoding="async"
@@ -1814,7 +1821,7 @@ export function HomePortal() {
             </div>
             <div className="md:col-span-4 rounded-xl bg-[#fffdf6] border border-amber-200 p-5 shadow-md flex flex-col items-center text-center space-y-3 min-h-64 sm:min-h-80 justify-center">
               <img
-                src={SITE_ASSETS.pvRao}
+                src={optimizeCloudinaryImageUrl(SITE_ASSETS.pvRao, 320)}
                 alt={t.pvRaoName}
                 loading="lazy"
                 decoding="async"
@@ -1855,7 +1862,7 @@ export function HomePortal() {
               className="group relative h-[260px] sm:h-[420px] rounded-xl overflow-hidden border-2 border-[#ed1c24] shadow-md block bg-slate-900"
             >
               <img
-                src={pillar.image}
+                src={optimizeCloudinaryImageUrl(pillar.image, 600)}
                 alt={pillar.title}
                 loading="lazy"
                 decoding="async"
@@ -1949,7 +1956,7 @@ export function HomePortal() {
                 >
                   <div className="relative h-44 bg-slate-200 overflow-hidden">
                     <img
-                      src={item.thumbnail}
+                      src={optimizeCloudinaryImageUrl(item.thumbnail, 560)}
                       alt={item.title}
                       loading="lazy"
                       decoding="async"
@@ -2012,7 +2019,7 @@ export function HomePortal() {
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <img
-                    src={SITE_ASSETS.logo}
+                    src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 120)}
                     alt={content.brand.shortName}
                     loading="lazy"
                     decoding="async"
@@ -2030,7 +2037,7 @@ export function HomePortal() {
                 </p>
                 <div className="rounded-lg overflow-hidden border border-slate-200 h-36">
                   <img
-                    src={SITE_ASSETS.gathering1}
+                    src={optimizeCloudinaryImageUrl(SITE_ASSETS.gathering1, 560)}
                     alt={activeSocial.label}
                     loading="lazy"
                     decoding="async"
@@ -2263,14 +2270,14 @@ export function HomePortal() {
           </div>
           <div className="lg:col-span-6 grid grid-cols-2 gap-3">
             <img
-              src={SITE_ASSETS.gathering1}
+              src={optimizeCloudinaryImageUrl(SITE_ASSETS.gathering1, 640)}
               alt={locale === "en" ? "Mala Mahanadu Solidarity Sabha" : "మాల మహానాడు సభ"}
               loading="lazy"
               decoding="async"
               className="w-full h-48 sm:h-56 object-cover rounded-xl border-2 border-[#ffcb05]/60"
             />
             <img
-              src={SITE_ASSETS.gathering2}
+              src={optimizeCloudinaryImageUrl(SITE_ASSETS.gathering2, 640)}
               alt={locale === "en" ? "Ambedkar Statue Tribute" : "అంబేద్కర్ నివాళి కార్యక్రమం"}
               loading="lazy"
               decoding="async"
@@ -2314,10 +2321,11 @@ export function HomePortal() {
                     {videoMedia.isDirectVideo ? (
                       <video
                         src={videoMedia.embedSrc}
-                        poster={lightboxItem.thumbnail}
+                        poster={optimizeCloudinaryImageUrl(lightboxItem.thumbnail, 800)}
                         controls
                         autoPlay
                         playsInline
+                        preload="metadata"
                         className="size-full object-contain"
                       />
                     ) : (
@@ -2332,8 +2340,9 @@ export function HomePortal() {
                   </div>
                 ) : (
                   <img
-                    src={lightboxItem.src}
+                    src={optimizeCloudinaryImageUrl(lightboxItem.src, 1400)}
                     alt={lightboxItem.title}
+                    decoding="async"
                     className="max-h-[70vh] w-auto object-contain"
                   />
                 )}
@@ -2379,15 +2388,17 @@ export function HomePortal() {
               {activeArticle.posterImage ? (
                 <div className="rounded-xl bg-[#071530] p-3 border border-amber-300 flex justify-center">
                   <img
-                    src={activeArticle.posterImage}
+                    src={optimizeCloudinaryImageUrl(activeArticle.posterImage, 1000)}
                     alt={activeArticle.title}
+                    decoding="async"
                     className="max-h-[62vh] w-auto object-contain rounded-lg shadow-lg"
                   />
                 </div>
               ) : (
                 <img
-                  src={activeArticle.image}
+                  src={optimizeCloudinaryImageUrl(activeArticle.image, 800)}
                   alt={activeArticle.title}
+                  decoding="async"
                   className="w-full h-56 object-cover rounded-lg border border-slate-200"
                 />
               )}

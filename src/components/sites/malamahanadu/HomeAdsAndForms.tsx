@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ClipboardList, ExternalLink, Megaphone } from "lucide-react";
+import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import type {
   AdBannerItem,
   GoogleFormItem,
@@ -105,7 +106,7 @@ export function AdBannerFeedSection({
             <div className="group rounded-xl border border-amber-300 bg-gradient-to-r from-[#fffdf6] via-white to-[#e5f0ff]/40 p-3 sm:p-4 shadow-sm hover:border-[#0747a6] hover:shadow-md transition-all flex flex-col sm:flex-row items-center gap-4">
               {ad.imageUrl && (
                 <img
-                  src={ad.imageUrl}
+                  src={optimizeCloudinaryImageUrl(ad.imageUrl, 560)}
                   alt={ad.headline}
                   loading="lazy"
                   decoding="async"

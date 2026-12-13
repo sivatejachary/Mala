@@ -14,6 +14,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import {
@@ -187,8 +188,10 @@ export default function DonationsPage() {
                       </div>
                       {content.bankDetails.upiQrAsset && (
                         <img
-                          src={content.bankDetails.upiQrAsset}
+                          src={optimizeCloudinaryImageUrl(content.bankDetails.upiQrAsset, 400)}
                           alt={locale === "en" ? "Mala Mahanadu UPI QR Code" : "మాల మహానాడు యూపీఐ క్యూఆర్ కోడ్"}
+                          loading="lazy"
+                          decoding="async"
                           className="mx-auto w-52 h-52 object-contain rounded-xl border border-slate-200 p-2 bg-white shadow-xs"
                         />
                       )}

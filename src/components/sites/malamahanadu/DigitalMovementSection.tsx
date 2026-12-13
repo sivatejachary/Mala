@@ -9,6 +9,7 @@ import {
   Database,
   Flame,
 } from "lucide-react";
+import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { useLocale, usePortalContent } from "@/lib/malamahanadu-store";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ export function DigitalMovementSection() {
           <div className="lg:col-span-3 flex lg:flex-col items-center lg:items-end gap-3 lg:text-right">
             <div className="size-20 sm:size-24 rounded-full border-3 border-[#ffcb05] bg-white overflow-hidden shadow-md shrink-0">
               <img
-                src={SITE_ASSETS.ranjithKumar}
+                src={optimizeCloudinaryImageUrl(SITE_ASSETS.ranjithKumar, 320)}
                 alt={charter.signedName}
                 loading="lazy"
                 decoding="async"

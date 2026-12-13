@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Mail, MapPin, Phone, Quote, User, UserCheck, X } from "lucide-react";
+import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
@@ -62,7 +63,7 @@ export default function KeyPersonsPage() {
                   <div className="size-32 rounded-full border-4 border-white ring-4 ring-[#0747a6]/25 overflow-hidden shadow-md bg-slate-100 flex items-center justify-center">
                     {leader.image ? (
                       <img
-                        src={leader.image}
+                        src={optimizeCloudinaryImageUrl(leader.image, 400)}
                         alt={leader.name}
                         loading="lazy"
                         decoding="async"
@@ -149,8 +150,9 @@ export default function KeyPersonsPage() {
               <div className="flex flex-col sm:flex-row items-center gap-4 pb-4 border-b border-slate-200">
                 {selectedLeader.image ? (
                   <img
-                    src={selectedLeader.image}
+                    src={optimizeCloudinaryImageUrl(selectedLeader.image, 400)}
                     alt={selectedLeader.name}
+                    decoding="async"
                     className="size-24 rounded-full object-cover object-top border-2 border-[#0747a6]"
                   />
                 ) : (

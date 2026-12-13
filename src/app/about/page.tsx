@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, ChevronDown, ShieldCheck, Sparkles, Users } f
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { DigitalMovementSection } from "@/components/sites/malamahanadu/DigitalMovementSection";
+import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { useLocale, usePortalContent } from "@/lib/malamahanadu-store";
 import { getUiCopy } from "@/lib/malamahanadu-i18n";
@@ -67,13 +68,17 @@ export default function AboutPage() {
 
           <div className="lg:col-span-5 grid grid-cols-2 gap-3">
             <img
-              src={SITE_ASSETS.gathering1}
+              src={optimizeCloudinaryImageUrl(SITE_ASSETS.gathering1, 640)}
               alt={locale === "en" ? "Poster Unveiling at Dr. B.R. Ambedkar Statue" : "అంబేద్కర్ విగ్రహం వద్ద పోస్టర్ ఆవిష్కరణ"}
+              loading="lazy"
+              decoding="async"
               className="w-full h-56 object-cover rounded-xl border-2 border-[#0747a6]/20 shadow-md"
             />
             <img
-              src={SITE_ASSETS.gathering2}
+              src={optimizeCloudinaryImageUrl(SITE_ASSETS.gathering2, 640)}
               alt={locale === "en" ? "Mala Mahanadu State Executive & Solidarity Meeting" : "మాల మహానాడు రాష్ట్ర కార్యవర్గ & ఐక్యతా సభ"}
+              loading="lazy"
+              decoding="async"
               className="w-full h-56 object-cover rounded-xl border-2 border-[#ffcb05] shadow-md"
             />
           </div>

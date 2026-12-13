@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Printer, RotateCw } from "lucide-react";
 import type { MemberRecord } from "@/types/malamahanadu";
+import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { useLocale } from "@/lib/malamahanadu-store";
 import {
@@ -176,7 +177,7 @@ export function MembershipIdCard({
         <div className={side === "front" ? "block" : "hidden print:block"}>
           <div className="relative overflow-hidden rounded-xl border-2 border-[#0b4fa2] bg-white shadow-xl min-h-[295px] flex flex-col justify-between select-none">
             <img
-              src={SITE_ASSETS.ashokaChakra}
+              src={optimizeCloudinaryImageUrl(SITE_ASSETS.ashokaChakra, 320)}
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 opacity-10"
@@ -185,7 +186,7 @@ export function MembershipIdCard({
             <div className="relative bg-[#0b4fa2] text-white px-3.5 sm:px-5 pt-2.5 pb-4 flex items-center justify-between gap-2">
               <div className="size-11 sm:size-14 rounded-full bg-white border-2 border-[#ffcb05] overflow-hidden shrink-0 shadow-xs">
                 <img
-                  src={SITE_ASSETS.ambedkar}
+                  src={optimizeCloudinaryImageUrl(SITE_ASSETS.ambedkar, 160)}
                   alt={locale === "en" ? "Dr. B.R. Ambedkar" : "డా. బి.ఆర్. అంబేద్కర్"}
                   className="size-full object-cover object-top"
                 />
@@ -203,7 +204,7 @@ export function MembershipIdCard({
               </div>
               <div className="size-11 sm:size-14 rounded-full bg-white border-2 border-[#ffcb05] overflow-hidden shrink-0 shadow-xs">
                 <img
-                  src={SITE_ASSETS.pvRao}
+                  src={optimizeCloudinaryImageUrl(SITE_ASSETS.pvRao, 160)}
                   alt={locale === "en" ? "P.V. Rao" : "పి.వి. రావు"}
                   className="size-full object-cover object-top"
                 />
@@ -224,7 +225,7 @@ export function MembershipIdCard({
               <div className="flex flex-col items-center gap-1 shrink-0">
                 <div className="w-[72px] h-[88px] sm:w-28 sm:h-32 rounded-md border-2 border-[#0b4fa2] bg-slate-50 overflow-hidden shadow-xs">
                   <img
-                    src={member.photoDataUrl || SITE_ASSETS.logo}
+                    src={optimizeCloudinaryImageUrl(member.photoDataUrl || SITE_ASSETS.logo, 240)}
                     alt={member.fullName}
                     className={
                       member.photoDataUrl
@@ -276,7 +277,7 @@ export function MembershipIdCard({
             <div className="relative z-10 px-4 sm:px-6 pb-2.5 flex items-end justify-between">
               <div className="flex items-center gap-2">
                 <img
-                  src={SITE_ASSETS.logo}
+                  src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 160)}
                   alt={locale === "en" ? "Mala Mahanadu Emblem" : "మాల మహానాడు ముద్ర"}
                   className="size-9 sm:size-11 object-contain"
                 />
@@ -287,7 +288,7 @@ export function MembershipIdCard({
 
               <div className="text-center">
                 <img
-                  src={SITE_ASSETS.signature}
+                  src={optimizeCloudinaryImageUrl(SITE_ASSETS.signature, 240)}
                   alt={t.signLabel}
                   className="h-6 sm:h-8 mx-auto object-contain mix-blend-multiply"
                 />
@@ -307,7 +308,7 @@ export function MembershipIdCard({
         <div className={side === "back" ? "block" : "hidden print:block print:break-inside-avoid"}>
           <div className="relative overflow-hidden rounded-xl border-2 border-[#0b4fa2] bg-white shadow-xl min-h-[295px] flex flex-col justify-between select-none">
             <img
-              src={SITE_ASSETS.ashokaChakra}
+              src={optimizeCloudinaryImageUrl(SITE_ASSETS.ashokaChakra, 320)}
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 opacity-10"

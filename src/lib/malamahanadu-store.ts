@@ -287,10 +287,33 @@ export function useAdminMfaEnabled(): boolean {
 }
 
 let adminBootstrapped = false;
+let publicBootstrapPromise: Promise<void> | null = null;
+const BOOTSTRAP_FRESH_KEY = "mm_portal_boot_ts_v1";
+const BOOTSTRAP_FRESH_MS = 30_000;
 
 /** Syncs public gallery, poll, session status, CMS overrides & visitor count in ONE request. */
-export async function bootstrapPublicStore(): Promise<void> {
-  if (typeof window === "undefined" || publicBootstrapped) return;
+export async function bootstrapPublicStore(force = false): Promise<void> {
+  if (typeof window === "undefined") return;
+  if (publicBootstrapPromise) return publicBootstrapPromise;
+
+  if (!force && publicBootstrapped) return;
+  const navEntry = window.performance?.getEntriesByType?.("navigation")?.[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+  const isReload = navEntry?.type === "reload";
+  const lastSyncedRaw = window.sessionStorage.getItem(BOOTSTRAP_FRESH_KEY);
+  const lastSyncedAt = lastSyncedRaw ? Number(lastSyncedRaw) : 0;
+  if (
+    !force &&
+    !isReload &&
+    lastSyncedAt > 0 &&
+    Date.now() - lastSyncedAt < BOOTSTRAP_FRESH_MS &&
+    window.localStorage.getItem(KEYS.gallery)
+  ) {
+    publicBootstrapped = true;
+    return;
+  }
+
   publicBootstrapped = true;
 
   const shouldRecordVisit = !window.sessionStorage.getItem("mm_visited_session");
@@ -298,47 +321,54 @@ export async function bootstrapPublicStore(): Promise<void> {
     window.sessionStorage.setItem("mm_visited_session", "1");
   }
 
-  try {
-    const data = await apiRequest<{
-      items: GalleryMediaItem[];
-      poll: PollConfigState & { votedOption: string | null };
-      authenticated: boolean;
-      mfaEnabled?: boolean;
-      overrides: CmsOverridesState;
-      visitors: number;
-    }>(`/api/bootstrap${shouldRecordVisit ? "?visit=1" : ""}`);
+  publicBootstrapPromise = (async () => {
+    try {
+      const data = await apiRequest<{
+        items: GalleryMediaItem[];
+        poll: PollConfigState & { votedOption: string | null };
+        authenticated: boolean;
+        mfaEnabled?: boolean;
+        overrides: CmsOverridesState;
+        visitors: number;
+      }>(`/api/bootstrap${shouldRecordVisit ? "?visit=1" : ""}`);
 
-    adminMfaConfigured = Boolean(data.mfaEnabled);
-    safeWrite(KEYS.gallery, data.items);
-    safeWrite(KEYS.poll, data.poll.options);
-    safeWrite(KEYS.pollConfig, {
-      version: data.poll.version ?? 1,
-      question: data.poll.question || "",
-      questionTe: data.poll.questionTe || "",
-      active: Boolean(data.poll.active),
-      options: data.poll.options ?? [],
-    });
-    safeWrite(KEYS.cmsOverrides, data.overrides);
-    safeWrite(KEYS.visitorCount, Math.max(1, Number(data.visitors || 1)));
+      window.sessionStorage.setItem(BOOTSTRAP_FRESH_KEY, String(Date.now()));
+      adminMfaConfigured = Boolean(data.mfaEnabled);
+      safeWrite(KEYS.gallery, data.items);
+      safeWrite(KEYS.poll, data.poll.options);
+      safeWrite(KEYS.pollConfig, {
+        version: data.poll.version ?? 1,
+        question: data.poll.question || "",
+        questionTe: data.poll.questionTe || "",
+        active: Boolean(data.poll.active),
+        options: data.poll.options ?? [],
+      });
+      safeWrite(KEYS.cmsOverrides, data.overrides);
+      safeWrite(KEYS.visitorCount, Math.max(1, Number(data.visitors || 1)));
 
-    if (data.poll.votedOption) {
-      safeWrite(KEYS.pollVoted, data.poll.votedOption);
-    } else {
-      window.localStorage.removeItem(KEYS.pollVoted);
-      snapshotCache.delete(KEYS.pollVoted);
-      emitStoreChange();
+      if (data.poll.votedOption) {
+        safeWrite(KEYS.pollVoted, data.poll.votedOption);
+      } else {
+        window.localStorage.removeItem(KEYS.pollVoted);
+        snapshotCache.delete(KEYS.pollVoted);
+        emitStoreChange();
+      }
+
+      if (data.authenticated) {
+        adminSessionAuthenticated = true;
+        window.localStorage.removeItem(LEGACY_TOKEN_KEY);
+        emitStoreChange();
+      } else {
+        clearAdminStorageKeys();
+      }
+    } catch {
+      publicBootstrapped = false;
+    } finally {
+      publicBootstrapPromise = null;
     }
+  })();
 
-    if (data.authenticated) {
-      adminSessionAuthenticated = true;
-      window.localStorage.removeItem(LEGACY_TOKEN_KEY);
-      emitStoreChange();
-    } else {
-      clearAdminStorageKeys();
-    }
-  } catch {
-    publicBootstrapped = false;
-  }
+  return publicBootstrapPromise;
 }
 
 function clearAdminStorageKeys(): void {

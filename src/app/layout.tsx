@@ -124,6 +124,14 @@ export default function RootLayout({
       lang="te"
       className={`${inter.variable} ${poppins.variable} ${notoTelugu.variable} h-full`}
     >
+      <head>
+        <link
+          rel="preconnect"
+          href="https://res.cloudinary.com"
+          crossOrigin="anonymous"
+        />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+      </head>
       <body className="min-h-full flex flex-col bg-white text-[#1a232c]">
         <Script id="mm-scroll-top-on-refresh" strategy="beforeInteractive">
           {`(function(){try{if('scrollRestoration'in window.history){window.history.scrollRestoration='manual';}var e=window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];var isReload=e&&e.type==='reload';if(isReload&&window.location.hash){window.history.replaceState(null,'',window.location.pathname+window.location.search);}if(isReload||!window.location.hash){window.scrollTo(0,0);}}catch(_){}})();`}

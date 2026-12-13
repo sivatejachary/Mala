@@ -373,7 +373,9 @@ export async function setMemberStatus(
 export async function removeMember(id: string): Promise<boolean> {
   const db = await getDb();
   const res = await db.query("DELETE FROM members WHERE id = $1", [id]);
-  return (res.rowCount ?? 0) > 0;
+  const removed = (res.rowCount ?? 0) > 0;
+  if (removed) invalidatePublicBootstrapCache();
+  return removed;
 }
 
 export async function listDonations(): Promise<DonationRecord[]> {
@@ -440,7 +442,9 @@ export async function setDonationStatus(
 export async function removeDonation(id: string): Promise<boolean> {
   const db = await getDb();
   const res = await db.query("DELETE FROM donations WHERE id = $1", [id]);
-  return (res.rowCount ?? 0) > 0;
+  const removed = (res.rowCount ?? 0) > 0;
+  if (removed) invalidatePublicBootstrapCache();
+  return removed;
 }
 
 export async function listComplaints(): Promise<ComplaintRecord[]> {
@@ -622,7 +626,69 @@ export async function trackComplaintStatus(
 export async function removeComplaint(id: string): Promise<boolean> {
   const db = await getDb();
   const res = await db.query("DELETE FROM complaints WHERE id = $1", [id]);
-  return (res.rowCount ?? 0) > 0;
+  const removed = (res.rowCount ?? 0) > 0;
+  if (removed) invalidatePublicBootstrapCache();
+  return removed;
+}
+
+export interface PublicBootstrapSnapshot {
+  items: GalleryMediaItem[];
+  overrides: CmsOverridesState;
+  poll: PollConfigState;
+  visitors: number;
+}
+
+const PUBLIC_BOOTSTRAP_TTL_MS = 60_000;
+
+declare global {
+  var __mmPublicBootstrapCache:
+    | {
+        data: PublicBootstrapSnapshot;
+        expiresAt: number;
+      }
+    | undefined;
+}
+
+export function invalidatePublicBootstrapCache(): void {
+  globalThis.__mmPublicBootstrapCache = undefined;
+}
+
+export async function getPublicBootstrapSnapshot(
+  trackVisit: boolean,
+): Promise<PublicBootstrapSnapshot> {
+  const now = Date.now();
+  const cached = globalThis.__mmPublicBootstrapCache;
+  if (cached && cached.expiresAt > now) {
+    if (!trackVisit) {
+      return cached.data;
+    }
+    const nextVisitors = await incrementVisitorCount();
+    const updated = { ...cached.data, visitors: nextVisitors };
+    globalThis.__mmPublicBootstrapCache = {
+      data: updated,
+      expiresAt: cached.expiresAt,
+    };
+    return updated;
+  }
+
+  const [items, overrides, poll, visitors] = await Promise.all([
+    listGalleryItems(),
+    getCmsOverrides(),
+    getPollState(),
+    trackVisit ? incrementVisitorCount() : getVisitorCount(),
+  ]);
+
+  const snapshot: PublicBootstrapSnapshot = {
+    items,
+    overrides,
+    poll,
+    visitors,
+  };
+  globalThis.__mmPublicBootstrapCache = {
+    data: snapshot,
+    expiresAt: now + PUBLIC_BOOTSTRAP_TTL_MS,
+  };
+  return snapshot;
 }
 
 export async function listGalleryItems(): Promise<GalleryMediaItem[]> {
@@ -662,6 +728,7 @@ export async function createGalleryItem(
       now,
     ],
   );
+  invalidatePublicBootstrapCache();
   return record;
 }
 
@@ -690,13 +757,17 @@ export async function updateGalleryItem(
       id,
     ],
   );
-  return res.rows[0] ? mapGalleryRow(res.rows[0]) : null;
+  const result = res.rows[0] ? mapGalleryRow(res.rows[0]) : null;
+  if (result) invalidatePublicBootstrapCache();
+  return result;
 }
 
 export async function removeGalleryItem(id: string): Promise<boolean> {
   const db = await getDb();
   const res = await db.query("DELETE FROM gallery_items WHERE id = $1", [id]);
-  return (res.rowCount ?? 0) > 0;
+  const removed = (res.rowCount ?? 0) > 0;
+  if (removed) invalidatePublicBootstrapCache();
+  return removed;
 }
 
 export async function getCmsOverrides(): Promise<CmsOverridesState> {
@@ -734,7 +805,9 @@ export async function upsertCmsSection(
      DO UPDATE SET payload_json = EXCLUDED.payload_json, updated_at = EXCLUDED.updated_at`,
     [locale, section, JSON.stringify(data), new Date().toISOString()],
   );
-  return getCmsOverrides();
+  const overrides = await getCmsOverrides();
+  invalidatePublicBootstrapCache();
+  return overrides;
 }
 
 export async function resetCmsSection(
@@ -746,7 +819,9 @@ export async function resetCmsSection(
     locale,
     section,
   ]);
-  return getCmsOverrides();
+  const overrides = await getCmsOverrides();
+  invalidatePublicBootstrapCache();
+  return overrides;
 }
 
 async function listPollOptionsWithClient(client: PoolClient): Promise<PollOption[]> {
@@ -786,10 +861,12 @@ export async function listPollOptions(): Promise<PollOption[]> {
 
 export async function getPollState(): Promise<PollConfigState> {
   const db = await getDb();
-  const options = await listPollOptions();
-  const metaRes = await db.query<{ payload_json: string }>(
-    "SELECT payload_json FROM site_content WHERE locale = 'global' AND section = 'poll_meta'",
-  );
+  const [options, metaRes] = await Promise.all([
+    listPollOptions(),
+    db.query<{ payload_json: string }>(
+      "SELECT payload_json FROM site_content WHERE locale = 'global' AND section = 'poll_meta'",
+    ),
+  ]);
   const row = metaRes.rows[0];
 
   let question = options.length > 0 ? INITIAL_POLL.question : "";
@@ -880,7 +957,9 @@ export async function saveAdminPoll(input: {
     }
   });
 
-  return getPollState();
+  const nextPoll = await getPollState();
+  invalidatePublicBootstrapCache();
+  return nextPoll;
 }
 
 export async function resetPollVotes(): Promise<PollConfigState> {
@@ -903,7 +982,9 @@ export async function resetPollVotes(): Promise<PollConfigState> {
       ],
     );
   });
-  return getPollState();
+  const nextPoll = await getPollState();
+  invalidatePublicBootstrapCache();
+  return nextPoll;
 }
 
 export async function clearAdminPoll(): Promise<PollConfigState> {
@@ -913,7 +994,9 @@ export async function clearAdminPoll(): Promise<PollConfigState> {
       "DELETE FROM site_content WHERE locale = 'global' AND section = 'poll_meta'",
     );
   });
-  return getPollState();
+  const nextPoll = await getPollState();
+  invalidatePublicBootstrapCache();
+  return nextPoll;
 }
 
 export async function incrementPollVote(
@@ -921,7 +1004,7 @@ export async function incrementPollVote(
 ): Promise<PollOption[] | null> {
   const state = await getPollState();
   if (!state.active) return null;
-  return withTransaction(async (client) => {
+  const result = await withTransaction(async (client) => {
     const res = await client.query<{ id: string }>(
       "UPDATE poll_options SET votes = votes + 1 WHERE id = $1 RETURNING id",
       [optionId],
@@ -929,6 +1012,8 @@ export async function incrementPollVote(
     if ((res.rowCount ?? 0) === 0) return null;
     return listPollOptionsWithClient(client);
   });
+  if (result) invalidatePublicBootstrapCache();
+  return result;
 }
 
 export async function getVisitorCount(): Promise<number> {

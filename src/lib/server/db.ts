@@ -84,9 +84,9 @@ function getPoolInstance(): Pool {
     globalThis.__mmPgPool = new Pool({
       connectionString,
       ssl: isLocalHost ? false : { rejectUnauthorized: true },
-      max: 5,
+      max: 10,
       idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 15_000,
+      connectionTimeoutMillis: 10_000,
     });
   }
   return globalThis.__mmPgPool;
@@ -607,6 +607,17 @@ export async function getDb(): Promise<Pool> {
   const pool = getPoolInstance();
   if (!globalThis.__mmPgInitPromise) {
     globalThis.__mmPgInitPromise = (async () => {
+      try {
+        const fastReady = await pool.query<{ value: string }>(
+          "SELECT value::text FROM site_metrics WHERE key = 'cloudinary_assets_and_text_v1' LIMIT 1",
+        );
+        if ((fastReady.rowCount ?? 0) > 0 && fastReady.rows[0]?.value === "1") {
+          return;
+        }
+      } catch {
+        // Fresh database where site_metrics table does not exist yet
+      }
+
       const client = await pool.connect();
       try {
         await ensureSchema(client);

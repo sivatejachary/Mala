@@ -28,6 +28,7 @@ import {
 } from "@/components/sites/malamahanadu/SocialIcons";
 import { LanguageSwitchButton } from "@/components/sites/malamahanadu/LanguageSwitchButton";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
+import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { filterByRegion, getUiCopy, syncDocumentLocale } from "@/lib/malamahanadu-i18n";
 import {
@@ -301,7 +302,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
           <Link href="/" onClick={handleHomeClick} className="flex items-center gap-3.5 group">
             <div className="relative size-14 sm:size-20 shrink-0 rounded-full border-2 border-[#0747a6] bg-white p-1 shadow-sm transition-transform group-hover:scale-105">
               <img
-                src={SITE_ASSETS.logo}
+                src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 160)}
                 alt={data.brand.name}
                 fetchPriority="high"
                 decoding="async"
@@ -385,8 +386,9 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               className="hidden lg:flex items-center gap-2 py-1.5 pr-2 shrink-0 border-r border-[#2463c0]"
             >
               <img
-                src={SITE_ASSETS.logo}
+                src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 96)}
                 alt={data.brand.name}
+                decoding="async"
                 className="size-7 rounded-full bg-white p-0.5 object-contain shrink-0"
               />
               <span className="hidden xl:inline font-[family-name:var(--font-display)] text-sm font-black text-[#ffcb05] whitespace-nowrap">
@@ -547,8 +549,9 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             <div className="flex items-center justify-between p-4 border-b border-[#2463c0] bg-[#0b4fa2]">
               <Link href="/" onClick={handleHomeClick} className="flex items-center gap-2.5">
                 <img
-                  src={SITE_ASSETS.logo}
+                  src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 120)}
                   alt={data.brand.name}
+                  decoding="async"
                   className="size-9 rounded-full bg-white p-0.5 object-contain"
                 />
                 <div>
@@ -794,7 +797,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             <div className="col-span-2 lg:col-span-1 space-y-3">
               <Link href="/" onClick={handleHomeClick} className="flex items-center gap-3 group">
                 <img
-                  src={SITE_ASSETS.logo}
+                  src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 120)}
                   alt={data.brand.name}
                   loading="lazy"
                   decoding="async"
@@ -945,7 +948,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
         !isFooterVisible && (
         <div className="no-print fixed bottom-20 right-5 z-40 max-w-xs rounded-xl border border-[#0747a6]/25 bg-white p-3 shadow-2xl hidden lg:flex items-center gap-3 animate-fade-up">
           <img
-            src={SITE_ASSETS.gathering1}
+            src={optimizeCloudinaryImageUrl(SITE_ASSETS.gathering1, 160)}
             alt={t.joinCta}
             loading="lazy"
             decoding="async"
