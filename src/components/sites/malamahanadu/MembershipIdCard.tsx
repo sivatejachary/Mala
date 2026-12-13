@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import QRCode from "qrcode";
 import { Printer, RotateCw } from "lucide-react";
 import type { MemberRecord } from "@/types/malamahanadu";
@@ -175,18 +176,22 @@ export function MembershipIdCard({
       <div className="print-only-card w-full max-w-[600px] mx-auto space-y-6">
         <div className={side === "front" ? "block" : "hidden print:block"}>
           <div className="relative overflow-hidden rounded-xl border-2 border-[#0b4fa2] bg-white shadow-xl min-h-[295px] flex flex-col justify-between select-none">
-            <img
+            <Image
               src={optimizeCloudinaryImageUrl(SITE_ASSETS.ashokaChakra, 320)}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 opacity-10"
+              width={224}
+              height={224}
+              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-auto opacity-10"
             />
 
             <div className="relative bg-[#0b4fa2] text-white px-3.5 sm:px-5 pt-2.5 pb-4 flex items-center justify-between gap-2">
               <div className="size-11 sm:size-14 rounded-full bg-white border-2 border-[#ffcb05] overflow-hidden shrink-0 shadow-xs">
-                <img
+                <Image
                   src={optimizeCloudinaryImageUrl(SITE_ASSETS.ambedkar, 160)}
                   alt={locale === "en" ? "Dr. B.R. Ambedkar" : "డా. బి.ఆర్. అంబేద్కర్"}
+                  width={56}
+                  height={56}
                   className="size-full object-cover object-top"
                 />
               </div>
@@ -202,9 +207,11 @@ export function MembershipIdCard({
                 </p>
               </div>
               <div className="size-11 sm:size-14 rounded-full bg-white border-2 border-[#ffcb05] overflow-hidden shrink-0 shadow-xs">
-                <img
+                <Image
                   src={optimizeCloudinaryImageUrl(SITE_ASSETS.pvRao, 160)}
                   alt={locale === "en" ? "P.V. Rao" : "పి.వి. రావు"}
+                  width={56}
+                  height={56}
                   className="size-full object-cover object-top"
                 />
               </div>
@@ -223,9 +230,11 @@ export function MembershipIdCard({
             <div className="relative z-10 flex-1 px-3 sm:px-6 py-2.5 flex items-center gap-2.5 sm:gap-4">
               <div className="flex flex-col items-center gap-1 shrink-0">
                 <div className="w-[72px] h-[88px] sm:w-28 sm:h-32 rounded-md border-2 border-[#0b4fa2] bg-slate-50 overflow-hidden shadow-xs">
-                  <img
+                  <Image
                     src={optimizeCloudinaryImageUrl(member.photoDataUrl || SITE_ASSETS.logo, 240)}
                     alt={member.fullName}
+                    width={112}
+                    height={128}
                     className={
                       member.photoDataUrl
                         ? "size-full object-cover object-top"
@@ -275,9 +284,11 @@ export function MembershipIdCard({
 
             <div className="relative z-10 px-4 sm:px-6 pb-2.5 flex items-end justify-between">
               <div className="flex items-center gap-2">
-                <img
+                <Image
                   src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 160)}
                   alt={locale === "en" ? "Mala Mahanadu Emblem" : "మాల మహానాడు ముద్ర"}
+                  width={44}
+                  height={44}
                   className="size-9 sm:size-11 object-contain"
                 />
                 <span className="text-[9px] sm:text-[10px] font-semibold text-slate-600">
@@ -286,10 +297,12 @@ export function MembershipIdCard({
               </div>
 
               <div className="text-center">
-                <img
+                <Image
                   src={optimizeCloudinaryImageUrl(SITE_ASSETS.signature, 240)}
                   alt={t.signLabel}
-                  className="h-6 sm:h-8 mx-auto object-contain mix-blend-multiply"
+                  width={140}
+                  height={32}
+                  className="h-6 sm:h-8 w-auto mx-auto object-contain mix-blend-multiply"
                 />
                 <p className="text-[9px] sm:text-[11px] font-bold text-[#123a6f] border-t border-slate-400 pt-0.5 px-2">
                   {t.signLabel}
@@ -306,11 +319,13 @@ export function MembershipIdCard({
 
         <div className={side === "back" ? "block" : "hidden print:block print:break-inside-avoid"}>
           <div className="relative overflow-hidden rounded-xl border-2 border-[#0b4fa2] bg-white shadow-xl min-h-[295px] flex flex-col justify-between select-none">
-            <img
+            <Image
               src={optimizeCloudinaryImageUrl(SITE_ASSETS.ashokaChakra, 320)}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 opacity-10"
+              width={224}
+              height={224}
+              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-auto opacity-10"
             />
 
             <div className="bg-[#0b4fa2] text-white px-4 py-2 flex items-center justify-between gap-2">
@@ -371,9 +386,11 @@ export function MembershipIdCard({
 
               <div className="shrink-0 flex flex-col items-center gap-1 rounded-lg border border-[#0b4fa2]/30 bg-white p-2 shadow-xs">
                 {qrDataUrl ? (
-                  <img
+                  <Image
                     src={qrDataUrl}
                     alt={t.scanVerify}
+                    width={112}
+                    height={112}
                     className="size-24 sm:size-28 object-contain"
                   />
                 ) : (

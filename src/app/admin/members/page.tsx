@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Check, Download, Eye, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/sites/malamahanadu/AdminShell";
@@ -478,9 +479,11 @@ export default function AdminMembersPage() {
 
             <div className="p-5 space-y-4 text-xs sm:text-sm">
               <div className="flex items-center gap-4 border-b border-slate-200 pb-4">
-                <img
+                <Image
                   src={viewingMember.photoDataUrl || SITE_ASSETS.logo}
                   alt={viewingMember.fullName}
+                  width={64}
+                  height={80}
                   className={
                     viewingMember.photoDataUrl
                       ? "w-16 h-20 rounded-lg object-cover object-top border border-slate-300 shrink-0"

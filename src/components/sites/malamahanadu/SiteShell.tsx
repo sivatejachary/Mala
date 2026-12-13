@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
@@ -301,10 +302,12 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
           {/* Left Emblem + Title */}
           <Link href="/" onClick={handleHomeClick} className="flex items-center gap-3.5 group">
             <div className="relative size-14 sm:size-20 shrink-0 rounded-full border-2 border-[#0747a6] bg-white p-1 shadow-sm transition-transform group-hover:scale-105">
-              <img
+              <Image
                 src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 160)}
                 alt={data.brand.name}
-                fetchPriority="high"
+                width={80}
+                height={80}
+                preload
                 decoding="async"
                 className="size-full object-contain rounded-full"
               />
@@ -385,9 +388,11 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               onClick={handleHomeClick}
               className="hidden lg:flex items-center gap-2 py-1.5 pr-2 shrink-0 border-r border-[#2463c0]"
             >
-              <img
+              <Image
                 src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 96)}
                 alt={data.brand.name}
+                width={28}
+                height={28}
                 decoding="async"
                 className="size-7 rounded-full bg-white p-0.5 object-contain shrink-0"
               />
@@ -548,9 +553,11 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
           <aside className="relative z-10 w-[86%] max-w-[340px] bg-[#0747a6] text-white h-full overflow-y-auto flex flex-col shadow-2xl">
             <div className="flex items-center justify-between p-4 border-b border-[#2463c0] bg-[#0b4fa2]">
               <Link href="/" onClick={handleHomeClick} className="flex items-center gap-2.5">
-                <img
+                <Image
                   src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 120)}
                   alt={data.brand.name}
+                  width={36}
+                  height={36}
                   decoding="async"
                   className="size-9 rounded-full bg-white p-0.5 object-contain"
                 />
@@ -796,9 +803,11 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             {/* Column 1 */}
             <div className="col-span-2 lg:col-span-1 space-y-3">
               <Link href="/" onClick={handleHomeClick} className="flex items-center gap-3 group">
-                <img
+                <Image
                   src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 120)}
                   alt={data.brand.name}
+                  width={48}
+                  height={48}
                   loading="lazy"
                   decoding="async"
                   className="size-12 rounded-full bg-white p-1 object-contain"
@@ -947,9 +956,11 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
         !toastDismissed &&
         !isFooterVisible && (
         <div className="no-print fixed bottom-20 right-5 z-40 max-w-xs rounded-xl border border-[#0747a6]/25 bg-white p-3 shadow-2xl hidden lg:flex items-center gap-3 animate-fade-up">
-          <img
+          <Image
             src={optimizeCloudinaryImageUrl(SITE_ASSETS.gathering1, 160)}
             alt={t.joinCta}
+            width={48}
+            height={48}
             loading="lazy"
             decoding="async"
             className="size-12 rounded-lg object-cover shrink-0"

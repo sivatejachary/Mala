@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { Mail, MapPin, Phone, Quote, User, UserCheck, X } from "lucide-react";
 import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
@@ -62,9 +63,11 @@ export default function KeyPersonsPage() {
                 <div className="bg-gradient-to-b from-[#e5f0ff] to-white pt-6 pb-4 px-5 flex flex-col items-center text-center border-b border-slate-100">
                   <div className="size-32 rounded-full border-4 border-white ring-4 ring-[#0747a6]/25 overflow-hidden shadow-md bg-slate-100 flex items-center justify-center">
                     {leader.image ? (
-                      <img
+                      <Image
                         src={optimizeCloudinaryImageUrl(leader.image, 400)}
                         alt={leader.name}
+                        width={256}
+                        height={256}
                         loading="lazy"
                         decoding="async"
                         className="size-full object-cover object-top"
@@ -149,9 +152,11 @@ export default function KeyPersonsPage() {
             <div className="p-6 overflow-y-auto space-y-5">
               <div className="flex flex-col sm:flex-row items-center gap-4 pb-4 border-b border-slate-200">
                 {selectedLeader.image ? (
-                  <img
+                  <Image
                     src={optimizeCloudinaryImageUrl(selectedLeader.image, 400)}
                     alt={selectedLeader.name}
+                    width={192}
+                    height={192}
                     decoding="async"
                     className="size-24 rounded-full object-cover object-top border-2 border-[#0747a6]"
                   />

@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import React, { useEffect, useState } from "react";
 import {
   ArrowDown,
@@ -218,9 +220,11 @@ export function NewsArticlesEditor({
             className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs"
           >
             <div className="flex items-start gap-3 min-w-0">
-              <img
+              <Image
                 src={article.image}
                 alt={article.title}
+                width={192}
+                height={128}
                 className="w-24 h-16 rounded-lg object-cover bg-slate-100 shrink-0"
               />
               <div className="min-w-0 space-y-1">
@@ -1312,9 +1316,11 @@ export function BannersAndTickerEditor({
               key={slide.id}
               className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs"
             >
-              <img
+              <Image
                 src={slide.image}
                 alt={slide.title}
+                width={640}
+                height={240}
                 className="w-full h-36 object-cover bg-slate-100"
               />
               <div className="p-3.5 flex items-center justify-between gap-2">
@@ -1698,9 +1704,11 @@ export function LeadersAndDistrictsEditor({
             >
               <div className="flex items-center gap-3 min-w-0">
                 {leader.image ? (
-                  <img
+                  <Image
                     src={leader.image}
                     alt={leader.name}
+                    width={96}
+                    height={96}
                     className="size-12 rounded-full object-cover object-top bg-slate-100 shrink-0"
                   />
                 ) : (

@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import React, { useEffect, useState } from "react";
 import {
   ClipboardList,
@@ -794,9 +796,11 @@ export function AdsEditor({
             >
               <div className="flex items-center gap-3 min-w-0">
                 {ad.imageUrl && (
-                  <img
+                  <Image
                     src={ad.imageUrl}
                     alt={ad.headline}
+                    width={192}
+                    height={112}
                     className="w-24 h-14 rounded-lg object-cover bg-slate-100 shrink-0"
                   />
                 )}

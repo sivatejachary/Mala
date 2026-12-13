@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import {
   Building2,
   CheckCircle2,
@@ -187,9 +188,11 @@ export default function DonationsPage() {
                         <span>{t.upiBadge}</span>
                       </div>
                       {content.bankDetails.upiQrAsset && (
-                        <img
+                        <Image
                           src={optimizeCloudinaryImageUrl(content.bankDetails.upiQrAsset, 400)}
                           alt={locale === "en" ? "Mala Mahanadu UPI QR Code" : "మాల మహానాడు యూపీఐ క్యూఆర్ కోడ్"}
+                          width={400}
+                          height={400}
                           loading="lazy"
                           decoding="async"
                           className="mx-auto w-52 h-52 object-contain rounded-xl border border-slate-200 p-2 bg-white shadow-xs"

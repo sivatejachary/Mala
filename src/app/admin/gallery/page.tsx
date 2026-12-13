@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { Edit3, Plus, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/sites/malamahanadu/AdminShell";
 import { AdminMediaUploader } from "@/components/sites/malamahanadu/AdminMediaUploader";
@@ -210,9 +211,11 @@ export default function AdminGalleryPage() {
                 className="rounded-xl bg-white border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between"
               >
                 <div>
-                  <img
+                  <Image
                     src={item.thumbnail}
                     alt={item.title}
+                    width={480}
+                    height={270}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-44 object-cover bg-slate-100"

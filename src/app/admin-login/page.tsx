@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { KeyRound, Lock, UserCheck } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
@@ -63,9 +64,11 @@ export default function AdminLoginPage() {
       <div className="mx-auto max-w-md px-4 py-12">
         <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-lg">
           <div className="bg-gradient-to-r from-[#1a1f37] to-[#0747a6] text-white p-6 text-center space-y-2">
-            <img
+            <Image
               src={SITE_ASSETS.logo}
               alt={content.brand.shortName}
+              width={64}
+              height={64}
               className="size-16 rounded-full bg-white p-1 mx-auto object-contain"
             />
             <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#ffcb05]">

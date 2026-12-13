@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { Images, Play, Video, X } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
@@ -148,11 +149,12 @@ export default function GalleryPage() {
                 className="group text-left rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:border-[#0747a6] hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="relative h-56 bg-slate-900 overflow-hidden">
-                  <img
+                  <Image
                     src={optimizeCloudinaryImageUrl(item.thumbnail, 560)}
                     alt={item.title}
+                    width={560}
+                    height={360}
                     loading={idx < 6 ? "eager" : "lazy"}
-                    fetchPriority={idx < 3 ? "high" : "auto"}
                     decoding="async"
                     className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
@@ -238,11 +240,13 @@ export default function GalleryPage() {
                     )}
                   </div>
                 ) : (
-                  <img
+                  <Image
                     src={optimizeCloudinaryImageUrl(selectedItem.src, 1400)}
                     alt={selectedItem.title}
+                    width={1400}
+                    height={900}
                     decoding="async"
-                    className="max-h-[70vh] w-auto object-contain"
+                    className="max-h-[70vh] w-auto h-auto max-w-full object-contain"
                   />
                 )}
               </div>

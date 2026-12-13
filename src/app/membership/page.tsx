@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Camera,
@@ -106,7 +107,7 @@ function isValidDobValues(dayStr: string, monthStr: string, yearStr: string): bo
 function compressMemberPhotoFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
+    const img = new window.Image();
     img.onload = () => {
       try {
         const maxW = 540;
@@ -921,9 +922,11 @@ export default function MembershipPage() {
 
                 {photoDataUrl && (
                   <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2.5 max-w-xs">
-                    <img
+                    <Image
                       src={photoDataUrl}
                       alt={locale === "en" ? "Selected member photo" : "ఎంచుకున్న ఫోటో"}
+                      width={48}
+                      height={56}
                       className="w-12 h-14 rounded object-cover object-top border border-slate-300 bg-white shrink-0"
                     />
                     <div className="min-w-0 flex-1">

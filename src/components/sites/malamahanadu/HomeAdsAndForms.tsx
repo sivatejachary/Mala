@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ClipboardList, ExternalLink, Megaphone } from "lucide-react";
 import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
@@ -105,9 +106,11 @@ export function AdBannerFeedSection({
           const cardContent = (
             <div className="group rounded-xl border border-amber-300 bg-gradient-to-r from-[#fffdf6] via-white to-[#e5f0ff]/40 p-3 sm:p-4 shadow-sm hover:border-[#0747a6] hover:shadow-md transition-all flex flex-col sm:flex-row items-center gap-4">
               {ad.imageUrl && (
-                <img
+                <Image
                   src={optimizeCloudinaryImageUrl(ad.imageUrl, 560)}
                   alt={ad.headline}
+                  width={448}
+                  height={224}
                   loading="lazy"
                   decoding="async"
                   className="w-full sm:w-56 h-28 sm:h-24 rounded-lg object-cover bg-slate-100 shrink-0"

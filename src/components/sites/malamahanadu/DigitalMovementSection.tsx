@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -51,9 +52,11 @@ export function DigitalMovementSection() {
 
           <div className="lg:col-span-3 flex lg:flex-col items-center lg:items-end gap-3 lg:text-right">
             <div className="size-20 sm:size-24 rounded-full border-3 border-[#ffcb05] bg-white overflow-hidden shadow-md shrink-0">
-              <img
+              <Image
                 src={optimizeCloudinaryImageUrl(SITE_ASSETS.ranjithKumar, 320)}
                 alt={charter.signedName}
+                width={192}
+                height={192}
                 loading="lazy"
                 decoding="async"
                 className="size-full object-cover object-top"

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { Film, ImageIcon, Loader2, Upload } from "lucide-react";
 import { uploadMediaFile } from "@/lib/malamahanadu-store";
 import type { PortalLocale } from "@/types/malamahanadu";
@@ -97,9 +98,11 @@ export function AdminMediaUploader({
               <Film className="size-6 text-[#ffcb05]" />
             </div>
           ) : (
-            <img
+            <Image
               src={value}
               alt=""
+              width={192}
+              height={128}
               className="w-24 h-16 rounded object-cover bg-slate-200 shrink-0"
             />
           )}

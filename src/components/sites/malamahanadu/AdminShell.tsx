@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -85,9 +86,11 @@ export function AdminShell({
     <div className="min-h-screen flex bg-[#f4f6f9] text-[#1a232c]">
       <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto w-64 flex-col bg-[#1a1f37] text-white shrink-0 border-r border-slate-800">
         <div className="p-5 border-b border-slate-800 flex items-center gap-3">
-          <img
+          <Image
             src={SITE_ASSETS.logo}
             alt={brand.name}
+            width={40}
+            height={40}
             className="size-10 rounded-full bg-white p-0.5 object-contain"
           />
           <div>
