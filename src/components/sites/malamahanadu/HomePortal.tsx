@@ -467,8 +467,8 @@ export function HomePortal() {
           : "తొలి 20లో 0 — జి. చెన్నయ్య & డా. రంజిత్",
       src:
         locale === "en"
-          ? "/sites/malamahanadu/maha-dharna-roster-facts-en.png"
-          : "/sites/malamahanadu/maha-dharna-roster-facts-te.png",
+          ? SITE_ASSETS.posterRosterFactsEn
+          : SITE_ASSETS.posterRosterFactsTe,
     },
     {
       id: "poster-demands",
@@ -483,8 +483,8 @@ export function HomePortal() {
           : "నిరుద్యోగ యువత & విద్యార్థుల డిమాండ్లు",
       src:
         locale === "en"
-          ? "/sites/malamahanadu/maha-dharna-demands-en.png"
-          : "/sites/malamahanadu/maha-dharna-demands-te.png",
+          ? SITE_ASSETS.posterRosterDemandsEn
+          : SITE_ASSETS.posterRosterDemandsTe,
     },
     {
       id: "poster-maha-dharna",

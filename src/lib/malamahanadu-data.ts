@@ -35,40 +35,40 @@ export const SITE_BRAND = {
 } as const;
 
 export const SITE_ASSETS = {
-  favicon: "/sites/malamahanadu/favicon.png",
-  logo: "/sites/malamahanadu/logo.png",
-  ambedkar: "/sites/malamahanadu/ambedkar.png",
-  chennaiah: "/sites/malamahanadu/chennaiah.jpg",
-  venkateswarlu: "/sites/malamahanadu/venkateswarlu.jpg",
-  ranjithKumar: "/sites/malamahanadu/ranjith-kumar.jpg",
-  gathering1: "/sites/malamahanadu/gathering-1.jpg",
-  gathering2: "/sites/malamahanadu/gathering-2.jpg",
-  ashokaChakra: "/sites/malamahanadu/ashoka-chakra.png",
-  signature: "/sites/malamahanadu/signature.jpg",
-  pvRao: "/sites/malamahanadu/pv-rao.jpg",
-  qr: "/sites/malamahanadu/qr.jpg",
-  pillarEducation: "/sites/malamahanadu/pillar-education.jpg",
-  pillarFarmer: "/sites/malamahanadu/pillar-farmer.jpg",
-  pillarWomen: "/sites/malamahanadu/pillar-women.jpg",
-  pillarYouth: "/sites/malamahanadu/pillar-youth.jpg",
-  bannerCampaign1: "/sites/malamahanadu/hero-banner-1.png",
-  bannerFounderTribute: "/sites/malamahanadu/banner-founder-tribute.jpg",
-  heroBanner1: "/sites/malamahanadu/hero-banner-1.png",
-  heroBanner2: "/sites/malamahanadu/hero-banner-2.png",
-  heroBanner3: "/sites/malamahanadu/hero-banner-3.png",
-  heroBanner4: "/sites/malamahanadu/hero-banner-4.png",
-  heroBannerTs: "/sites/malamahanadu/hero-banner-ts.png",
-  heroBannerAp: "/sites/malamahanadu/hero-banner-ap.png",
-  heroBannerMahaDharna: "/sites/malamahanadu/hero-banner-maha-dharna.png",
-  heroBannerRosterCampaignTe: "/sites/malamahanadu/hero-banner-roster-campaign-te.png",
-  heroBannerDemandsCampaignTe: "/sites/malamahanadu/hero-banner-demands-campaign-te.png",
-  posterMahaDharnaTe: "/sites/malamahanadu/maha-dharna-poster-te.png",
-  posterMahaDharnaEn: "/sites/malamahanadu/maha-dharna-poster-en.png",
-  posterRosterFactsTe: "/sites/malamahanadu/maha-dharna-roster-facts-te.png",
-  posterRosterFactsEn: "/sites/malamahanadu/maha-dharna-roster-facts-en.png",
-  posterRosterDemandsTe: "/sites/malamahanadu/maha-dharna-demands-te.png",
-  posterRosterDemandsEn: "/sites/malamahanadu/maha-dharna-demands-en.png",
-  chennaiahRanjithRoster: "/sites/malamahanadu/media/chennaiah-ranjith-roster-call.jpg",
+  favicon: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162550/malamahanadu/site-assets/favicon.png",
+  logo: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162594/malamahanadu/site-assets/logo.png",
+  ambedkar: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162545/malamahanadu/site-assets/ambedkar.png",
+  chennaiah: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162549/malamahanadu/site-assets/chennaiah.jpg",
+  venkateswarlu: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162741/malamahanadu/site-assets/venkateswarlu.jpg",
+  ranjithKumar: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162739/malamahanadu/site-assets/ranjith-kumar.jpg",
+  gathering1: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162551/malamahanadu/site-assets/gathering-1.jpg",
+  gathering2: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162552/malamahanadu/site-assets/gathering-2.jpg",
+  ashokaChakra: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162546/malamahanadu/site-assets/ashoka-chakra.png",
+  signature: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162740/malamahanadu/site-assets/signature.jpg",
+  pvRao: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162738/malamahanadu/site-assets/pv-rao.jpg",
+  qr: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162738/malamahanadu/site-assets/qr.jpg",
+  pillarEducation: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162733/malamahanadu/site-assets/pillar-education.jpg",
+  pillarFarmer: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162734/malamahanadu/site-assets/pillar-farmer.jpg",
+  pillarWomen: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162736/malamahanadu/site-assets/pillar-women.jpg",
+  pillarYouth: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162737/malamahanadu/site-assets/pillar-youth.jpg",
+  bannerCampaign1: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162555/malamahanadu/site-assets/hero-banner-1.png",
+  bannerFounderTribute: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162548/malamahanadu/site-assets/banner-founder-tribute.jpg",
+  heroBanner1: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162555/malamahanadu/site-assets/hero-banner-1.png",
+  heroBanner2: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162556/malamahanadu/site-assets/hero-banner-2.png",
+  heroBanner3: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162557/malamahanadu/site-assets/hero-banner-3.png",
+  heroBanner4: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162559/malamahanadu/site-assets/hero-banner-4.png",
+  heroBannerTs: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162593/malamahanadu/site-assets/hero-banner-ts.png",
+  heroBannerAp: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162559/malamahanadu/site-assets/hero-banner-ap.png",
+  heroBannerMahaDharna: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162591/malamahanadu/site-assets/hero-banner-maha-dharna.png",
+  heroBannerRosterCampaignTe: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162592/malamahanadu/site-assets/hero-banner-roster-campaign-te.png",
+  heroBannerDemandsCampaignTe: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162561/malamahanadu/site-assets/hero-banner-demands-campaign-te.png",
+  posterMahaDharnaTe: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162698/malamahanadu/site-assets/maha-dharna-poster-te.png",
+  posterMahaDharnaEn: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162695/malamahanadu/site-assets/maha-dharna-poster-en.png",
+  posterRosterFactsTe: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162704/malamahanadu/site-assets/maha-dharna-roster-facts-te.png",
+  posterRosterFactsEn: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162701/malamahanadu/site-assets/maha-dharna-roster-facts-en.png",
+  posterRosterDemandsTe: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162693/malamahanadu/site-assets/maha-dharna-demands-te.png",
+  posterRosterDemandsEn: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162691/malamahanadu/site-assets/maha-dharna-demands-en.png",
+  chennaiahRanjithRoster: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162707/malamahanadu/site-assets/media/chennaiah-ranjith-roster-call.jpg",
 } as const;
 
 export const CONTACT_INFO = {
@@ -358,7 +358,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "మహాసభ ప్రకటన",
     categoryColor: "red",
     date: "డిసెంబర్ 1, 2024",
-    image: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162728/malamahanadu/site-assets/media/simha-garjana-poster-tankbund.jpg",
     excerpt:
       "సికింద్రాబాద్ పరేడ్ గ్రౌండ్‌లో జరగబోయే సభ సందర్భంగా ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం వద్ద జి. చెన్నయ్య గారి చేతుల మీదుగా పోస్టర్ ఆవిష్కరణ.",
     body: [
@@ -377,7 +377,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "ఉద్యోగ సంఘాలు",
     categoryColor: "blue",
     date: "డిసెంబర్ 2024",
-    image: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162713/malamahanadu/site-assets/media/jntuh-staff-felicitation.jpg",
     excerpt:
       "జేఎన్‌టీయూహెచ్‌లోని ఎస్సీ మాల ఉద్యోగుల సమస్యలను తెలుసుకుని పరిష్కారానికి హామీ ఇచ్చిన జి. చెన్నయ్య & రాష్ట్ర ప్రధాన కార్యదర్శి మంద రంజిత్ కుమార్.",
     body: [
@@ -396,7 +396,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "రాజ్యాంగ రక్షణ",
     categoryColor: "red",
     date: "డిసెంబర్ 2024",
-    image: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162724/malamahanadu/site-assets/media/ranabheri-stage-turban.jpg",
     excerpt:
       "ఆదిలాబాద్ మాల సంక్షేమభవన్‌లో కొప్పుల రమేష్ అధ్యక్షతన ఉమ్మడి జిల్లా మాల సంఘాల విస్తృత సమావేశం — రాజ్యాంగ పరిరక్షణకు ఐక్యతా పిలుపు.",
     body: [
@@ -415,7 +415,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "డిజిటల్ ఉద్యమం",
     categoryColor: "blue",
     date: "డిసెంబర్ 11, 2026",
-    image: "/sites/malamahanadu/media/press-media-ranjith.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162719/malamahanadu/site-assets/media/press-media-ranjith.jpg",
     excerpt:
       "మన జాతి డేటా ఎవరో ఇస్తారు అని ఎదురు చూడకుండా, మన డేటాను మనమే ప్రామాణికంగా, నిజాయితీగా, వ్యవస్థబద్ధంగా సేకరించేందుకు ప్రతి గ్రామానికి ప్రత్యక్ష డిజిటల్ వేదిక.",
     body: [
@@ -434,7 +434,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "3 నెలల లక్ష్యం",
     categoryColor: "gold",
     date: "డిసెంబర్ 11, 2026",
-    image: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162730/malamahanadu/site-assets/media/telangana-executive-meet.jpg",
     excerpt:
       "గ్రామాల వారీగా ప్రణాళిక, స్థానిక ప్రతినిధుల సమన్వయం & కేంద్ర స్థాయి డిజిటల్ మానిటరింగ్‌తో మన జాతి చరిత్రలో తొలిసారి సంపూర్ణ డేటా రిజిస్ట్రేషన్.",
     body: [
@@ -452,7 +452,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "24/7 సపోర్ట్",
     categoryColor: "red",
     date: "డిసెంబర్ 11, 2026",
-    image: "/sites/malamahanadu/media/community-roundtable.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162709/malamahanadu/site-assets/media/community-roundtable.jpg",
     excerpt:
       "రోజూ 24 గంటలు అందుబాటులో ఉండే ప్రత్యేక బృందం — సభ్యుల సమస్యల నమోదు, స్పష్టమైన మార్గదర్శనం, అవసరమైతే డాక్యుమెంట్స్‌ను ప్రత్యక్షంగా సేకరించి ముగింపు వరకు ఫాలో-అప్.",
     body: [
@@ -470,7 +470,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "అభివృద్ధి & విద్య",
     categoryColor: "green",
     date: "డిసెంబర్ 11, 2026",
-    image: "/sites/malamahanadu/media/community-certificate-honour.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162708/malamahanadu/site-assets/media/community-certificate-honour.jpg",
     excerpt:
       "రిజిస్ట్రేషన్ అయిన ప్రతి కుటుంబానికి ఆర్థిక భద్రత & అత్యవసర రక్షణగా ఉచిత ఇన్సూరెన్స్ లక్ష్యం, విద్యార్థులకు స్కాలర్‌షిప్ & కెరీర్ మార్గదర్శనం.",
     body: [
@@ -488,7 +488,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "ఆంధ్రప్రదేశ్",
     categoryColor: "green",
     date: "డిసెంబర్ 2026",
-    image: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162711/malamahanadu/site-assets/media/crane-garland-welcome.jpg",
     excerpt:
       "ఆంధ్రప్రదేశ్‌లోని అన్ని జిల్లాలలో కుటుంబ రిజిస్ట్రేషన్, విద్యార్థుల విదేశీ విద్యాధివెన సహాయం మరియు SC కార్పొరేషన్ రుణాల మార్గదర్శకత్వం.",
     body: [
@@ -1209,8 +1209,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     title:
       "రోస్టర్ పాయింట్ల అన్యాయంపై ప్రచార పోస్టర్ (జి. చెన్నయ్య & డా. రంజిత్ కుమార్) — మొదటి 20లో గ్రూప్–IIIకి 0 అవకాశాలు!",
     category: "సభలు",
-    thumbnail: "/sites/malamahanadu/hero-banner-roster-campaign-te.png",
-    src: "/sites/malamahanadu/maha-dharna-roster-facts-te.png",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162592/malamahanadu/site-assets/hero-banner-roster-campaign-te.png",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162704/malamahanadu/site-assets/maha-dharna-roster-facts-te.png",
     date: "డిసెంబర్ 27, 2026 | ఆదివారం",
     description:
       "7వ పాయింట్ గ్రూప్–I, 2 & 16 గ్రూప్–II, 22వ పాయింట్ గ్రూప్–III — మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు కేటాయించాలని డిమాండ్ చేస్తూ ఇందిరా పార్క్ మహా ధర్నా ప్రచార పోస్టర్.",
@@ -1222,8 +1222,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     title:
       "మాలల మహా ధర్నా 4 సమస్యలు & 5 ప్రధాన డిమాండ్ల పోస్టర్ — డిసెంబర్ 27, 2026 | ఇందిరా పార్క్, హైదరాబాద్",
     category: "సభలు",
-    thumbnail: "/sites/malamahanadu/hero-banner-demands-campaign-te.png",
-    src: "/sites/malamahanadu/maha-dharna-demands-te.png",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162561/malamahanadu/site-assets/hero-banner-demands-campaign-te.png",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162693/malamahanadu/site-assets/maha-dharna-demands-te.png",
     date: "డిసెంబర్ 27, 2026 | ఆదివారం",
     description:
       "మా హక్కులు అడుగుతున్నాం… అన్యాయం వద్దంటున్నాం! విద్యార్థుల భవిష్యత్తు & నిరుద్యోగ యువత ఉద్యోగాల కోసం 5 ప్రధాన డిమాండ్లు.",
@@ -1235,8 +1235,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     title:
       "మాలల మహా ధర్నా ప్రచార చిత్రం — జి. చెన్నయ్య & డా. మంద రంజిత్ కుమార్ పిలుపు",
     category: "నాయకత్వం",
-    thumbnail: "/sites/malamahanadu/media/chennaiah-ranjith-roster-call.jpg",
-    src: "/sites/malamahanadu/media/chennaiah-ranjith-roster-call.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162707/malamahanadu/site-assets/media/chennaiah-ranjith-roster-call.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162707/malamahanadu/site-assets/media/chennaiah-ranjith-roster-call.jpg",
     date: "డిసెంబర్ 2026",
     description:
       "మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు కేటాయించాలని, డిసెంబర్ 27న ఇందిరా పార్క్ వద్దకు తరలిరావాలని పిలుపునిస్తున్న జాతీయ అధ్యక్షులు జి. చెన్నయ్య & రాష్ట్ర ప్రధాన కార్యదర్శి డా. రంజిత్ కుమార్ మంద.",
@@ -1248,8 +1248,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     title:
       "మహా ధర్నా అధికారిక పోస్టర్ (27 డిసెంబర్ 2026 • ఇందిరా పార్క్, హైదరాబాద్) — మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు!",
     category: "సభలు",
-    thumbnail: "/sites/malamahanadu/hero-banner-maha-dharna.png",
-    src: "/sites/malamahanadu/maha-dharna-poster-te.png",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162591/malamahanadu/site-assets/hero-banner-maha-dharna.png",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162698/malamahanadu/site-assets/maha-dharna-poster-te.png",
     date: "27 డిసెంబర్ 2026 | ఆదివారం",
     description:
       "మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో జరిగిన అన్యాయాన్ని సరిదిద్దాలి! మా హక్కులు – మా వాటా – మా ఆత్మగౌరవం!",
@@ -1260,8 +1260,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "video",
     title: "మాల మహానాడు మహాసభ & సింహ గర్జన ప్రత్యక్ష దృశ్య ప్రసారం (HD వీడియో)",
     category: "వీడియోలు",
-    thumbnail: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
-    src: "/sites/malamahanadu/videos/mala-mahanadu-rally.mp4",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162724/malamahanadu/site-assets/media/ranabheri-stage-turban.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/video/upload/f_auto,q_auto/v1797162768/malamahanadu/site-assets/videos/mala-mahanadu-rally.mp4",
     date: "డిసెంబర్ 2024",
     description:
       "హైదరాబాద్ మహాసభ వేదికపై జాతీయ అధ్యక్షులు జి. చెన్నయ్య ప్రసంగం మరియు వేలాదిగా తరలివచ్చిన సమాజ శ్రేణుల ప్రత్యక్ష వీడియో.",
@@ -1272,8 +1272,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం వద్ద “మాలల సింహ గర్జన” పోస్టర్ ఆవిష్కరణ",
     category: "సభలు",
-    thumbnail: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
-    src: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162728/malamahanadu/site-assets/media/simha-garjana-poster-tankbund.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162728/malamahanadu/site-assets/media/simha-garjana-poster-tankbund.jpg",
     date: "డిసెంబర్ 1, 2024",
     description:
       "జి. చెన్నయ్య గారి చేతుల మీదుగా డా. రంజిత్ కుమార్ మంద, చేరుకు రాంచందర్, పవన్, మహేష్, రాజు రవి సమక్షంలో పోస్టర్ విడుదల.",
@@ -1284,8 +1284,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "జేఎన్‌టీయూహెచ్ వేదికపై జి. చెన్నయ్య, బూరుగుల వెంకటేశ్వర్లు & డా. రంజిత్ కుమార్ మంద సన్మానం",
     category: "కార్యక్రమాలు",
-    thumbnail: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
-    src: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162713/malamahanadu/site-assets/media/jntuh-staff-felicitation.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162713/malamahanadu/site-assets/media/jntuh-staff-felicitation.jpg",
     date: "డిసెంబర్ 2024",
     description:
       "JNTUH వేదికపై జాతీయ అధ్యక్షులు జి. చెన్నయ్య, రాష్ట్ర అధ్యక్షులు బూరుగుల వెంకటేశ్వర్లు మరియు రాష్ట్ర ప్రధాన కార్యదర్శి డా. రంజిత్ కుమార్ మంద గార్లకు ఉద్యోగ సంఘాల ఘన సన్మానం.",
@@ -1296,8 +1296,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "ఎమ్మెల్యే డా. జి. వివేక్ వెంకటస్వామి గారిని శాలువా & బొకేతో సత్కరిస్తున్న జి. చెన్నయ్య & బూరుగుల వెంకటేశ్వర్లు",
     category: "నాయకత్వం",
-    thumbnail: "/sites/malamahanadu/media/vivek-venkataswamy-felicitation.jpg",
-    src: "/sites/malamahanadu/media/vivek-venkataswamy-felicitation.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162732/malamahanadu/site-assets/media/vivek-venkataswamy-felicitation.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162732/malamahanadu/site-assets/media/vivek-venkataswamy-felicitation.jpg",
     date: "డిసెంబర్ 2024",
     description:
       "చెన్నూరు శాసనసభ్యులు డా. గడ్డం వివేక్ వెంకటస్వామి గారిని శాలువా మరియు పూలబొకేతో ఘనంగా సత్కరించిన మాల మహానాడు నాయకులు.",
@@ -1308,8 +1308,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "మహాసభ వేదికపై సంప్రదాయ తలపాగాతో జి. చెన్నయ్య గారి ఆవేశపూరిత ప్రసంగం",
     category: "నాయకత్వం",
-    thumbnail: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
-    src: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162724/malamahanadu/site-assets/media/ranabheri-stage-turban.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162724/malamahanadu/site-assets/media/ranabheri-stage-turban.jpg",
     date: "డిసెంబర్ 2024",
     description:
       "మాలల ఐక్యత, రాజ్యాంగ పరిరక్షణ మరియు ఆత్మగౌరవ పోరాటంపై జాతీయ అధ్యక్షులు జి. చెన్నయ్య గారి ప్రసంగం.",
@@ -1320,8 +1320,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "డా. బి.ఆర్. అంబేద్కర్ విగ్రహానికి పూలమాల వేసి నివాళులర్పిస్తున్న నాయకులు",
     category: "నాయకత్వం",
-    thumbnail: "/sites/malamahanadu/media/ambedkar-garland-tribute.jpg",
-    src: "/sites/malamahanadu/media/ambedkar-garland-tribute.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162706/malamahanadu/site-assets/media/ambedkar-garland-tribute.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162706/malamahanadu/site-assets/media/ambedkar-garland-tribute.jpg",
     date: "డిసెంబర్ 2024",
     description:
       "ట్యాంక్ బండ్ వద్ద బాబాసాహెబ్ విగ్రహానికి పూలమాల నివాళి.",
@@ -1332,8 +1332,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "హైదరాబాద్ ప్రెస్ క్లబ్‌లో మీడియా సమావేశం & పోస్టర్ ఆవిష్కరణ",
     category: "కార్యక్రమాలు",
-    thumbnail: "/sites/malamahanadu/media/press-club-poster-release.jpg",
-    src: "/sites/malamahanadu/media/press-club-poster-release.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162716/malamahanadu/site-assets/media/press-club-poster-release.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162716/malamahanadu/site-assets/media/press-club-poster-release.jpg",
     date: "నవంబర్ 2024",
     description:
       "సమాజ హక్కులు మరియు మహాసభ సన్నాహకాలపై జి. చెన్నయ్య గారి ప్రెస్ మీట్.",
@@ -1344,8 +1344,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "మాలల రణభేరి వేదికపై రాష్ట్ర ప్రధాన కార్యదర్శి డా. మంద రంజిత్ కుమార్ ప్రసంగం",
     category: "నాయకత్వం",
-    thumbnail: "/sites/malamahanadu/media/ranabheri-ranjith-speech.jpg",
-    src: "/sites/malamahanadu/media/ranabheri-ranjith-speech.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162723/malamahanadu/site-assets/media/ranabheri-ranjith-speech.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162723/malamahanadu/site-assets/media/ranabheri-ranjith-speech.jpg",
     date: "డిసెంబర్ 2024",
     description:
       "విద్యార్థులు, యువత మరియు గ్రామ స్థాయి డిజిటల్ డేటా సమీకరణపై డా. రంజిత్ కుమార్ ప్రసంగం.",
@@ -1356,8 +1356,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "సికింద్రాబాద్ మహాసభ — విశాలమైన సభా వేదిక & జనసందోహం",
     category: "సభలు",
-    thumbnail: "/sites/malamahanadu/media/ranabheri-public-stage.jpg",
-    src: "/sites/malamahanadu/media/ranabheri-public-stage.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162721/malamahanadu/site-assets/media/ranabheri-public-stage.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162721/malamahanadu/site-assets/media/ranabheri-public-stage.jpg",
     date: "డిసెంబర్ 2024",
     description:
       "రాష్ట్రం నలుమూలల నుండి తరలివచ్చిన ప్రజలతో కిక్కిరిసిన సభా ప్రాంగణం.",
@@ -1368,8 +1368,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "ట్యాంక్ బండ్ అంబేద్కర్ విగ్రహం వద్ద నాయకుల సమగ్ర బృంద చిత్రం",
     category: "సభలు",
-    thumbnail: "/sites/malamahanadu/media/simha-garjana-statue-group.jpg",
-    src: "/sites/malamahanadu/media/simha-garjana-statue-group.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162729/malamahanadu/site-assets/media/simha-garjana-statue-group.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162729/malamahanadu/site-assets/media/simha-garjana-statue-group.jpg",
     date: "డిసెంబర్ 1, 2024",
     description:
       "సింహ గర్జన పోస్టర్ ఆవిష్కరణ కార్యక్రమంలో పాల్గొన్న రాష్ట్ర, జిల్లా కమిటీ సభ్యులు.",
@@ -1380,8 +1380,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "తెలంగాణ రాష్ట్ర కార్యవర్గ & జిల్లాల సమన్వయ సమావేశం",
     category: "కార్యక్రమాలు",
-    thumbnail: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
-    src: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162730/malamahanadu/site-assets/media/telangana-executive-meet.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162730/malamahanadu/site-assets/media/telangana-executive-meet.jpg",
     date: "నవంబర్ 2024",
     description:
       "33 జిల్లాల అధ్యక్షులు మరియు రాష్ట్ర కార్యవర్గ సభ్యులతో వ్యూహ రచన సమావేశం.",
@@ -1392,8 +1392,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "గ్రామ, మండల స్థాయిలో కార్యకర్తల ఘనస్వాగతం & ర్యాలీ",
     category: "సభలు",
-    thumbnail: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
-    src: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162711/malamahanadu/site-assets/media/crane-garland-welcome.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162711/malamahanadu/site-assets/media/crane-garland-welcome.jpg",
     date: "డిసెంబర్ 2024",
     description:
       "తెలుగు రాష్ట్రాలలో మాల మహానాడు పర్యటనల సందర్భంగా భారీ గజమాల స్వాగతం.",
@@ -1404,8 +1404,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "యువజన విభాగం బైక్ ర్యాలీ & జై భీమ్ నినాదాలు",
     category: "సభలు",
-    thumbnail: "/sites/malamahanadu/media/youth-bike-rally.jpg",
-    src: "/sites/malamahanadu/media/youth-bike-rally.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162732/malamahanadu/site-assets/media/youth-bike-rally.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162732/malamahanadu/site-assets/media/youth-bike-rally.jpg",
     date: "డిసెంబర్ 2024",
     description:
       "నీలి జెండాలతో యువత నిర్వహించిన ఉత్సాహభరిత బైక్ ర్యాలీ.",
@@ -1416,8 +1416,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "భారత రాజ్యాంగ ప్రతికి & బాబాసాహెబ్ విగ్రహానికి ఘన నివాళి",
     category: "కార్యక్రమాలు",
-    thumbnail: "/sites/malamahanadu/media/constitution-book-tribute.jpg",
-    src: "/sites/malamahanadu/media/constitution-book-tribute.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162710/malamahanadu/site-assets/media/constitution-book-tribute.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162710/malamahanadu/site-assets/media/constitution-book-tribute.jpg",
     date: "నవంబర్ 26, 2024",
     description:
       "రాజ్యాంగ దినోత్సవ వేడుకల్లో రాజ్యాంగ విలువల పరిరక్షణ ప్రతిజ్ఞ.",
@@ -1428,8 +1428,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "సోమాజిగూడ ప్రెస్ క్లబ్ — జి. చెన్నయ్య గారి పత్రికా ప్రకటన",
     category: "నాయకత్వం",
-    thumbnail: "/sites/malamahanadu/media/press-club-chennaiah-speech.jpg",
-    src: "/sites/malamahanadu/media/press-club-chennaiah-speech.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162714/malamahanadu/site-assets/media/press-club-chennaiah-speech.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162714/malamahanadu/site-assets/media/press-club-chennaiah-speech.jpg",
     date: "నవంబర్ 2024",
     description:
       "ఎస్సీ రిజర్వేషన్ల అంశంపై మీడియా ప్రతినిధులకు సమగ్ర వివరణ.",
@@ -1440,8 +1440,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "సమాజ డిమాండ్లతో నాయకుల సమష్టి పోస్టర్ ప్రదర్శన",
     category: "కార్యక్రమాలు",
-    thumbnail: "/sites/malamahanadu/media/press-club-team-posters.jpg",
-    src: "/sites/malamahanadu/media/press-club-team-posters.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162718/malamahanadu/site-assets/media/press-club-team-posters.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162718/malamahanadu/site-assets/media/press-club-team-posters.jpg",
     date: "నవంబర్ 2024",
     description:
       "హక్కుల సాధన కోసం సంఘటిత స్వరం వినిపించిన కమిటీ సభ్యులు.",
@@ -1452,8 +1452,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "నియామక పత్రాలు & సేవా ప్రశంసా పత్రాల ప్రదానోత్సవం",
     category: "కార్యక్రమాలు",
-    thumbnail: "/sites/malamahanadu/media/community-certificate-honour.jpg",
-    src: "/sites/malamahanadu/media/community-certificate-honour.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162708/malamahanadu/site-assets/media/community-certificate-honour.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162708/malamahanadu/site-assets/media/community-certificate-honour.jpg",
     date: "డిసెంబర్ 2024",
     description:
       "నూతన కార్యవర్గ సభ్యులకు నియామక పత్రాల అందజేత.",
@@ -1464,8 +1464,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     type: "image",
     title: "ప్రజా సమస్యల సమీక్ష & న్యాయ సహాయ విభాగ రౌండ్‌టేబుల్ సమావేశం",
     category: "కార్యక్రమాలు",
-    thumbnail: "/sites/malamahanadu/media/community-roundtable.jpg",
-    src: "/sites/malamahanadu/media/community-roundtable.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162709/malamahanadu/site-assets/media/community-roundtable.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162709/malamahanadu/site-assets/media/community-roundtable.jpg",
     date: "డిసెంబర్ 2024",
     description:
       "విద్య, ఉద్యోగ, రైతు సమస్యల పరిష్కారంపై విస్తృత చర్చ.",

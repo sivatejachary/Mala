@@ -6,6 +6,7 @@ import {
   Poppins,
 } from "next/font/google";
 import { SeoStructuredData } from "@/components/sites/malamahanadu/SeoStructuredData";
+import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import {
   CORE_SEO_KEYWORDS,
   getGoogleVerificationToken,
@@ -71,7 +72,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/sites/malamahanadu/hero-banner-1.png",
+        url: SITE_ASSETS.heroBanner1,
         width: 1200,
         height: 630,
         alt: "మాల మహానాడు — Mala Mahanadu Official Banner",
@@ -83,7 +84,7 @@ export const metadata: Metadata = {
     title: "మాల మహానాడు — Mala Mahanadu Official Portal",
     description:
       "Rising With Dignity, Leading With Strength — Digital Membership, Application Tracker & Community Knowledge Centre across Telangana & Andhra Pradesh.",
-    images: ["/sites/malamahanadu/hero-banner-1.png"],
+    images: [SITE_ASSETS.heroBanner1],
   },
   robots: {
     index: true,
@@ -102,14 +103,14 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/sites/malamahanadu/favicon.png",
+        url: SITE_ASSETS.favicon,
         type: "image/png",
         sizes: "192x192",
       },
       { url: "/favicon.ico", sizes: "any" },
     ],
-    shortcut: "/sites/malamahanadu/favicon.png",
-    apple: "/sites/malamahanadu/favicon.png",
+    shortcut: SITE_ASSETS.favicon,
+    apple: SITE_ASSETS.favicon,
   },
 };
 

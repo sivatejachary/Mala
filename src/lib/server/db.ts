@@ -1,11 +1,40 @@
 import { Pool, type PoolClient } from "pg";
 import {
+  AD_BANNERS,
+  CORE_ACTIVITIES,
+  DIGITAL_MOVEMENT_CHARTER,
+  DISTRICT_PRESIDENTS,
+  GOOGLE_FORMS,
+  GOVERNMENT_SCHEMES,
+  HERO_SLIDES,
   INITIAL_GALLERY_ITEMS,
   INITIAL_POLL,
+  KEY_LEADERS,
+  KNOWLEDGE_CENTRE_ARTICLES,
+  NEWS_ARTICLES,
+  REGIONAL_INITIATIVES,
   SEED_COMPLAINTS,
   SEED_DONATIONS,
   SEED_MEMBERS,
+  SITE_ASSETS,
+  TICKER_HEADLINES,
+  VISION_MISSION,
 } from "@/lib/malamahanadu-data";
+import {
+  AD_BANNERS_EN,
+  CORE_ACTIVITIES_EN,
+  DIGITAL_MOVEMENT_CHARTER_EN,
+  DISTRICT_PRESIDENTS_EN,
+  GOOGLE_FORMS_EN,
+  GOVERNMENT_SCHEMES_EN,
+  HERO_SLIDES_EN,
+  KEY_LEADERS_EN,
+  KNOWLEDGE_CENTRE_ARTICLES_EN,
+  NEWS_ARTICLES_EN,
+  REGIONAL_INITIATIVES_EN,
+  TICKER_HEADLINES_EN,
+  VISION_MISSION_EN,
+} from "@/lib/malamahanadu-data-en";
 
 declare global {
   var __mmPgPool: Pool | undefined;
@@ -427,6 +456,141 @@ async function seedDatabase(client: PoolClient): Promise<void> {
       `INSERT INTO site_metrics (key, value) VALUES ('visitor_count', 1)
        ON CONFLICT (key) DO NOTHING`,
     );
+
+    const cloudinarySyncCheck = await client.query<{ value: string }>(
+      `SELECT value::text FROM site_metrics WHERE key = 'cloudinary_assets_and_text_v1'`,
+    );
+
+    if (cloudinarySyncCheck.rowCount === 0) {
+      const legacyUrlPairs = new Map<string, string>();
+      const registerUrl = (cdnUrl: string) => {
+        if (typeof cdnUrl !== "string" || !cdnUrl.includes("/malamahanadu/site-assets/")) {
+          return;
+        }
+        const suffix = cdnUrl.split("/malamahanadu/site-assets/")[1]?.split("?")[0];
+        if (suffix) {
+          legacyUrlPairs.set(`/sites/malamahanadu/${suffix}`, cdnUrl);
+        }
+      };
+
+      for (const cdnUrl of Object.values(SITE_ASSETS)) {
+        registerUrl(cdnUrl);
+      }
+      for (const item of INITIAL_GALLERY_ITEMS) {
+        registerUrl(item.src);
+        registerUrl(item.thumbnail);
+      }
+      for (const slide of HERO_SLIDES_EN) {
+        registerUrl(slide.image);
+      }
+      for (const item of NEWS_ARTICLES_EN) {
+        registerUrl(item.image);
+        if (item.posterImage) registerUrl(item.posterImage);
+      }
+
+      const replaceLegacyPaths = (raw: string): string => {
+        let next = raw;
+        for (const [legacyPath, cdnUrl] of legacyUrlPairs) {
+          if (next.includes(legacyPath)) {
+            next = next.split(legacyPath).join(cdnUrl);
+          }
+        }
+        return next;
+      };
+
+      const galleryRows = await client.query<{
+        id: string;
+        src: string;
+        thumbnail: string;
+      }>("SELECT id, src, thumbnail FROM gallery_items");
+      for (const row of galleryRows.rows) {
+        const nextSrc = replaceLegacyPaths(row.src);
+        const nextThumb = replaceLegacyPaths(row.thumbnail);
+        if (nextSrc !== row.src || nextThumb !== row.thumbnail) {
+          await client.query(
+            "UPDATE gallery_items SET src = $1, thumbnail = $2 WHERE id = $3",
+            [nextSrc, nextThumb, row.id],
+          );
+        }
+      }
+
+      const memberRows = await client.query<{
+        id: string;
+        photo_data_url: string;
+      }>("SELECT id, photo_data_url FROM members WHERE photo_data_url LIKE '/sites/%'");
+      for (const row of memberRows.rows) {
+        const nextPhoto = replaceLegacyPaths(row.photo_data_url);
+        if (nextPhoto !== row.photo_data_url) {
+          await client.query(
+            "UPDATE members SET photo_data_url = $1 WHERE id = $2",
+            [nextPhoto, row.id],
+          );
+        }
+      }
+
+      const contentRows = await client.query<{
+        locale: string;
+        section: string;
+        payload_json: string;
+      }>("SELECT locale, section, payload_json FROM site_content");
+      for (const row of contentRows.rows) {
+        const nextJson = replaceLegacyPaths(row.payload_json);
+        if (nextJson !== row.payload_json) {
+          await client.query(
+            "UPDATE site_content SET payload_json = $1 WHERE locale = $2 AND section = $3",
+            [nextJson, row.locale, row.section],
+          );
+        }
+      }
+
+      const nowIso = new Date().toISOString();
+      const seedSections: Array<{
+        locale: "te" | "en";
+        section: string;
+        payload: unknown;
+      }> = [
+        { locale: "te", section: "tickerHeadlines", payload: TICKER_HEADLINES },
+        { locale: "te", section: "heroSlides", payload: HERO_SLIDES },
+        { locale: "te", section: "newsArticles", payload: NEWS_ARTICLES },
+        { locale: "te", section: "keyLeaders", payload: KEY_LEADERS },
+        { locale: "te", section: "districtPresidents", payload: DISTRICT_PRESIDENTS },
+        { locale: "te", section: "visionMission", payload: VISION_MISSION },
+        { locale: "te", section: "digitalMovement", payload: DIGITAL_MOVEMENT_CHARTER },
+        { locale: "te", section: "coreActivities", payload: CORE_ACTIVITIES },
+        { locale: "te", section: "knowledgeCentre", payload: KNOWLEDGE_CENTRE_ARTICLES },
+        { locale: "te", section: "governmentSchemes", payload: GOVERNMENT_SCHEMES },
+        { locale: "te", section: "regionalInitiatives", payload: REGIONAL_INITIATIVES },
+        { locale: "te", section: "googleForms", payload: GOOGLE_FORMS },
+        { locale: "te", section: "ads", payload: AD_BANNERS },
+        { locale: "en", section: "tickerHeadlines", payload: TICKER_HEADLINES_EN },
+        { locale: "en", section: "heroSlides", payload: HERO_SLIDES_EN },
+        { locale: "en", section: "newsArticles", payload: NEWS_ARTICLES_EN },
+        { locale: "en", section: "keyLeaders", payload: KEY_LEADERS_EN },
+        { locale: "en", section: "districtPresidents", payload: DISTRICT_PRESIDENTS_EN },
+        { locale: "en", section: "visionMission", payload: VISION_MISSION_EN },
+        { locale: "en", section: "digitalMovement", payload: DIGITAL_MOVEMENT_CHARTER_EN },
+        { locale: "en", section: "coreActivities", payload: CORE_ACTIVITIES_EN },
+        { locale: "en", section: "knowledgeCentre", payload: KNOWLEDGE_CENTRE_ARTICLES_EN },
+        { locale: "en", section: "governmentSchemes", payload: GOVERNMENT_SCHEMES_EN },
+        { locale: "en", section: "regionalInitiatives", payload: REGIONAL_INITIATIVES_EN },
+        { locale: "en", section: "googleForms", payload: GOOGLE_FORMS_EN },
+        { locale: "en", section: "ads", payload: AD_BANNERS_EN },
+      ];
+
+      for (const entry of seedSections) {
+        await client.query(
+          `INSERT INTO site_content (locale, section, payload_json, updated_at)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (locale, section) DO NOTHING`,
+          [entry.locale, entry.section, JSON.stringify(entry.payload), nowIso],
+        );
+      }
+
+      await client.query(
+        `INSERT INTO site_metrics (key, value) VALUES ('cloudinary_assets_and_text_v1', 1)
+         ON CONFLICT (key) DO UPDATE SET value = 1`,
+      );
+    }
 
     await client.query("COMMIT");
   } catch (err) {

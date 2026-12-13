@@ -93,30 +93,42 @@ function configureCloudinaryClient(): ParsedCloudinaryConfig {
   return cfg;
 }
 
+function stripAnalyticsParam(rawUrl: string): string {
+  const parsed = new URL(rawUrl);
+  parsed.searchParams.delete("_a");
+  return parsed.toString();
+}
+
 export function buildOptimizedAssetUrl(result: UploadApiResponse): string {
   const format = result.format?.trim();
   if (result.resource_type === "video") {
-    return cloudinary.url(result.public_id, {
-      secure: true,
-      resource_type: "video",
-      type: "upload",
-      version: String(result.version),
-      ...(format ? { format } : {}),
-      fetch_format: "auto",
-      quality: "auto",
-    });
+    return stripAnalyticsParam(
+      cloudinary.url(result.public_id, {
+        secure: true,
+        resource_type: "video",
+        type: "upload",
+        version: String(result.version),
+        ...(format ? { format } : {}),
+        fetch_format: "auto",
+        quality: "auto",
+        url_analytics: false,
+      }),
+    );
   }
 
   if (result.resource_type === "image") {
-    return cloudinary.url(result.public_id, {
-      secure: true,
-      resource_type: "image",
-      type: "upload",
-      version: String(result.version),
-      ...(format ? { format } : {}),
-      fetch_format: "auto",
-      quality: "auto",
-    });
+    return stripAnalyticsParam(
+      cloudinary.url(result.public_id, {
+        secure: true,
+        resource_type: "image",
+        type: "upload",
+        version: String(result.version),
+        ...(format ? { format } : {}),
+        fetch_format: "auto",
+        quality: "auto",
+        url_analytics: false,
+      }),
+    );
   }
 
   return result.secure_url;

@@ -204,7 +204,7 @@ export const HERO_SLIDES_EN: HeroSlideItem[] = [
     id: "banner-maha-dharna-roster",
     title:
       "Severe Injustice to Malas in Roster Allocation! Allocate 2 Points in First 20 Roster Points! — Mala Maha Dharna (Dec 27, 2026)",
-    image: "/sites/malamahanadu/hero-banner-en-roster-campaign.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162588/malamahanadu/site-assets/hero-banner-en-roster-campaign.png",
     href: "/#news-bulletins",
     region: "telangana",
   },
@@ -212,7 +212,7 @@ export const HERO_SLIDES_EN: HeroSlideItem[] = [
     id: "banner-maha-dharna",
     title:
       "Maha Dharna (Dec 27, 2026 | Indira Park, Hyderabad) — Correct the Injustice Done to Malas in Roster Point Allocation! Allocate 2 Points in First 20 Roster Points!",
-    image: "/sites/malamahanadu/hero-banner-en-maha-dharna.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162586/malamahanadu/site-assets/hero-banner-en-maha-dharna.png",
     href: "/#news-bulletins",
     region: "telangana",
   },
@@ -220,49 +220,49 @@ export const HERO_SLIDES_EN: HeroSlideItem[] = [
     id: "banner-maha-dharna-demands",
     title:
       "We Demand Our Rights… We Reject Injustice! — 5 Key Demands & Dec 27 Indira Park Maha Dharna Call",
-    image: "/sites/malamahanadu/hero-banner-en-demands-campaign.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162584/malamahanadu/site-assets/hero-banner-en-demands-campaign.png",
     href: "/#social-campaign-kit",
     region: "telangana",
   },
   {
     id: "banner-1",
     title: "Mala Mahanadu — Digital ID Membership Drive (2026–2028)",
-    image: "/sites/malamahanadu/hero-banner-en-1.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162562/malamahanadu/site-assets/hero-banner-en-1.png",
     href: "/membership",
     region: "central",
   },
   {
     id: "banner-ts",
     title: "Telangana Mala Mahanadu — 33 Districts Unity & Welfare Drive",
-    image: "/sites/malamahanadu/hero-banner-en-ts.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162589/malamahanadu/site-assets/hero-banner-en-ts.png",
     href: "/district-persons",
     region: "telangana",
   },
   {
     id: "banner-ap",
     title: "Andhra Pradesh Mala Mahanadu — Coastal & Rayalaseema Conclave",
-    image: "/sites/malamahanadu/hero-banner-en-ap.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162568/malamahanadu/site-assets/hero-banner-en-ap.png",
     href: "/district-persons",
     region: "andhra_pradesh",
   },
   {
     id: "banner-2",
     title: "Dalit Unity, Equal Rights & Constitutional Safeguards",
-    image: "/sites/malamahanadu/hero-banner-en-2.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162565/malamahanadu/site-assets/hero-banner-en-2.png",
     href: "/key-persons",
     region: "central",
   },
   {
     id: "banner-3",
     title: "Education, Agriculture, Women's Dignity & Youth Jobs",
-    image: "/sites/malamahanadu/hero-banner-en-3.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162566/malamahanadu/site-assets/hero-banner-en-3.png",
     href: "/about",
     region: "central",
   },
   {
     id: "banner-4",
     title: "Founder Legacy P.V. Rao — Donations, Grievances & QR Verification",
-    image: "/sites/malamahanadu/hero-banner-en-4.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162567/malamahanadu/site-assets/hero-banner-en-4.png",
     href: "/donations",
     region: "central",
   },
@@ -277,8 +277,8 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "Maha Dharna • Main Headline",
     categoryColor: "red",
     date: "Dec 27, 2026 | Sunday",
-    image: "/sites/malamahanadu/hero-banner-en-roster-campaign.png",
-    posterImage: "/sites/malamahanadu/maha-dharna-roster-facts-en.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162588/malamahanadu/site-assets/hero-banner-en-roster-campaign.png",
+    posterImage: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162701/malamahanadu/site-assets/maha-dharna-roster-facts-en.png",
     excerpt:
       "Point 7 Gr-I, Points 2 & 16 Gr-II, Point 22 Gr-III — ZERO roster points for Group-III in the first 20 despite 5% reservation! Join Mala Maha Dharna on Dec 27, 2026 at Indira Park, Hyderabad.",
     body: [
@@ -301,8 +301,8 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "5 Key Demands",
     categoryColor: "gold",
     date: "Dec 27, 2026 | Sunday",
-    image: "/sites/malamahanadu/hero-banner-en-demands-campaign.png",
-    posterImage: "/sites/malamahanadu/maha-dharna-demands-en.png",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162584/malamahanadu/site-assets/hero-banner-en-demands-campaign.png",
+    posterImage: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162691/malamahanadu/site-assets/maha-dharna-demands-en.png",
     excerpt:
       "For Mala self-respect, students' future, and unemployed youth jobs — charter of 4 problems & 5 core demands for Dec 27 Maha Dharna.",
     body: [
@@ -322,7 +322,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "Public Sabha",
     categoryColor: "red",
     date: "Dec 1, 2024",
-    image: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162728/malamahanadu/site-assets/media/simha-garjana-poster-tankbund.jpg",
     excerpt:
       "SC Vargeekarana Vyatireka Porata Samithi Chairman G. Chennaiah unveiled the Simha Garjana poster at Tank Bund Dr. Ambedkar Statue calling every village and district unit to assemble.",
     body: [
@@ -341,7 +341,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "Employee Solidarity",
     categoryColor: "blue",
     date: "Dec 2024",
-    image: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162713/malamahanadu/site-assets/media/jntuh-staff-felicitation.jpg",
     excerpt:
       "SC Division Struggle Committee Chairman & National President G. Chennaiah and State General Secretary Dr. Manda Ranjith Kumar engaged JNTUH non-teaching employees and pledged action on service issues.",
     body: [
@@ -360,7 +360,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "Constitutional Rights",
     categoryColor: "red",
     date: "Dec 2024",
-    image: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162724/malamahanadu/site-assets/media/ranabheri-stage-turban.jpg",
     excerpt:
       "At the Joint Adilabad District Mala Associations conclave chaired by Koppula Ramesh, Chief Guest MLA Dr. Vivek Venkataswamy and JAC Chairman G. Chennaiah sounded a united call to defend the Constitution.",
     body: [
@@ -379,7 +379,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "Digital Movement",
     categoryColor: "blue",
     date: "Dec 11, 2026",
-    image: "/sites/malamahanadu/media/press-media-ranjith.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162719/malamahanadu/site-assets/media/press-media-ranjith.jpg",
     excerpt:
       "Rather than waiting for external agencies to supply community statistics, a standardized, honest, Aadhaar-verified digital platform connecting every village directly.",
     body: [
@@ -398,7 +398,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "3-Month Target",
     categoryColor: "gold",
     date: "Dec 11, 2026",
-    image: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162730/malamahanadu/site-assets/media/telangana-executive-meet.jpg",
     excerpt:
       "Village-wise planning, local representative coordination, and central digital monitoring to complete our community's first historic household directory within 3 months.",
     body: [
@@ -416,7 +416,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "24/7 Support",
     categoryColor: "red",
     date: "Dec 11, 2026",
-    image: "/sites/malamahanadu/media/community-roundtable.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162709/malamahanadu/site-assets/media/community-roundtable.jpg",
     excerpt:
       "A dedicated round-the-clock support team logging member issues, providing clear guidance, collecting documents directly when required, and following through to closure.",
     body: [
@@ -434,7 +434,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "Welfare & Education",
     categoryColor: "green",
     date: "Dec 11, 2026",
-    image: "/sites/malamahanadu/media/community-certificate-honour.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162708/malamahanadu/site-assets/media/community-certificate-honour.jpg",
     excerpt:
       "Aiming for financial protection through free family insurance coverage upon registration alongside dedicated higher-education mentorship and scholarship guidance.",
     body: [
@@ -452,7 +452,7 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "Andhra Pradesh",
     categoryColor: "green",
     date: "Dec 2026",
-    image: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
+    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162711/malamahanadu/site-assets/media/crane-garland-welcome.jpg",
     excerpt:
       "Expanding grassroots village and mandal units across Andhra Pradesh while guiding students on overseas scholarships, SC Corporation credit, and grievance tracking.",
     body: [
@@ -1173,8 +1173,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     title:
       "Roster Point Injustice Campaign Poster (G. Chennaiah & Dr. Ranjith Kumar) — Zero Group-III Points in First 20!",
     category: "Rallies",
-    thumbnail: "/sites/malamahanadu/hero-banner-en-roster-campaign.png",
-    src: "/sites/malamahanadu/maha-dharna-roster-facts-en.png",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162588/malamahanadu/site-assets/hero-banner-en-roster-campaign.png",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162701/malamahanadu/site-assets/maha-dharna-roster-facts-en.png",
     date: "Dec 27, 2026 | Sunday",
     description:
       "Point 7 Gr-I, Points 2 & 16 Gr-II, Point 22 Gr-III — official social campaign poster demanding 2 roster points for Malas in first 20.",
@@ -1186,8 +1186,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     title:
       "Mala Maha Dharna 4 Problems & 5 Key Demands Poster — Dec 27, 2026 | Indira Park, Hyderabad",
     category: "Rallies",
-    thumbnail: "/sites/malamahanadu/hero-banner-en-demands-campaign.png",
-    src: "/sites/malamahanadu/maha-dharna-demands-en.png",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162584/malamahanadu/site-assets/hero-banner-en-demands-campaign.png",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162691/malamahanadu/site-assets/maha-dharna-demands-en.png",
     date: "Dec 27, 2026 | Sunday",
     description:
       "We Demand Our Rights… We Reject Injustice! Charter of 5 key demands for students, unemployed youth, and Mala self-respect.",
@@ -1199,8 +1199,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     title:
       "Mala Maha Dharna Campaign Call — National President G. Chennaiah & State General Secretary Dr. Ranjith Kumar Manda",
     category: "Leadership",
-    thumbnail: "/sites/malamahanadu/media/chennaiah-ranjith-roster-call.jpg",
-    src: "/sites/malamahanadu/media/chennaiah-ranjith-roster-call.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162707/malamahanadu/site-assets/media/chennaiah-ranjith-roster-call.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162707/malamahanadu/site-assets/media/chennaiah-ranjith-roster-call.jpg",
     date: "Dec 2026",
     description:
       "Calling Mala families, students, and unemployed youth across Telangana to assemble on Dec 27 at Indira Park demanding 2 roster points in the first 20.",
@@ -1212,8 +1212,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     title:
       "Maha Dharna Official Poster (27 Dec 2026 • Indira Park, Hyderabad) — Allocate 2 Roster Points to Malas in First 20!",
     category: "Rallies",
-    thumbnail: "/sites/malamahanadu/hero-banner-en-maha-dharna.png",
-    src: "/sites/malamahanadu/maha-dharna-poster-en.png",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162586/malamahanadu/site-assets/hero-banner-en-maha-dharna.png",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162695/malamahanadu/site-assets/maha-dharna-poster-en.png",
     date: "27 Dec 2026 | Sunday",
     description:
       "Correct the injustice in roster point allocation! Our Rights – Our Share – Our Self-Respect!",
@@ -1224,8 +1224,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "video",
     title: "Mala Mahanadu Mass Rally & Simha Garjana Live Coverage (HD Video)",
     category: "Videos",
-    thumbnail: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
-    src: "/sites/malamahanadu/videos/mala-mahanadu-rally.mp4",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162724/malamahanadu/site-assets/media/ranabheri-stage-turban.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/video/upload/f_auto,q_auto/v1797162768/malamahanadu/site-assets/videos/mala-mahanadu-rally.mp4",
     date: "Dec 2024",
     description:
       "Stage address by National President G. Chennaiah and surging community solidarity rally footage.",
@@ -1236,8 +1236,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "Malala Simha Garjana Poster Unveiling at Tank Bund Ambedkar Statue",
     category: "Rallies",
-    thumbnail: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
-    src: "/sites/malamahanadu/media/simha-garjana-poster-tankbund.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162728/malamahanadu/site-assets/media/simha-garjana-poster-tankbund.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162728/malamahanadu/site-assets/media/simha-garjana-poster-tankbund.jpg",
     date: "Dec 1, 2024",
     description:
       "Unveiled by G. Chennaiah alongside Dr. Ranjith Kumar Manda, Cheruku Ramchander, Pavan, Mahesh, and Raju Ravi.",
@@ -1248,8 +1248,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "JNTUH Auditorium Felicitation of G. Chennaiah, Burugula Venkateswarlu & Dr. Ranjith Kumar Manda",
     category: "Events",
-    thumbnail: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
-    src: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162713/malamahanadu/site-assets/media/jntuh-staff-felicitation.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162713/malamahanadu/site-assets/media/jntuh-staff-felicitation.jpg",
     date: "Dec 2024",
     description:
       "University staff and community elders felicitating National President G. Chennaiah, State President Burugula Venkateswarlu, and State General Secretary Dr. Ranjith Kumar Manda at JNTUH.",
@@ -1260,8 +1260,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "G. Chennaiah & Burugula Venkateswarlu Honoring MLA Dr. G. Vivek Venkataswamy",
     category: "Leadership",
-    thumbnail: "/sites/malamahanadu/media/vivek-venkataswamy-felicitation.jpg",
-    src: "/sites/malamahanadu/media/vivek-venkataswamy-felicitation.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162732/malamahanadu/site-assets/media/vivek-venkataswamy-felicitation.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162732/malamahanadu/site-assets/media/vivek-venkataswamy-felicitation.jpg",
     date: "Dec 2024",
     description:
       "National President G. Chennaiah and State President Burugula Venkateswarlu presenting a shawl and bouquet to Chennur MLA Dr. Gaddam Vivek Venkataswamy.",
@@ -1272,8 +1272,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "National President G. Chennaiah Keynote Address on Public Stage",
     category: "Leadership",
-    thumbnail: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
-    src: "/sites/malamahanadu/media/ranabheri-stage-turban.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162724/malamahanadu/site-assets/media/ranabheri-stage-turban.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162724/malamahanadu/site-assets/media/ranabheri-stage-turban.jpg",
     date: "Dec 2024",
     description:
       "Clarion call for Mala unity, constitutional rights, and organizational strength.",
@@ -1284,8 +1284,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "Floral Tribute at Babasaheb Dr. B.R. Ambedkar Statue",
     category: "Leadership",
-    thumbnail: "/sites/malamahanadu/media/ambedkar-garland-tribute.jpg",
-    src: "/sites/malamahanadu/media/ambedkar-garland-tribute.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162706/malamahanadu/site-assets/media/ambedkar-garland-tribute.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162706/malamahanadu/site-assets/media/ambedkar-garland-tribute.jpg",
     date: "Dec 2024",
     description:
       "Mala Mahanadu leadership paying respects at Tank Bund Ambedkar Statue.",
@@ -1296,8 +1296,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "Hyderabad Press Club Media Briefing & Poster Launch",
     category: "Events",
-    thumbnail: "/sites/malamahanadu/media/press-club-poster-release.jpg",
-    src: "/sites/malamahanadu/media/press-club-poster-release.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162716/malamahanadu/site-assets/media/press-club-poster-release.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162716/malamahanadu/site-assets/media/press-club-poster-release.jpg",
     date: "Nov 2024",
     description:
       "Press conference detailing constitutional demands and state-wide public conventions.",
@@ -1308,8 +1308,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "State General Secretary Dr. Manda Ranjith Kumar Addressing Youth & Students",
     category: "Leadership",
-    thumbnail: "/sites/malamahanadu/media/ranabheri-ranjith-speech.jpg",
-    src: "/sites/malamahanadu/media/ranabheri-ranjith-speech.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162723/malamahanadu/site-assets/media/ranabheri-ranjith-speech.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162723/malamahanadu/site-assets/media/ranabheri-ranjith-speech.jpg",
     date: "Dec 2024",
     description:
       "Mobilizing students and village coordinators around digital census and educational rights.",
@@ -1320,8 +1320,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "Secunderabad Maha Sabha Stage & Huge Public Turnout",
     category: "Rallies",
-    thumbnail: "/sites/malamahanadu/media/ranabheri-public-stage.jpg",
-    src: "/sites/malamahanadu/media/ranabheri-public-stage.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162721/malamahanadu/site-assets/media/ranabheri-public-stage.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162721/malamahanadu/site-assets/media/ranabheri-public-stage.jpg",
     date: "Dec 2024",
     description:
       "Tens of thousands attending from Telangana and Andhra Pradesh districts.",
@@ -1332,8 +1332,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "State Committee Group Gathering at Ambedkar Statue",
     category: "Rallies",
-    thumbnail: "/sites/malamahanadu/media/simha-garjana-statue-group.jpg",
-    src: "/sites/malamahanadu/media/simha-garjana-statue-group.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162729/malamahanadu/site-assets/media/simha-garjana-statue-group.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162729/malamahanadu/site-assets/media/simha-garjana-statue-group.jpg",
     date: "Dec 1, 2024",
     description:
       "Solidarity pledge at Tank Bund following the Simha Garjana poster release.",
@@ -1344,8 +1344,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "Telangana Executive Committee & 33-District Planning Session",
     category: "Events",
-    thumbnail: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
-    src: "/sites/malamahanadu/media/telangana-executive-meet.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162730/malamahanadu/site-assets/media/telangana-executive-meet.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162730/malamahanadu/site-assets/media/telangana-executive-meet.jpg",
     date: "Nov 2024",
     description:
       "State office bearers and district representatives reviewing mobilization goals.",
@@ -1356,8 +1356,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "Grand Public Welcome & Cadre Rally Across Districts",
     category: "Rallies",
-    thumbnail: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
-    src: "/sites/malamahanadu/media/crane-garland-welcome.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162711/malamahanadu/site-assets/media/crane-garland-welcome.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162711/malamahanadu/site-assets/media/crane-garland-welcome.jpg",
     date: "Dec 2024",
     description:
       "Massive garland reception celebrating community unity across AP & TS.",
@@ -1368,8 +1368,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "Youth Wing Blue-Flag Motorcycle Solidarity Rally",
     category: "Rallies",
-    thumbnail: "/sites/malamahanadu/media/youth-bike-rally.jpg",
-    src: "/sites/malamahanadu/media/youth-bike-rally.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162732/malamahanadu/site-assets/media/youth-bike-rally.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162732/malamahanadu/site-assets/media/youth-bike-rally.jpg",
     date: "Dec 2024",
     description:
       "Student & Youth Wing volunteers leading Jai Bhim awareness convoys.",
@@ -1380,8 +1380,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "Constitution Day Pledge & Babasaheb Floral Homage",
     category: "Events",
-    thumbnail: "/sites/malamahanadu/media/constitution-book-tribute.jpg",
-    src: "/sites/malamahanadu/media/constitution-book-tribute.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162710/malamahanadu/site-assets/media/constitution-book-tribute.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162710/malamahanadu/site-assets/media/constitution-book-tribute.jpg",
     date: "Nov 26, 2024",
     description:
       "Honoring the Indian Constitution and Dr. B.R. Ambedkar's democratic vision.",
@@ -1392,8 +1392,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "G. Chennaiah Addressing Media Correspondents at Somajiguda Press Club",
     category: "Leadership",
-    thumbnail: "/sites/malamahanadu/media/press-club-chennaiah-speech.jpg",
-    src: "/sites/malamahanadu/media/press-club-chennaiah-speech.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162714/malamahanadu/site-assets/media/press-club-chennaiah-speech.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162714/malamahanadu/site-assets/media/press-club-chennaiah-speech.jpg",
     date: "Nov 2024",
     description:
       "Presenting factual data on SC reservation justice and welfare demands.",
@@ -1404,8 +1404,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "Collective Poster Demonstration by State Leaders",
     category: "Events",
-    thumbnail: "/sites/malamahanadu/media/press-club-team-posters.jpg",
-    src: "/sites/malamahanadu/media/press-club-team-posters.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162718/malamahanadu/site-assets/media/press-club-team-posters.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162718/malamahanadu/site-assets/media/press-club-team-posters.jpg",
     date: "Nov 2024",
     description:
       "Unified campaign launch by committee leaders at Hyderabad Press Club.",
@@ -1416,8 +1416,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "Appointment Order & Service Recognition Presentation",
     category: "Events",
-    thumbnail: "/sites/malamahanadu/media/community-certificate-honour.jpg",
-    src: "/sites/malamahanadu/media/community-certificate-honour.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162708/malamahanadu/site-assets/media/community-certificate-honour.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162708/malamahanadu/site-assets/media/community-certificate-honour.jpg",
     date: "Dec 2024",
     description:
       "Conferring organizational credentials to newly appointed office bearers.",
@@ -1428,8 +1428,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     type: "image",
     title: "24/7 Support Desk & Legal Aid Strategy Roundtable",
     category: "Events",
-    thumbnail: "/sites/malamahanadu/media/community-roundtable.jpg",
-    src: "/sites/malamahanadu/media/community-roundtable.jpg",
+    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162709/malamahanadu/site-assets/media/community-roundtable.jpg",
+    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162709/malamahanadu/site-assets/media/community-roundtable.jpg",
     date: "Dec 2024",
     description:
       "Planning case review workflows for student, farmer, employment, and welfare petitions.",

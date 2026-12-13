@@ -71,6 +71,15 @@ interface RouteMetadataInput {
   noIndex?: boolean;
 }
 
+export function toAbsoluteAssetUrl(
+  urlOrPath: string,
+  siteUrl = getSiteUrl(),
+): string {
+  if (/^https?:\/\//i.test(urlOrPath)) return urlOrPath;
+  const normalizedPath = urlOrPath.startsWith("/") ? urlOrPath : `/${urlOrPath}`;
+  return `${siteUrl}${normalizedPath}`;
+}
+
 /**
  * Generates consistent bilingual OpenGraph, Twitter, canonical, and Googlebot
  * metadata for any route in the portal.
@@ -374,9 +383,9 @@ export function buildStructuredDataJsonLd() {
         url: siteUrl,
         logo: {
           "@type": "ImageObject",
-          url: `${siteUrl}${SITE_ASSETS.logo}`,
+          url: toAbsoluteAssetUrl(SITE_ASSETS.logo, siteUrl),
         },
-        image: `${siteUrl}${SITE_ASSETS.heroBanner1}`,
+        image: toAbsoluteAssetUrl(SITE_ASSETS.heroBanner1, siteUrl),
         description:
           "మాల మహానాడు (Regd. No. 2377/1997) — తెలంగాణ మరియు ఆంధ్రప్రదేశ్ వ్యాప్తంగా మాల సమాజం యొక్క రాజ్యాంగ హక్కులు, విద్య, ఉపాధి, సంక్షేమ పథకాలు, డిజిటల్ ఐడీ సభ్యత్వం మరియు సామాజిక న్యాయం కోసం కృషి చేస్తున్న ప్రజా సంస్థ.",
         foundingDate: "1997",

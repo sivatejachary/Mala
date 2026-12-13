@@ -57,7 +57,40 @@ function walkFiles(dir) {
       results.push(fullPath);
     }
   }
-  return results;
+  return results.sort();
+}
+
+function stripAnalyticsParam(rawUrl) {
+  const parsed = new URL(rawUrl);
+  parsed.searchParams.delete("_a");
+  return parsed.toString();
+}
+
+function getOutPathArg() {
+  const idx = process.argv.indexOf("--out");
+  if (idx !== -1 && process.argv[idx + 1]) {
+    return path.resolve(process.cwd(), process.argv[idx + 1]);
+  }
+  return null;
+}
+
+async function uploadWithRetry(filePath, options, maxAttempts = 4) {
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      return await cloudinary.uploader.upload(filePath, options);
+    } catch (err) {
+      lastError = err;
+      if (attempt < maxAttempts) {
+        const delayMs = attempt * 1500;
+        console.warn(
+          `Retry ${attempt}/${maxAttempts - 1} for ${path.basename(filePath)} in ${delayMs}ms...`,
+        );
+        await new Promise((r) => setTimeout(r, delayMs));
+      }
+    }
+  }
+  throw lastError;
 }
 
 async function main() {
@@ -68,17 +101,31 @@ async function main() {
   }
 
   const files = walkFiles(PUBLIC_ASSETS_DIR);
-  const mapping = {};
+  const outPath = getOutPathArg();
+  const forceAll = process.argv.includes("--force");
+  let mapping = {};
+
+  if (outPath && !forceAll && fs.existsSync(outPath)) {
+    try {
+      mapping = JSON.parse(fs.readFileSync(outPath, "utf8"));
+    } catch {
+      mapping = {};
+    }
+  }
 
   for (const filePath of files) {
     const relFromPublic =
       "/" + path.relative(path.resolve(process.cwd(), "public"), filePath).replaceAll("\\", "/");
+    if (!forceAll && typeof mapping[relFromPublic] === "string" && mapping[relFromPublic].startsWith("https://")) {
+      continue;
+    }
+
     const relAsset = path.relative(PUBLIC_ASSETS_DIR, filePath).replaceAll("\\", "/");
     const ext = path.extname(filePath).toLowerCase();
     const isVideo = ext === ".mp4" || ext === ".webm";
     const publicId = relAsset.slice(0, -ext.length);
 
-    const uploaded = await cloudinary.uploader.upload(filePath, {
+    const uploaded = await uploadWithRetry(filePath, {
       folder: "malamahanadu/site-assets",
       public_id: publicId,
       resource_type: isVideo ? "video" : "image",
@@ -86,21 +133,28 @@ async function main() {
       invalidate: true,
     });
 
-    const optimizedUrl = cloudinary.url(uploaded.public_id, {
-      secure: true,
-      resource_type: isVideo ? "video" : "image",
-      type: "upload",
-      version: String(uploaded.version),
-      ...(uploaded.format ? { format: uploaded.format } : {}),
-      fetch_format: "auto",
-      quality: "auto",
-    });
+    const optimizedUrl = stripAnalyticsParam(
+      cloudinary.url(uploaded.public_id, {
+        secure: true,
+        resource_type: isVideo ? "video" : "image",
+        type: "upload",
+        version: String(uploaded.version),
+        ...(uploaded.format ? { format: uploaded.format } : {}),
+        fetch_format: "auto",
+        quality: "auto",
+        url_analytics: false,
+      }),
+    );
 
     mapping[relFromPublic] = optimizedUrl;
+    if (outPath) {
+      fs.mkdirSync(path.dirname(outPath), { recursive: true });
+      fs.writeFileSync(outPath, JSON.stringify(mapping, null, 2) + "\n", "utf8");
+    }
     console.log(`Uploaded ${relFromPublic} -> ${optimizedUrl}`);
   }
 
-  console.log(`\nDone. Uploaded ${Object.keys(mapping).length} site assets.`);
+  console.log(`\nDone. Uploaded/verified ${Object.keys(mapping).length} site assets.`);
 }
 
 main().catch((err) => {
