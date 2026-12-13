@@ -621,7 +621,7 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
     name: "P. Koteswara Rao",
     role: "National Employees Association President",
     shortRole: "Employees Assoc. President",
-    image: SITE_ASSETS.venkateswarlu,
+    image: "",
     snippet:
       "Representing and advocating for public and private sector employee rights, roster safeguards, and welfare at the national level.",
     cardSummary:
@@ -652,7 +652,7 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
     name: "Bhaindla Srinivas",
     role: "Greater Hyderabad President",
     shortRole: "Greater Hyderabad President",
-    image: SITE_ASSETS.chennaiah,
+    image: "",
     snippet:
       "Leading Hyderabad region initiatives, division-level grievance outreach, and community welfare from Banjara Hills.",
     cardSummary:

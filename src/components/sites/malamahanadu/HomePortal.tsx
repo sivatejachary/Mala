@@ -21,6 +21,7 @@ import {
   Quote,
   Share2,
   Star,
+  User,
   Users,
   Vote,
   X,
@@ -1097,13 +1098,22 @@ export function HomePortal() {
             <div className="bg-gradient-to-br from-[#0747a6] via-[#0b4fa2] to-[#1a1f37] px-4 py-3.5 sm:px-5 sm:py-4 border-b-4 border-[#ffcb05] text-white">
               <div className="flex items-center gap-3.5 sm:gap-4">
                 <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl border-2 border-[#ffcb05] ring-2 ring-white/20 overflow-hidden shadow-lg bg-white shrink-0">
-                  <img
-                    src={activeLeader.image}
-                    alt={activeLeader.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="size-full object-cover object-top"
-                  />
+                  {activeLeader.image ? (
+                    <img
+                      src={activeLeader.image}
+                      alt={activeLeader.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-cover object-top"
+                    />
+                  ) : (
+                    <div
+                      aria-label={activeLeader.name}
+                      className="size-full flex items-center justify-center bg-slate-100 text-slate-400"
+                    >
+                      <User className="size-10 sm:size-12" />
+                    </div>
+                  )}
                 </div>
 
                 <div className="min-w-0 flex-1 text-left space-y-1">
@@ -1156,13 +1166,19 @@ export function HomePortal() {
                             : "border-slate-300 opacity-75 hover:opacity-100 hover:border-[#0747a6]",
                         )}
                       >
-                        <img
-                          src={leader.image}
-                          alt={leader.name}
-                          loading="lazy"
-                          decoding="async"
-                          className="size-full object-cover object-top"
-                        />
+                        {leader.image ? (
+                          <img
+                            src={leader.image}
+                            alt={leader.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="size-full object-cover object-top"
+                          />
+                        ) : (
+                          <span className="size-full flex items-center justify-center bg-slate-100 text-slate-400">
+                            <User className="size-4" />
+                          </span>
+                        )}
                       </button>
                     );
                   })}

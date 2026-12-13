@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Mail, MapPin, Phone, Quote, UserCheck, X } from "lucide-react";
+import { Mail, MapPin, Phone, Quote, User, UserCheck, X } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
@@ -59,14 +59,18 @@ export default function KeyPersonsPage() {
             >
               <div>
                 <div className="bg-gradient-to-b from-[#e5f0ff] to-white pt-6 pb-4 px-5 flex flex-col items-center text-center border-b border-slate-100">
-                  <div className="size-32 rounded-full border-4 border-white ring-4 ring-[#0747a6]/25 overflow-hidden shadow-md bg-slate-100">
-                    <img
-                      src={leader.image}
-                      alt={leader.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="size-full object-cover object-top"
-                    />
+                  <div className="size-32 rounded-full border-4 border-white ring-4 ring-[#0747a6]/25 overflow-hidden shadow-md bg-slate-100 flex items-center justify-center">
+                    {leader.image ? (
+                      <img
+                        src={leader.image}
+                        alt={leader.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="size-full object-cover object-top"
+                      />
+                    ) : (
+                      <User className="size-14 text-slate-400" aria-label={leader.name} />
+                    )}
                   </div>
                   <h2 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold text-[#0747a6]">
                     {leader.name}
@@ -143,11 +147,20 @@ export default function KeyPersonsPage() {
 
             <div className="p-6 overflow-y-auto space-y-5">
               <div className="flex flex-col sm:flex-row items-center gap-4 pb-4 border-b border-slate-200">
-                <img
-                  src={selectedLeader.image}
-                  alt={selectedLeader.name}
-                  className="size-24 rounded-full object-cover object-top border-2 border-[#0747a6]"
-                />
+                {selectedLeader.image ? (
+                  <img
+                    src={selectedLeader.image}
+                    alt={selectedLeader.name}
+                    className="size-24 rounded-full object-cover object-top border-2 border-[#0747a6]"
+                  />
+                ) : (
+                  <div
+                    aria-label={selectedLeader.name}
+                    className="size-24 rounded-full bg-slate-100 border-2 border-[#0747a6] flex items-center justify-center text-slate-400 shrink-0"
+                  >
+                    <User className="size-11" />
+                  </div>
+                )}
                 <div className="space-y-1.5 text-xs sm:text-sm text-slate-700">
                   {selectedLeader.location && (
                     <p className="flex items-center gap-2">

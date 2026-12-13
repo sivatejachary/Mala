@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Save,
   Trash2,
+  User,
   X,
 } from "lucide-react";
 import { AdminMediaUploader } from "@/components/sites/malamahanadu/AdminMediaUploader";
@@ -1671,7 +1672,7 @@ export function LeadersAndDistrictsEditor({
                   name: "",
                   role: "",
                   shortRole: "",
-                  image: SITE_ASSETS.chennaiah,
+                  image: "",
                   snippet: "",
                   cardSummary: "",
                   location: "",
@@ -1696,11 +1697,17 @@ export function LeadersAndDistrictsEditor({
               className="rounded-xl border border-slate-200 bg-white p-3.5 flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <img
-                  src={leader.image}
-                  alt={leader.name}
-                  className="size-12 rounded-full object-cover object-top bg-slate-100 shrink-0"
-                />
+                {leader.image ? (
+                  <img
+                    src={leader.image}
+                    alt={leader.name}
+                    className="size-12 rounded-full object-cover object-top bg-slate-100 shrink-0"
+                  />
+                ) : (
+                  <div className="size-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 shrink-0">
+                    <User className="size-5" />
+                  </div>
+                )}
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-[#1a232c] truncate">
                     {leader.name}
@@ -1929,7 +1936,7 @@ export function LeadersAndDistrictsEditor({
                 />
               </div>
               <AdminMediaUploader
-                label="Portrait Photo *"
+                label="Portrait Photo (Optional)"
                 value={editingLeader.image}
                 onChange={(url) =>
                   setEditingLeader({ ...editingLeader, image: url })
