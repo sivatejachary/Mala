@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Calendar,
   Check,
   CheckCircle2,
   ChevronLeft,
@@ -139,6 +140,13 @@ export function HomePortal() {
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
   const [activeArticleId, setActiveArticleId] = useState<string | null>(null);
   const [copiedCampaign, setCopiedCampaign] = useState(false);
+  const [pollHighlight, setPollHighlight] = useState(false);
+  const [eventCountdown, setEventCountdown] = useState<{
+    days: number;
+    hours: number;
+    mins: number;
+    started: boolean;
+  } | null>(null);
   const [activeSocialTab, setActiveSocialTab] = useState<string>("facebook");
 
   const [trackedRegion, setTrackedRegion] = useState<PortalRegion>(region);
@@ -247,6 +255,41 @@ export function HomePortal() {
   };
 
   const totalVotes = pollOptions.reduce((sum, opt) => sum + opt.votes, 0);
+  const yesPollOption = pollOptions.find(
+    (opt) =>
+      opt.id.toLowerCase().includes("yes") ||
+      opt.label.includes("అవును") ||
+      (opt.labelEn ?? "").toLowerCase().startsWith("yes"),
+  );
+
+  useEffect(() => {
+    const targetMs = new Date("2026-12-27T10:00:00+05:30").getTime();
+    const updateClock = () => {
+      const diff = targetMs - Date.now();
+      if (diff <= 0) {
+        setEventCountdown({ days: 0, hours: 0, mins: 0, started: true });
+        return;
+      }
+      setEventCountdown({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        mins: Math.floor((diff / (1000 * 60)) % 60),
+        started: false,
+      });
+    };
+    updateClock();
+    const timer = window.setInterval(updateClock, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const scrollToAttendancePoll = () => {
+    const pollEl = document.getElementById("dec27-poll");
+    if (pollEl) {
+      pollEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      setPollHighlight(true);
+      window.setTimeout(() => setPollHighlight(false), 2600);
+    }
+  };
 
   const handleQuickJoinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -695,8 +738,127 @@ export function HomePortal() {
 
       <AdBannerFeedSection ads={topAds} locale={locale} variant="top_banner" />
 
-      {/* 3. YSRCP + TDP Main Headline & 3-Column Row */}
+      {/* 3. Upcoming Dec 27 Mobilization Spotlight + Main Headline & 3-Column Row */}
       <section id="news-bulletins" className="mx-auto max-w-[1240px] px-4 py-6">
+        <div
+          id="dec27-upcoming-event"
+          className="mb-5 rounded-2xl border-2 border-[#ffcb05] bg-gradient-to-br from-[#062b63] via-[#0747a6] to-[#0b3979] p-4 sm:p-6 text-white shadow-lg overflow-hidden relative"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center gap-5">
+            <div className="flex-1 space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ed1c24] px-3 py-1 text-[11px] font-extrabold tracking-wide text-white border border-white/30">
+                  <span className="size-2 rounded-full bg-[#ffcb05] animate-pulse" />
+                  <span>
+                    {locale === "en"
+                      ? "UPCOMING MEGA EVENT • DECEMBER 27, 2026"
+                      : "రాబోయే మహా సభ • డిసెంబర్ 27, 2026"}
+                  </span>
+                </span>
+                {eventCountdown && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffcb05] px-3 py-1 text-[11px] font-extrabold text-[#1a232c]">
+                    <Clock className="size-3.5 shrink-0" />
+                    <span>
+                      {eventCountdown.started
+                        ? locale === "en"
+                          ? "HAPPENING TODAY — JOIN NOW!"
+                          : "ఈరోజే మహా ధర్నా — తక్షణమే తరలిరండి!"
+                        : locale === "en"
+                          ? `${eventCountdown.days}d ${eventCountdown.hours}h ${eventCountdown.mins}m Left`
+                          : `ఇంకా ${eventCountdown.days} రోజులు ${eventCountdown.hours} గం`}
+                    </span>
+                  </span>
+                )}
+                {yesPollOption && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#018141] px-3 py-1 text-[11px] font-extrabold text-white border border-white/25">
+                    <CheckCircle2 className="size-3.5 shrink-0 text-[#ffcb05]" />
+                    <span>
+                      {locale === "en"
+                        ? `${yesPollOption.votes} Pledged to Attend`
+                        : `హాజరు ఖరారు (Yes): ${yesPollOption.votes}`}
+                    </span>
+                  </span>
+                )}
+              </div>
+
+              <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl md:text-[28px] font-extrabold leading-tight text-white">
+                {locale === "en"
+                  ? "Chalo Hyderabad! Join Dec 27 Mala Maha Dharna & Make It a Grand Success!"
+                  : "చలో హైదరాబాద్! డిసెంబర్ 27 మాలల మహా ధర్నాకు తరలిరండి – సభను విజయవంతం చేయండి!"}
+              </h2>
+
+              <p className="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-3xl">
+                {locale === "en"
+                  ? "Come in full strength from every village, mandal, and district with families, youth, students, and women leaders. Together at Indira Park, let us secure 2 roster points in the first 20 and uphold Dr. B.R. Ambedkar's constitutional promise."
+                  : "మాల జాతి ఆత్మగౌరవం, మొదటి 20 రోస్టర్ పాయింట్లలో 2 పాయింట్లు, విద్య & ఉద్యోగ న్యాయం కోసం ప్రతి గ్రామం, మండలం, జిల్లా నుండి కుటుంబ సమేతంగా, యువత & విద్యార్థులతో పెద్ద సంఖ్యలో హాజరై ఈ మహా ధర్నాను చారిత్రక విజయం చేద్దాం!"}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#ffea75]">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1.5 border border-white/15">
+                  <Calendar className="size-3.5 shrink-0 text-[#ffcb05]" />
+                  <span>{locale === "en" ? "Dec 27, 2026 | Sunday | 10:00 AM" : "27 డిసెంబర్ 2026 | ఆదివారం | ఉదయం 10:00"}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1.5 border border-white/15">
+                  <MapPin className="size-3.5 shrink-0 text-[#ffcb05]" />
+                  <span>{locale === "en" ? "Indira Park, Hyderabad" : "ఇందిరా పార్క్, హైదరాబాద్"}</span>
+                </span>
+              </div>
+
+              <div className="pt-1 flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={scrollToAttendancePoll}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#ffcb05] hover:bg-[#fde047] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#1a232c] shadow-md transition-colors cursor-pointer"
+                >
+                  <Vote className="size-4 shrink-0" />
+                  <span>
+                    {locale === "en"
+                      ? "Will You Attend? Vote Yes / No"
+                      : "మీరు హాజరవుతున్నారా? (Yes / No ఓటు వేయండి)"}
+                  </span>
+                  <ArrowRight className="size-4 shrink-0" />
+                </button>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(
+                    locale === "en"
+                      ? "Join Dec 27, 2026 Mala Maha Dharna at Indira Park, Hyderabad! Let's unite for 2 roster points in first 20 and make this meeting a grand success. Confirm attendance: https://www.malamahanadu.org/#dec27-poll"
+                      : "డిసెంబర్ 27, 2026 ఆదివారం హైదరాబాద్ ఇందిరా పార్క్‌లో జరిగే 'మాలల మహా ధర్నా'కు అందరం తరలివద్దాం — సభను విజయవంతం చేద్దాం! మీ హాజరును Yes / No పోల్‌లో తెలియజేయండి: https://www.malamahanadu.org/#dec27-poll",
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#018141] hover:bg-[#016a35] px-4 py-2.5 text-xs sm:text-sm font-bold text-white border border-white/25 transition-colors"
+                >
+                  <Share2 className="size-4 shrink-0" />
+                  <span>
+                    {locale === "en" ? "Invite on WhatsApp" : "WhatsAppలో ఆహ్వానించండి"}
+                  </span>
+                </a>
+                <Link
+                  href="/membership"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white border border-white/30 transition-colors"
+                >
+                  <Users className="size-4 shrink-0" />
+                  <span>{locale === "en" ? "Join Membership" : "సభ్యత్వ నమోదు"}</span>
+                </Link>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setLightboxItemId("gal-maha-dharna-poster-2026")}
+              className="hidden lg:block w-44 shrink-0 rounded-xl overflow-hidden border-2 border-[#ffcb05] shadow-xl bg-white hover:scale-[1.03] transition-transform cursor-pointer"
+              aria-label={locale === "en" ? "View Dec 27 Maha Dharna Poster" : "డిసెంబర్ 27 మహా ధర్నా పోస్టర్ చూడండి"}
+            >
+              <img
+                src={locale === "en" ? SITE_ASSETS.posterMahaDharnaEn : SITE_ASSETS.posterMahaDharnaTe}
+                alt={locale === "en" ? "Dec 27 Maha Dharna Invitation Poster" : "డిసెంబర్ 27 మహా ధర్నా ఆహ్వాన పోస్టర్"}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto block"
+              />
+            </button>
+          </div>
+        </div>
         {currentFeatured && (
           <div className="mb-5 rounded-xl border-2 border-[#ed1c24] bg-gradient-to-r from-[#0747a6] via-[#0b3b8c] to-[#991b1b] p-4 sm:p-5 text-white shadow-md">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -1370,15 +1532,32 @@ export function HomePortal() {
           </div>
 
           <div
-            className="lg:col-span-4 rounded-xl p-5 text-white shadow-lg flex flex-col justify-between"
+            id="dec27-poll"
+            className={cn(
+              "lg:col-span-4 scroll-mt-24 rounded-xl p-5 text-white shadow-lg flex flex-col justify-between transition-all duration-500",
+              pollHighlight && "ring-4 ring-[#ffcb05] ring-offset-2",
+            )}
             style={{
               background: "radial-gradient(circle at top right, #0065b3, #004276)",
             }}
           >
             <div>
-              <div className="flex items-center gap-2 text-[#ffcb05] text-xs font-bold tracking-wider mb-2">
-                <Vote className="size-4" />
-                <span>{t.pollBadge}</span>
+              <div className="flex items-center justify-between gap-2 text-[#ffcb05] text-xs font-bold tracking-wider mb-2">
+                <span className="inline-flex items-center gap-2">
+                  <Vote className="size-4 shrink-0" />
+                  <span>
+                    {pollOptions.some((o) => o.id.startsWith("dec27-attend-"))
+                      ? locale === "en"
+                        ? "DEC 27 MEETING • YES / NO POLL"
+                        : "డిసెంబర్ 27 సభ హాజరు పోల్ • YES / NO"
+                      : t.pollBadge}
+                  </span>
+                </span>
+                {isPollOpen && (
+                  <span className="inline-flex items-center rounded-full bg-[#ed1c24] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                    LIVE
+                  </span>
+                )}
               </div>
               {pollOptions.length === 0 || !activePollQuestion ? (
                 <div className="rounded-xl border border-dashed border-white/30 bg-white/5 p-6 text-center space-y-2 my-4">
@@ -1410,11 +1589,21 @@ export function HomePortal() {
                       const isChosen = votedOption === option.id;
                       const localizedLabel =
                         locale === "en"
-                          ? (content.poll.options.find((o) => o.id === option.id)?.label ??
-                              option.labelEn ??
+                          ? (option.labelEn ||
+                              content.poll.options.find((o) => o.id === option.id)?.label ||
                               option.label)
-                          : (content.poll.options.find((o) => o.id === option.id)?.label ??
-                              option.label);
+                          : (option.label ||
+                              content.poll.options.find((o) => o.id === option.id)?.label ||
+                              option.labelEn ||
+                              "");
+                      const isYesOpt =
+                        option.id.toLowerCase().includes("yes") ||
+                        option.label.includes("అవును") ||
+                        (option.labelEn ?? "").toLowerCase().startsWith("yes");
+                      const isNoOpt =
+                        option.id.toLowerCase().includes("no") ||
+                        option.label.includes("కాదు") ||
+                        (option.labelEn ?? "").toLowerCase().startsWith("no");
                       return (
                         <label
                           key={option.id}
@@ -1435,7 +1624,19 @@ export function HomePortal() {
                               onChange={() => setSelectedPollOption(option.id)}
                               className="mt-0.5 accent-[#ffcb05]"
                             />
-                            <span className="flex-1">{localizedLabel}</span>
+                            <span className="flex-1 flex items-center justify-between gap-2">
+                              <span>{localizedLabel}</span>
+                              {isYesOpt && (
+                                <span className="shrink-0 inline-flex items-center rounded bg-[#018141] px-2 py-0.5 text-[10px] font-extrabold text-white border border-white/25">
+                                  YES
+                                </span>
+                              )}
+                              {isNoOpt && (
+                                <span className="shrink-0 inline-flex items-center rounded bg-[#b91c1c] px-2 py-0.5 text-[10px] font-extrabold text-white border border-white/25">
+                                  NO
+                                </span>
+                              )}
+                            </span>
                           </div>
                           {(votedOption || !isPollOpen) && (
                             <div className="mt-2">

@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/server/db";
+import { INITIAL_POLL } from "@/lib/malamahanadu-data";
 import type {
   ApplicationTrackingResult,
   CmsOverridesState,
@@ -724,8 +725,8 @@ export function getPollState(): PollConfigState {
     )
     .get() as { payload_json?: string } | undefined;
 
-  let question = "";
-  let questionTe = "";
+  let question = options.length > 0 ? INITIAL_POLL.question : "";
+  let questionTe = options.length > 0 ? INITIAL_POLL.questionTe : "";
   let active = options.length > 0;
   let version = 1;
 

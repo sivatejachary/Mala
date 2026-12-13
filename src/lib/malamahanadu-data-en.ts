@@ -1142,9 +1142,24 @@ export const HISTORICAL_ACCORDIONS_EN: HistoricalAccordionItem[] = [
 export const TESTIMONIALS_EN: TestimonialItem[] = [];
 
 export const INITIAL_POLL_EN = {
-  question: "",
-  questionTe: "",
-  options: [] as PollOption[],
+  question:
+    "Will you attend the December 27, 2026 Mala Maha Dharna meeting at Indira Park, Hyderabad to make it a grand success?",
+  questionTe:
+    "డిసెంబర్ 27, 2026న హైదరాబాద్ ఇందిరా పార్క్‌లో జరిగే మాలల మహా ధర్నా సభను విజయవంతం చేయడానికి మీరు హాజరవుతున్నారా?",
+  options: [
+    {
+      id: "dec27-attend-yes",
+      label: "Yes — I Will Attend",
+      labelEn: "Yes — I Will Attend",
+      votes: 0,
+    },
+    {
+      id: "dec27-attend-no",
+      label: "No — Not Attending",
+      labelEn: "No — Not Attending",
+      votes: 0,
+    },
+  ] as PollOption[],
 };
 
 export const GOOGLE_FORMS_EN: GoogleFormItem[] = [];

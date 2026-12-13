@@ -371,14 +371,35 @@ function seedDatabase(db: DatabaseSync): void {
       `);
     }
 
-    if (getRowCount(db, "poll_options") === 0 && INITIAL_POLL.options.length > 0) {
-      const insertPoll = db.prepare(`
-        INSERT OR IGNORE INTO poll_options (id, label, label_en, votes, sort_order)
-        VALUES (?, ?, ?, ?, ?)
+    const hasDec27Poll = db
+      .prepare(`SELECT value FROM site_metrics WHERE key = 'dec27_maha_dharna_poll_v1'`)
+      .get() as { value?: number } | undefined;
+
+    if (!hasDec27Poll && INITIAL_POLL.options.length > 0) {
+      if (getRowCount(db, "poll_options") === 0) {
+        const insertPoll = db.prepare(`
+          INSERT OR IGNORE INTO poll_options (id, label, label_en, votes, sort_order)
+          VALUES (?, ?, ?, ?, ?)
+        `);
+        INITIAL_POLL.options.forEach((opt, idx) => {
+          insertPoll.run(opt.id, opt.label, opt.labelEn ?? "", opt.votes, idx);
+        });
+        db.prepare(`
+          INSERT OR REPLACE INTO site_content (locale, section, payload_json, updated_at)
+          VALUES ('global', 'poll_meta', ?, ?)
+        `).run(
+          JSON.stringify({
+            question: INITIAL_POLL.question,
+            questionTe: INITIAL_POLL.questionTe,
+            active: true,
+            version: 1,
+          }),
+          new Date().toISOString(),
+        );
+      }
+      db.exec(`
+        INSERT OR REPLACE INTO site_metrics (key, value) VALUES ('dec27_maha_dharna_poll_v1', 1);
       `);
-      INITIAL_POLL.options.forEach((opt, idx) => {
-        insertPoll.run(opt.id, opt.label, opt.labelEn ?? "", opt.votes, idx);
-      });
     }
 
     db.prepare(`
