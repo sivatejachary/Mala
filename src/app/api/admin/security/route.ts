@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  hasAdminRecoveryCodesConfigured,
   isAdminAuthConfigured,
   isAdminMfaConfigured,
 } from "@/lib/server/auth";
@@ -31,6 +32,7 @@ export async function GET(request: Request) {
             process.env.SESSION_SECRET.trim().length >= 32,
         ),
         mfaConfigured: isAdminMfaConfigured(),
+        recoveryCodesConfigured: hasAdminRecoveryCodesConfigured(),
         databaseConnected,
         databaseEngine: "PostgreSQL",
         cloudinaryConfigured: isCloudinaryConfigured(),

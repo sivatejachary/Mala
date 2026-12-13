@@ -1,5 +1,7 @@
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { getSessionFromRequest, getSessionSecret } from "@/lib/server/auth";
+import { verifySignedAssetSignature } from "@/lib/server/cloudinary";
 import { getUploadedFile } from "@/lib/server/repositories";
 import { logSecurityEvent } from "@/lib/server/security-log";
 
@@ -67,10 +69,36 @@ export async function GET(
     return NextResponse.json({ error: "File not found." }, { status: 404 });
   }
 
+  const isPrivateAsset = safeName.startsWith("priv-");
+  if (isPrivateAsset) {
+    const reqUrl = new URL(request.url);
+    const exp = reqUrl.searchParams.get("exp");
+    const sig = reqUrl.searchParams.get("sig");
+    const secret = await getSessionSecret();
+    const validSig = verifySignedAssetSignature(secret, safeName, exp, sig);
+    if (!validSig) {
+      const adminSession = await getSessionFromRequest(request);
+      if (!adminSession) {
+        await logSecurityEvent({
+          eventType: "UNAUTHORIZED_ACCESS",
+          severity: "warn",
+          route: "/api/uploads/[filename]",
+          request,
+          detail: "Blocked unsigned access to private upload resource",
+        });
+        return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+      }
+    }
+  }
+
   const record = await getUploadedFile(safeName);
   if (!record) {
     return NextResponse.json({ error: "File not found." }, { status: 404 });
   }
+
+  const assetCacheControl = isPrivateAsset
+    ? "private, no-store, max-age=0"
+    : "public, max-age=31536000, immutable";
 
   const ext = path.extname(safeName).toLowerCase();
   const contentType = record.mimeType || MIME_BY_EXT[ext] || "application/octet-stream";
@@ -138,7 +166,7 @@ export async function GET(
         "X-Content-Type-Options": "nosniff",
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "Cross-Origin-Resource-Policy": "same-site",
-        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cache-Control": assetCacheControl,
       },
     });
   }
@@ -152,7 +180,7 @@ export async function GET(
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",
       "Cross-Origin-Resource-Policy": "same-site",
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Cache-Control": assetCacheControl,
     },
   });
 }

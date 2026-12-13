@@ -194,6 +194,78 @@ export async function uploadBufferToCloudinary(options: {
   };
 }
 
+/**
+ * Extracts a managed Cloudinary public_id ONLY from assets inside the portal's
+ * mutable upload folders (never touching shared seeded brand assets).
+ */
+export function extractManagedCloudinaryAsset(
+  rawUrl: string,
+): { publicId: string; resourceType: "image" | "video" } | null {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.hostname.toLowerCase() !== "res.cloudinary.com") return null;
+    const match =
+      /\/(image|video)\/upload\/(?:[^/]+\/)*?(malamahanadu\/(?:admin-images|admin-videos)\/[a-zA-Z0-9_-]{3,120})(?:\.[a-z0-9]+)?$/i.exec(
+        parsed.pathname,
+      );
+    if (!match) return null;
+    return {
+      resourceType: match[1].toLowerCase() === "video" ? "video" : "image",
+      publicId: match[2],
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Deletes an uploaded Cloudinary asset (server-side only; callers must enforce requireAdmin).
+ */
+export async function destroyCloudinaryAsset(
+  publicId: string,
+  resourceType: "image" | "video" = "image",
+): Promise<boolean> {
+  if (!/^malamahanadu\/(?:admin-images|admin-videos|members)\/[a-zA-Z0-9_-]{3,120}$/.test(publicId)) {
+    return false;
+  }
+  configureCloudinaryClient();
+  const res = (await cloudinary.uploader.destroy(publicId, {
+    resource_type: resourceType,
+    invalidate: true,
+  })) as { result?: string };
+  return res?.result === "ok" || res?.result === "not found";
+}
+
+export function buildSignedAssetSignature(
+  secret: string,
+  filename: string,
+  expiresEpochSec: number,
+): string {
+  return crypto
+    .createHmac("sha256", secret)
+    .update(`asset:${filename}:${expiresEpochSec}`)
+    .digest("base64url");
+}
+
+export function verifySignedAssetSignature(
+  secret: string,
+  filename: string,
+  expiresRaw: string | null,
+  sigRaw: string | null,
+): boolean {
+  if (!secret || !expiresRaw || !sigRaw || !/^\d{10,13}$/.test(expiresRaw)) {
+    return false;
+  }
+  const expiresSec = Number.parseInt(expiresRaw, 10);
+  if (!Number.isFinite(expiresSec) || expiresSec < Math.floor(Date.now() / 1000)) {
+    return false;
+  }
+  const expected = buildSignedAssetSignature(secret, filename, expiresSec);
+  const a = crypto.createHash("sha256").update(sigRaw, "utf8").digest();
+  const b = crypto.createHash("sha256").update(expected, "utf8").digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
 export async function uploadDataUrlToCloudinary(options: {
   dataUrl: string;
   folder: string;

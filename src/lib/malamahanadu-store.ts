@@ -98,6 +98,17 @@ function safeWrite<T>(key: string, value: T): void {
   }
 }
 
+function invalidateClientBootstrapFreshness(): void {
+  publicBootstrapped = false;
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.removeItem(BOOTSTRAP_FRESH_KEY);
+    } catch {
+      // Ignore storage error
+    }
+  }
+}
+
 function subscribeNoop(): () => void {
   return () => {};
 }
@@ -325,15 +336,12 @@ export async function bootstrapPublicStore(force = false): Promise<void> {
     try {
       const data = await apiRequest<{
         items: GalleryMediaItem[];
-        poll: PollConfigState & { votedOption: string | null };
-        authenticated: boolean;
-        mfaEnabled?: boolean;
+        poll: PollConfigState;
         overrides: CmsOverridesState;
         visitors: number;
-      }>(`/api/bootstrap${shouldRecordVisit ? "?visit=1" : ""}`);
+      }>("/api/public-bootstrap");
 
       window.sessionStorage.setItem(BOOTSTRAP_FRESH_KEY, String(Date.now()));
-      adminMfaConfigured = Boolean(data.mfaEnabled);
       safeWrite(KEYS.gallery, data.items);
       safeWrite(KEYS.poll, data.poll.options);
       safeWrite(KEYS.pollConfig, {
@@ -345,21 +353,23 @@ export async function bootstrapPublicStore(force = false): Promise<void> {
       });
       safeWrite(KEYS.cmsOverrides, data.overrides);
       safeWrite(KEYS.visitorCount, Math.max(1, Number(data.visitors || 1)));
+      window.localStorage.removeItem(LEGACY_TOKEN_KEY);
 
-      if (data.poll.votedOption) {
-        safeWrite(KEYS.pollVoted, data.poll.votedOption);
-      } else {
-        window.localStorage.removeItem(KEYS.pollVoted);
-        snapshotCache.delete(KEYS.pollVoted);
-        emitStoreChange();
-      }
-
-      if (data.authenticated) {
-        adminSessionAuthenticated = true;
-        window.localStorage.removeItem(LEGACY_TOKEN_KEY);
-        emitStoreChange();
-      } else {
-        clearAdminStorageKeys();
+      if (shouldRecordVisit) {
+        window.setTimeout(() => {
+          void fetch("/api/stats/visit", {
+            method: "POST",
+            credentials: "same-origin",
+            keepalive: true,
+          })
+            .then((r) => (r.ok ? (r.json() as Promise<{ visitors?: number }>) : null))
+            .then((visitData) => {
+              if (visitData && typeof visitData.visitors === "number" && visitData.visitors > 0) {
+                safeWrite(KEYS.visitorCount, visitData.visitors);
+              }
+            })
+            .catch(() => {});
+        }, 1200);
       }
     } catch {
       publicBootstrapped = false;
@@ -624,6 +634,7 @@ export async function addGalleryItem(
   );
   const updated = [created, ...getGalleryItems()];
   safeWrite(KEYS.gallery, updated);
+  invalidateClientBootstrapFreshness();
   return updated;
 }
 
@@ -640,6 +651,7 @@ export async function updateGalleryItemRecord(
   );
   const updated = getGalleryItems().map((g) => (g.id === id ? saved : g));
   safeWrite(KEYS.gallery, updated);
+  invalidateClientBootstrapFreshness();
   return updated;
 }
 
@@ -685,6 +697,7 @@ export async function saveCmsSection<T>(
     },
   );
   safeWrite(KEYS.cmsOverrides, overrides);
+  invalidateClientBootstrapFreshness();
   return overrides;
 }
 
@@ -700,6 +713,7 @@ export async function resetCmsSectionToDefault(
     },
   );
   safeWrite(KEYS.cmsOverrides, overrides);
+  invalidateClientBootstrapFreshness();
   return overrides;
 }
 
@@ -710,6 +724,7 @@ export async function deleteGalleryItem(id: string): Promise<GalleryMediaItem[]>
   );
   const updated = getGalleryItems().filter((g) => g.id !== id);
   safeWrite(KEYS.gallery, updated);
+  invalidateClientBootstrapFreshness();
   return updated;
 }
 
@@ -756,6 +771,7 @@ export async function saveAdminPollConfig(payload: {
   };
   safeWrite(KEYS.poll, next.options);
   safeWrite(KEYS.pollConfig, next);
+  invalidateClientBootstrapFreshness();
   if (payload.resetVotes && typeof window !== "undefined") {
     window.localStorage.removeItem(KEYS.pollVoted);
     snapshotCache.delete(KEYS.pollVoted);
@@ -780,6 +796,7 @@ export async function resetOrClearAdminPoll(
   };
   safeWrite(KEYS.poll, next.options);
   safeWrite(KEYS.pollConfig, next);
+  invalidateClientBootstrapFreshness();
   if (typeof window !== "undefined") {
     window.localStorage.removeItem(KEYS.pollVoted);
     snapshotCache.delete(KEYS.pollVoted);

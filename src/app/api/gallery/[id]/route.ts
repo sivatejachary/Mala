@@ -60,8 +60,24 @@ export async function DELETE(
     return jsonError("Invalid gallery item ID.", 400);
   }
 
-  const deleted = await removeGalleryItem(id);
-  if (!deleted) return jsonError("Gallery item not found.", 404);
+  const deletion = await removeGalleryItem(id);
+  if (!deletion.deleted) return jsonError("Gallery item not found.", 404);
+
+  if (deletion.removedSrc && !deletion.srcStillReferenced) {
+    try {
+      const {
+        destroyCloudinaryAsset,
+        extractManagedCloudinaryAsset,
+        isCloudinaryConfigured,
+      } = await import("@/lib/server/cloudinary");
+      const asset = extractManagedCloudinaryAsset(deletion.removedSrc);
+      if (asset && isCloudinaryConfigured()) {
+        await destroyCloudinaryAsset(asset.publicId, asset.resourceType);
+      }
+    } catch {
+      // Ignore upstream CDN cleanup errors after primary record deletion
+    }
+  }
 
   await logSecurityEvent({
     eventType: "ADMIN_ACTION",

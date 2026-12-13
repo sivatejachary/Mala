@@ -190,9 +190,7 @@ export function HomePortal() {
         ? livePollConfig.question
         : "";
   const isPollOpen =
-    livePollConfig.options.length > 0
-      ? livePollConfig.active
-      : Boolean(content.poll.question);
+    livePollConfig.options.length > 0 ? livePollConfig.active : false;
 
   const [quickTitleIdx, setQuickTitleIdx] = useState(0);
   const [quickName, setQuickName] = useState("");
@@ -1103,57 +1101,73 @@ export function HomePortal() {
             </div>
 
             <div className="bg-gradient-to-br from-[#0747a6] via-[#0b4fa2] to-[#1a1f37] px-4 py-3.5 sm:px-5 sm:py-4 border-b-4 border-[#ffcb05] text-white">
-              <div className="flex items-center gap-3.5 sm:gap-4">
-                <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl border-2 border-[#ffcb05] ring-2 ring-white/20 overflow-hidden shadow-lg bg-white shrink-0">
-                  {activeLeader.image ? (
-                    <img
-                      src={optimizeCloudinaryImageUrl(activeLeader.image, 360)}
-                      alt={activeLeader.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="size-full object-cover object-top"
-                    />
-                  ) : (
-                    <div
-                      aria-label={activeLeader.name}
-                      className="size-full flex items-center justify-center bg-slate-100 text-slate-400"
-                    >
-                      <User className="size-10 sm:size-12" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="min-w-0 flex-1 text-left space-y-1">
-                  <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-white leading-tight drop-shadow-xs">
-                    {activeLeader.name}
-                  </h3>
-                  <div className="inline-flex items-center rounded-full bg-[#ed1c24] px-3 py-1 text-[11px] font-bold leading-none text-white shadow-xs">
-                    {activeLeader.shortRole}
+              {activeLeader ? (
+                <div className="flex items-center gap-3.5 sm:gap-4">
+                  <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl border-2 border-[#ffcb05] ring-2 ring-white/20 overflow-hidden shadow-lg bg-white shrink-0">
+                    {activeLeader.image ? (
+                      <img
+                        src={optimizeCloudinaryImageUrl(activeLeader.image, 360)}
+                        alt={activeLeader.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="size-full object-cover object-top"
+                      />
+                    ) : (
+                      <div
+                        aria-label={activeLeader.name}
+                        className="size-full flex items-center justify-center bg-slate-100 text-slate-400"
+                      >
+                        <User className="size-10 sm:size-12" />
+                      </div>
+                    )}
                   </div>
-                  <p className="text-[11px] sm:text-xs text-blue-100/95 leading-snug line-clamp-2">
-                    {activeLeader.role}
-                  </p>
-                  {activeLeader.location && (
-                    <p className="flex items-center gap-1 text-[11px] text-blue-100 pt-0.5">
-                      <MapPin className="size-3 text-[#ffcb05] shrink-0" />
-                      <span className="truncate">{activeLeader.location}</span>
+
+                  <div className="min-w-0 flex-1 text-left space-y-1">
+                    <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-white leading-tight drop-shadow-xs">
+                      {activeLeader.name}
+                    </h3>
+                    <div className="inline-flex items-center rounded-full bg-[#ed1c24] px-3 py-1 text-[11px] font-bold leading-none text-white shadow-xs">
+                      {activeLeader.shortRole}
+                    </div>
+                    <p className="text-[11px] sm:text-xs text-blue-100/95 leading-snug line-clamp-2">
+                      {activeLeader.role}
                     </p>
-                  )}
+                    {activeLeader.location && (
+                      <p className="flex items-center gap-1 text-[11px] text-blue-100 pt-0.5">
+                        <MapPin className="size-3 text-[#ffcb05] shrink-0" />
+                        <span className="truncate">{activeLeader.location}</span>
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="py-6 text-center text-xs text-blue-100">
+                  {locale === "en"
+                    ? "Leadership directory updating soon."
+                    : "నాయకత్వ వివరాలు త్వరలో నవీకరించబడతాయి."}
+                </div>
+              )}
             </div>
 
             <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3 bg-[#fffdf6]">
-              <div className="rounded-lg bg-white border border-slate-200 border-l-4 border-l-[#0747a6] p-3 text-left shadow-2xs space-y-1.5">
-                <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-                  {activeLeader.snippet}
-                </p>
-                {activeLeader.cardSummary && (
-                  <p className="text-[11px] font-semibold text-[#018141]">
-                    {activeLeader.cardSummary}
+              {activeLeader ? (
+                <div className="rounded-lg bg-white border border-slate-200 border-l-4 border-l-[#0747a6] p-3 text-left shadow-2xs space-y-1.5">
+                  <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                    {activeLeader.snippet}
                   </p>
-                )}
-              </div>
+                  {activeLeader.cardSummary && (
+                    <p className="text-[11px] font-semibold text-[#018141]">
+                      {activeLeader.cardSummary}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-lg bg-white border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                  {locale === "en"
+                    ? "Committee updates will be shown once published by Admin."
+                    : "అడ్మిన్ ప్రచురించిన వెంటనే నాయకత్వ సమాచారం కనిపిస్తుంది."}
+                </div>
+              )}
 
               <div className="pt-2.5 border-t border-amber-200/70 flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">

@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { getDb } from "@/lib/server/db";
+import { getDb, withTransaction } from "@/lib/server/db";
 
 export const ADMIN_COOKIE_NAME = "mm_admin_session";
 export const POLL_COOKIE_NAME = "mm_poll_voted";
@@ -143,6 +143,75 @@ export function isAdminMfaConfigured(): boolean {
   return Boolean(process.env.ADMIN_TOTP_SECRET?.trim());
 }
 
+/** Returns whether one-time admin MFA recovery code hashes are configured. */
+export function hasAdminRecoveryCodesConfigured(): boolean {
+  return parseConfiguredRecoveryHashes().length > 0;
+}
+
+function normalizeRecoveryCode(raw: string): string {
+  return raw.toUpperCase().replace(/[^A-Z0-9]/g, "").trim();
+}
+
+function parseConfiguredRecoveryHashes(): string[] {
+  const raw = process.env.ADMIN_RECOVERY_CODES_HASHES?.trim();
+  if (!raw) return [];
+  return raw
+    .split(/[,\s]+/)
+    .map((h) => h.trim().toLowerCase())
+    .filter((h) => /^[0-9a-f]{64}$/.test(h));
+}
+
+/**
+ * Verifies and permanently burns one single-use recovery code inside a
+ * PostgreSQL advisory-locked transaction so codes cannot be replayed.
+ */
+async function consumeRecoveryCode(rawCode: string): Promise<boolean> {
+  const configured = parseConfiguredRecoveryHashes();
+  if (configured.length === 0) return false;
+
+  const clean = normalizeRecoveryCode(rawCode);
+  if (clean.length < 8) return false;
+  const digest = sha256Hex(clean);
+
+  const matchedHash = configured.find((h) => safeEqualText(digest, h));
+  if (!matchedHash) return false;
+
+  try {
+    return await withTransaction(async (client) => {
+      await client.query("SELECT pg_advisory_xact_lock(23772002)");
+      const res = await client.query<{ payload_json: string }>(
+        "SELECT payload_json FROM site_content WHERE locale = 'global' AND section = 'used_recovery_codes' LIMIT 1",
+      );
+      let usedHashes: string[] = [];
+      if (res.rows[0]?.payload_json) {
+        try {
+          const parsed = JSON.parse(res.rows[0].payload_json) as { used?: unknown };
+          if (Array.isArray(parsed.used)) {
+            usedHashes = parsed.used.filter((v): v is string => typeof v === "string");
+          }
+        } catch {
+          usedHashes = [];
+        }
+      }
+      if (usedHashes.includes(matchedHash)) {
+        return false;
+      }
+      const nextUsed = [...usedHashes, matchedHash];
+      await client.query(
+        `INSERT INTO site_content (locale, section, payload_json, updated_at)
+         VALUES ('global', 'used_recovery_codes', $1, $2)
+         ON CONFLICT (locale, section)
+         DO UPDATE SET payload_json = EXCLUDED.payload_json, updated_at = EXCLUDED.updated_at`,
+        [JSON.stringify({ used: nextUsed }), new Date().toISOString()],
+      );
+      return true;
+    });
+  } catch {
+    // Fail closed if recovery-code burn state cannot be persisted cleanly
+    return false;
+  }
+}
+
 /** Decodes RFC 4648 Base32 secret cleanly for TOTP validation. */
 function decodeBase32(base32: string): Buffer {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -190,18 +259,17 @@ export interface AdminCredentialCheckResult {
   configured: boolean;
   valid: boolean;
   mfaRequired?: boolean;
+  usedRecoveryCode?: boolean;
 }
 
-/** Validates admin username, scrypt-verified password, and optional TOTP MFA. */
-export function verifyAdminCredentials(
+function checkBaseAdminCredentials(
   username: string,
   password: string,
-  otpCode = "",
-): AdminCredentialCheckResult {
+): { configured: boolean; baseValid: boolean } {
   const configuredHash = process.env.ADMIN_PASSWORD_HASH?.trim();
   const configuredPlain = process.env.ADMIN_PASSWORD?.trim();
   if (!configuredHash && !configuredPlain) {
-    return { configured: false, valid: false };
+    return { configured: false, baseValid: false };
   }
 
   const expectedUser = (process.env.ADMIN_USERNAME?.trim() || "admin").toLowerCase();
@@ -221,7 +289,55 @@ export function verifyAdminCredentials(
     );
   }
 
-  if (!userMatches || !passwordMatches) {
+  return {
+    configured: true,
+    baseValid: userMatches && passwordMatches,
+  };
+}
+
+/** Validates admin username, scrypt-verified password, and optional TOTP MFA or single-use recovery code. */
+export async function verifyAdminCredentialsWithRecovery(
+  username: string,
+  password: string,
+  otpCode = "",
+): Promise<AdminCredentialCheckResult> {
+  const base = checkBaseAdminCredentials(username, password);
+  if (!base.configured) {
+    return { configured: false, valid: false };
+  }
+  if (!base.baseValid) {
+    return { configured: true, valid: false };
+  }
+
+  const totpSecret = process.env.ADMIN_TOTP_SECRET?.trim();
+  if (totpSecret) {
+    const trimmedOtp = otpCode.trim();
+    if (!trimmedOtp) {
+      return { configured: true, valid: false, mfaRequired: true };
+    }
+    if (verifyTotpCode(totpSecret, trimmedOtp)) {
+      return { configured: true, valid: true, usedRecoveryCode: false };
+    }
+    if (await consumeRecoveryCode(trimmedOtp)) {
+      return { configured: true, valid: true, usedRecoveryCode: true };
+    }
+    return { configured: true, valid: false, mfaRequired: true };
+  }
+
+  return { configured: true, valid: true };
+}
+
+/** Synchronous credential + TOTP verification helper. */
+export function verifyAdminCredentials(
+  username: string,
+  password: string,
+  otpCode = "",
+): AdminCredentialCheckResult {
+  const base = checkBaseAdminCredentials(username, password);
+  if (!base.configured) {
+    return { configured: false, valid: false };
+  }
+  if (!base.baseValid) {
     return { configured: true, valid: false };
   }
 

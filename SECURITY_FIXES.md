@@ -1,50 +1,43 @@
-# Security Fixes Changelog — Mala Mahanadu Portal
+# Security Fixes Summary — Mala Mahanadu Portal
 
-All application fixes below are implemented in code, compiled cleanly via `npm run check` (`eslint`, `tsc --noEmit`, `next build`), and tested against the standalone production build at `http://127.0.0.1:3099`.
+All application-level security, performance, and QA fixes below are committed cleanly and verified via `npm run check` (`eslint`, `tsc --noEmit`, `next build`) plus isolated `staging_audit` API & multi-viewport Playwright E2E suites.
 
 ---
 
-## 1. Authentication, MFA, Sessions, & Revocation
+## 1. Authentication, MFA, Recovery Codes, & Session Hardening
 - **`src/lib/server/auth.ts`**:
-  - Removed all hardcoded credentials and static signing fallbacks; admin login returns `503` if neither `ADMIN_PASSWORD_HASH` nor `ADMIN_PASSWORD` is configured.
-  - Enforced OWASP `scrypt` (`N=16384, r=8, p=1`) password hashing & timing-safe verification (`hashPasswordScrypt`, `verifyPasswordScrypt`).
-  - Added optional RFC 6238 Base32 TOTP 6-digit MFA verification (`verifyTotpCode`, `isAdminMfaConfigured`) controlled via `ADMIN_TOTP_SECRET`.
-  - Bound session tokens (`mm_admin_session`) to `jti`, `role: "admin"`, credential `ver`, and `12h` expiry; stores persistent revocations in PostgreSQL `revoked_tokens` AND in-process `globalThis.__mmRevokedJtis` cache.
-  - Hardened `isTokenRevoked()` to fail **closed** (`return true`) on transient PostgreSQL errors instead of allowing revoked tokens through.
-- **`src/lib/server/rate-limit.ts`**:
-  - Backed rate limiting with PostgreSQL `rate_limits` + in-memory fallback (`consumeRateLimit`, `isLoginLocked`, `recordFailedLoginAttempt`, `clearFailedLoginAttempts`).
-  - Added `scopeByIp?: boolean` to enforce both **per-IP** (`auth-fail`, locks at `#6`) and **cross-IP account-wide** (`auth-fail-acct`, locks at `#17`) brute-force cool-downs (`15m`, `HTTP 429` + `Retry-After`).
-- **`src/app/admin-login/page.tsx` & `src/lib/malamahanadu-store.ts`**:
-  - Eliminated `localStorage["adminToken"]` completely; UI admin state syncs strictly from `HttpOnly` server session verification (`/api/bootstrap`, `/api/auth/session`).
-- **`scripts/setup-admin-secrets.mjs` & `README.md`**:
-  - Added CLI generator outputting `scrypt` password hashes, 256-bit `SESSION_SECRET`, and optional Base32 `ADMIN_TOTP_SECRET`; scrubbed default credentials from docs.
+  - Implemented `verifyAdminCredentialsWithRecovery()` supporting OWASP `scrypt`, RFC 6238 6-digit TOTP (`ADMIN_TOTP_SECRET`), and single-use SHA-256 recovery codes (`ADMIN_RECOVERY_CODES_HASHES`).
+  - Added `consumeRecoveryCode()` executing inside `withTransaction` (`pg_advisory_xact_lock(23772002)`) persisting used digests to `site_content (locale='global', section='used_recovery_codes')` so each code works strictly once.
+  - Added fail-closed `isTokenRevoked()` (`return true` on DB error) + process-level `__mmRevokedJtis` cache + PostgreSQL `revoked_tokens` table + `12h` expiry + `HttpOnly; SameSite=Strict` cookies.
+- **`src/app/api/auth/login/route.ts` & `src/app/admin-login/page.tsx` & `src/app/api/admin/security/route.ts`**:
+  - Emits `AUTH_MFA_RECOVERY_USED` high-severity security audit log when a recovery code signs in; reports `recoveryCodesConfigured` in `/api/admin/security`; updated MFA input UI to accept either 6-digit TOTP or `XXXX-XXXX-XXXX` recovery codes.
+- **`scripts/setup-admin-secrets.mjs` & `.env.example`**:
+  - Updated `--with-mfa` generator to output `ADMIN_TOTP_SECRET`, `ADMIN_RECOVERY_CODES_HASHES`, and 8 one-time recovery codes cleanly for admin backup storage.
+- **`src/lib/server/rate-limit.ts` & `src/lib/server/security-log.ts`**:
+  - Prioritized platform-verified IP headers (`x-vercel-forwarded-for` -> `cf-connecting-ip` -> `x-real-ip` -> `x-forwarded-for`) across edge and API handlers; enforced per-IP (`#6`) + distributed cross-IP account-wide (`#17`) `429` lockouts.
 
----
+## 2. Cloudinary Authorization, Signed Uploads, & Sandbox CSP Fix
+- **`src/lib/server/cloudinary.ts`**:
+  - Rejected placeholder masked secret strings (`^\*+$`) in `isRealSecretValue()`.
+  - Added `extractManagedCloudinaryAsset()`, `destroyCloudinaryAsset()` (restricted strictly to mutable `malamahanadu/admin-images`, `malamahanadu/admin-videos`, and `malamahanadu/members` folders), `buildSignedAssetSignature()`, and `verifySignedAssetSignature()`.
+- **`src/app/api/upload/route.ts` & `src/app/api/gallery/[id]/route.ts`**:
+  - Added authenticated `DELETE /api/upload` gated by `requireAdmin()` + folder allowlist regex + `ADMIN_ACTION` logging; hooked automatic unreferenced CDN asset deletion into `DELETE /api/gallery/[id]`.
+- **`next.config.ts` & `src/app/api/uploads/[filename]/route.ts`**:
+  - Excluded `/api/uploads/` from `next.config.ts`'s page-level `Content-Security-Policy` rule so `/api/uploads/[filename]` enforces **`Content-Security-Policy: default-src 'none'; sandbox`**.
+  - Required HMAC `?exp=&sig=` token or admin session on `priv-*` fallback uploads (`401` unsigned, `private, no-store` signed `200`).
 
-## 2. Edge Proxy, Trusted IP Extraction, & CSRF
+## 3. API Validation, Replay/Race Prevention, & Anti-Cloning Controls
+- **`src/lib/server/repositories.ts`, `validators.ts`, `src/app/api/donations/route.ts`, `members/route.ts`**:
+  - Added `isPrivateOrLoopbackHost()` SSRF check in `isSafePortalUrl()`.
+  - Added `DuplicateDonationError` + `extractDonationTransactionRef()` inside `createDonation()` advisory-locked transaction blocking duplicate UTR refs & identical 10-minute replays (`409`), while forcing `status = 'pending'`.
+  - Moved active Aadhaar uniqueness check inside `createMember()`'s transaction (`DuplicateAadhaarError` -> `409`).
 - **`src/proxy.ts`**:
-  - Enforces **fail-closed** `verifyProxyAdminCookie()` requiring configured `SESSION_SECRET >= 16` chars before trusting `/admin/*` cookies (`307` -> `/admin-login`).
-  - Prioritizes platform-verified IP headers (`x-vercel-forwarded-for` -> `cf-connecting-ip` -> `x-real-ip` -> `x-forwarded-for`) in `extractClientIp()` (and matched in `src/lib/server/security-log.ts`).
-  - Expanded `SENSITIVE_PATH_PATTERNS` to return `404` (`noindex, nofollow`) for `.env*`, `.git*`, `SECURITY*.md`, `VULNERABILITIES_REPORT.md`, `ANTI_CLONING_REPORT.md`, `AGENTS.md`, `README.md`, `Dockerfile*`, `eslint.config.*`, `tsconfig*.json`, `/backups/`, `/.vercel/`, `/data/`, `/scripts/`, `*.sql`, `*.map`.
-  - Blocks known vulnerability scanners and bulk copiers (`HTTrack`, `WebCopier`, `Scrapy`, `sqlmap`, `nikto`, etc.) with `403`, blocks cross-site media hotlinking (`403`), enforces dual sliding burst budgets (`300/10s` pages, `60/10s` APIs), and sets HTTPS-only HSTS.
-- **`src/lib/server/http.ts`**:
-  - Implemented `requireSameOrigin(request)` inside `requireAdmin()` and public mutation endpoints (`/api/auth/login`, `/api/poll`, `/api/stats/visit`, `/api/track`) blocking cross-origin writes (`403`).
-  - Enforced strict UTF-8 byte limits in `parseJsonBody(request, maxBytes)` (`413`) and `private, no-store, max-age=0` response headers.
+  - Fail-closed `verifyProxyAdminCookie()` (`envSecret.length >= 16`); blocked all 6 root report filenames (`SECURITY*.md`, `VULNERABILITIES_REPORT.md`, `PERFORMANCE_REPORT.md`, `API_TEST_RESULTS.md`, `PRODUCTION_READINESS.md`), `AGENTS.md`, `.env*`, `.git*`, `/backups/` with `404`; blocked scanners (`HTTrack`/`sqlmap`/`Scrapy`) with `403`, cross-site media hotlinks (`403`), and API scraping bursts (`429` after 60/10s) while keeping `Googlebot`, `Bingbot`, `/robots.txt`, `/sitemap.xml`, and `/page-sitemap.xml` open.
 
----
-
-## 3. PostgreSQL, Cloudinary, APIs, & Frontend Sink Hardening
-- **`src/lib/server/db.ts`**:
-  - Replaced SQLite completely with SSL/TLS PostgreSQL (`pg`, `sslmode=require`), initializing `members`, `donations`, `complaints`, `gallery_items`, `poll_options`, `site_metrics`, `sequences`, `site_content`, `revoked_tokens`, `security_events`, `rate_limits`, and `app_metadata`.
-  - Eliminated table identifier template interpolation in `getRowCount()` via typed constant SQL lookup map `ROW_COUNT_SQL`.
-- **`src/lib/server/repositories.ts` & `src/app/api/members/route.ts`**:
-  - Uses parameterized PostgreSQL queries throughout and moved active Aadhaar duplication checks inside `createMember()`'s advisory-locked transaction (`withTransaction` / `allocateNextSequence`), raising `DuplicateAadhaarError` mapped to non-enumerable HTTP `409`.
-- **`src/lib/server/cloudinary.ts` & `src/app/api/upload/*`**:
-  - Updated `isRealSecretValue()` to reject masked asterisk strings (`^\*+$`); enforced admin-only upload auth, `4 MB` buffer validation, magic-byte signature verification, canonical path containment, cross-site hotlink rejection (`403`), and `Content-Security-Policy: default-src 'none'; sandbox`.
-- **`src/components/sites/malamahanadu/SeoStructuredData.tsx` & `MembershipIdCard.tsx`**:
-  - Added `safeSerializeJsonLd()` escaping `<`, `>`, `&`, `\u2028`, `\u2029` inside `<script type="application/ld+json">`.
-  - Replaced `QRCode.toString(..., { type: "svg" })` + `dangerouslySetInnerHTML` with `QRCode.toDataURL(...)` rendered via `<img>`.
-- **`next.config.ts` & `src/app/**`**:
-  - Configured `poweredByHeader: false`, `productionBrowserSourceMaps: false`, `compiler.removeConsole`, global CSP + defense-in-depth headers, AI scraper `Disallow` directives in `robots.ts`, ownership metadata in `layout.tsx`, and `/page-sitemap.xml` mirroring `/sitemap.xml`.
-- **`scripts/backup-postgres.mjs`**:
-  - Created verified PostgreSQL JSON snapshot backup script writing `0o600` files in `backups/` (gitignored).
+## 4. Database Pooling, Query Consolidation, Caching, & UI Polish
+- **`src/lib/server/db.ts` & `repositories.ts`**:
+  - Tuned serverless `Pool` (`max: 5`, `idleTimeoutMillis: 10_000`, `keepAlive: true`, `allowExitOnIdle: true`, `pool.on("error")`, and single-retry `isTransientConnectionError()`).
+  - Applied `7` new PostgreSQL indexes on `members`, `donations`, `complaints`, `gallery_items`, `poll_options`, and `revoked_tokens`.
+  - Consolidated 5 bootstrap queries into 1 single CTE via `queryFast()` (skipping cold preflight query), stripped unchanged CMS defaults (`183,547` -> `20,703` bytes), wrapped public data in Next.js `unstable_cache` (`mm-bootstrap` tag + `revalidateTag`), and added edge-cacheable `/api/public-bootstrap` (`s-maxage=30, stale-while-revalidate=120`) alongside deferred `/api/stats/visit` tracking.
+- **`src/components/sites/malamahanadu/HomePortal.tsx`, `MembershipIdCard.tsx`, `SeoStructuredData.tsx`, `malamahanadu-store.ts`, `admin/gallery/page.tsx`**:
+  - Replaced QR SVG `dangerouslySetInnerHTML` with PNG Data URL `<img />`; added `safeSerializeJsonLd()`; fixed empty-poll `LIVE` badge & empty-leader guards; invalidated client bootstrap cache immediately on admin mutations; constrained Admin Gallery modal scroll height cleanly.

@@ -3,7 +3,7 @@ import {
   ADMIN_COOKIE_NAME,
   createSessionToken,
   getSessionMaxAgeSeconds,
-  verifyAdminCredentials,
+  verifyAdminCredentialsWithRecovery,
 } from "@/lib/server/auth";
 import {
   buildCookieOptions,
@@ -60,7 +60,11 @@ export async function POST(request: Request) {
   }
 
   const otpCode = typeof body.otp === "string" ? body.otp : "";
-  const result = verifyAdminCredentials(body.username, body.password, otpCode);
+  const result = await verifyAdminCredentialsWithRecovery(
+    body.username,
+    body.password,
+    otpCode,
+  );
 
   if (!result.configured) {
     await logSecurityEvent({
@@ -102,13 +106,23 @@ export async function POST(request: Request) {
   await clearFailedLoginAttempts(request, normalizedUser);
   const token = await createSessionToken(normalizedUser);
 
-  await logSecurityEvent({
-    eventType: "AUTH_SUCCESS",
-    severity: "info",
-    route: "/api/auth/login",
-    request,
-    detail: `Admin '${normalizedUser}' signed in`,
-  });
+  if (result.usedRecoveryCode) {
+    await logSecurityEvent({
+      eventType: "AUTH_MFA_RECOVERY_USED",
+      severity: "high",
+      route: "/api/auth/login",
+      request,
+      detail: `Single-use MFA recovery code consumed for admin '${normalizedUser}'`,
+    });
+  } else {
+    await logSecurityEvent({
+      eventType: "AUTH_SUCCESS",
+      severity: "info",
+      route: "/api/auth/login",
+      request,
+      detail: `Admin '${normalizedUser}' signed in`,
+    });
+  }
 
   const response = jsonOk(
     {

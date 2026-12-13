@@ -6,6 +6,7 @@ export type SecurityEventType =
   | "AUTH_FAILURE"
   | "AUTH_LOCKOUT"
   | "AUTH_MFA_REQUIRED"
+  | "AUTH_MFA_RECOVERY_USED"
   | "AUTH_UNCONFIGURED"
   | "AUTH_LOGOUT"
   | "UNAUTHORIZED_ACCESS"

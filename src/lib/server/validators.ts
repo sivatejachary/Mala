@@ -101,7 +101,33 @@ export function isValidDob(dob: string): boolean {
   return day >= 1 && day <= maxDays;
 }
 
-/** Ensures links and media URLs never use unsafe protocols like javascript: or text/html data URIs. */
+/** Checks whether an external URL host points to loopback, link-local, or private network space (SSRF defense). */
+function isPrivateOrLoopbackHost(hostname: string): boolean {
+  const h = hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (
+    h === "localhost" ||
+    h === "::1" ||
+    h === "0.0.0.0" ||
+    h.endsWith(".local") ||
+    h.endsWith(".internal") ||
+    h === "metadata.google.internal"
+  ) {
+    return true;
+  }
+  const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (!ipv4) return false;
+  const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
+}
+
+/** Ensures links and media URLs never use unsafe schemes or private/loopback SSRF targets. */
 export function isSafePortalUrl(
   rawUrl: string,
   options: { allowDataImage?: boolean; allowHash?: boolean } = {},
@@ -118,7 +144,13 @@ export function isSafePortalUrl(
   }
   try {
     const parsed = new URL(trimmed);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return false;
+    }
+    if (isPrivateOrLoopbackHost(parsed.hostname)) {
+      return false;
+    }
+    return true;
   } catch {
     return false;
   }

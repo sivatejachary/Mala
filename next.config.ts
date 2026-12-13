@@ -15,11 +15,7 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
 ].join("; ");
 
-const SECURITY_HEADERS = [
-  {
-    key: "Content-Security-Policy",
-    value: CONTENT_SECURITY_POLICY,
-  },
+const NON_CSP_SECURITY_HEADERS = [
   {
     key: "X-Content-Type-Options",
     value: "nosniff",
@@ -50,6 +46,14 @@ const SECURITY_HEADERS = [
   },
 ];
 
+const SECURITY_HEADERS = [
+  {
+    key: "Content-Security-Policy",
+    value: CONTENT_SECURITY_POLICY,
+  },
+  ...NON_CSP_SECURITY_HEADERS,
+];
+
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
@@ -66,8 +70,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        source: "/((?!api/uploads/).*)",
         headers: SECURITY_HEADERS,
+      },
+      {
+        source: "/api/uploads/:path*",
+        headers: NON_CSP_SECURITY_HEADERS,
       },
     ];
   },

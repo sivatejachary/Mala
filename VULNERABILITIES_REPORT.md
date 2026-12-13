@@ -1,184 +1,116 @@
 # Vulnerabilities Report — Mala Mahanadu Portal
 
 > [!IMPORTANT]
-> Per strict reporting controls, **no actual passwords, hashes, database passwords, API secrets, or session tokens** appear in this document. Dynamic attack simulations were executed strictly against the local standalone build at `http://127.0.0.1:3099`.
+> **Zero Actual Secrets Exposed:** Per strict security controls, no passwords, hashes, `DATABASE_URL` credentials, `CLOUDINARY_API_SECRET`, `SESSION_SECRET`, or recovery code strings are printed anywhere in this document.
 
 ---
 
-## Vulnerability Register (`V-01` – `V-16`)
+## Vulnerability Register (`V-01` – `V-19`)
 
-### V-01: Exposed Credentials & Secret Rotation Requirement (Historical Defaults + Setup Credential Exposure)
+### V-01: Compromised Secrets Requiring Rotation (Git Commit `c8fae34` DB URI & Setup Prompt Cloudinary Secret)
 - **Severity:** **Critical**
-- **Affected Files / Endpoints:** `src/lib/server/auth.ts`, `README.md`, `src/lib/server/cloudinary.ts`, `POST /api/auth/login`, host environment secrets (`DATABASE_URL`, `CLOUDINARY_API_SECRET`)
-- **Root Cause:** Early repository history contained a default admin password and fallback signing string, and during later infrastructure provisioning, PostgreSQL (`DATABASE_URL`) and Cloudinary (`CLOUDINARY_API_SECRET`) credentials were pasted outside an encrypted secret vault.
-- **Security Impact:** Anyone with access to historical commits or setup transcripts could attempt privileged logins, forge tokens if secrets were not rotated, or access external DB/media accounts.
-- **Implemented Fix:** Removed all hardcoded credentials and fallback secrets from `auth.ts` and `README.md`. Admin authentication fails closed (`503`) unless `ADMIN_PASSWORD_HASH` (or `ADMIN_PASSWORD`) is configured; `src/proxy.ts` fails closed unless `SESSION_SECRET` (`>= 16` chars) is configured; `src/lib/server/auth.ts` generates a 256-bit CSPRNG runtime key stored in PostgreSQL `app_metadata` only if `SESSION_SECRET` is omitted on a standalone host; added `scripts/setup-admin-secrets.mjs`.
-- **Testing Evidence:** Static repository scan & production `.next/static` JS bundle scan (`39` JS files / `60` total static files) detected `0` secret patterns or hardcoded credentials; unauthenticated/forged cookies rejected (`401`/`307`).
-- **Current Status:** **Verified Fixed in Code — MANDATORY MANUAL INFRASTRUCTURE ACTION:** Rotate `DATABASE_URL` credentials in Prisma Postgres, rotate `CLOUDINARY_API_SECRET` in Cloudinary console, generate fresh `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, and `ADMIN_TOTP_SECRET` via `node scripts/setup-admin-secrets.mjs --with-mfa`, update Vercel Environment Variables, and redeploy.
+- **Affected Files / Systems:** Git history commit `c8fae34` (`.env.example`), historical `auth.ts`/`README.md` defaults, live `DATABASE_URL` & `CLOUDINARY_API_SECRET`
+- **Root Cause:** Commit `c8fae34` committed a live `DATABASE_URL` URI in `.env.example` (subsequently cleaned in later commits, but still present in Git object history), and initial Cloudinary API credentials were pasted during interactive provisioning.
+- **Security Impact:** Anyone inspecting historical repository commits on GitHub or setup transcripts could obtain unauthorized PostgreSQL or Cloudinary access until rotated.
+- **Implemented Fix:** Removed all secrets from current `HEAD`, `.env.example`, `src/`, and `.next/static/`; added `isRealSecretValue()` rejecting masked placeholder strings (`^\*+$`) in `src/lib/server/cloudinary.ts`; enforced fail-closed auth & proxy verification.
+- **Testing Evidence:** Scanned all `144` commits via `git log -p` (`c8fae34` `.env.example` flagged explicitly for DB rotation) and audited `60` `.next/static/` assets (`39` JS chunks -> `0` credential leaks).
+- **Current Status:** **Fixed in Current Code — MANDATORY MANUAL ROTATION REQUIRED:** Rotate PostgreSQL role password on `db.prisma.io`, rotate & revoke old `CLOUDINARY_API_SECRET` in Cloudinary Console (`mxfoboyl`), generate fresh admin/MFA secrets, and update Vercel Env Vars (optionally rewrite git history with BFG/git-filter-repo).
 
 ---
 
-### V-02: Insufficient Login Brute-Force & Distributed Credential-Stuffing Defenses + MFA Support
+### V-02: Missing Brute-Force Rate Limiting, Distributed Account Lockout, & Single-Use 2FA Recovery Codes
 - **Severity:** **Critical**
-- **Affected Files / Endpoints:** `src/app/api/auth/login/route.ts`, `src/lib/server/rate-limit.ts`, `src/app/admin-login/page.tsx`
-- **Root Cause:** Early login handling lacked rate limits and MFA; prior PostgreSQL rate limiting only keyed failures by `ipHash + username` without a cross-IP global account lockout.
-- **Security Impact:** Attackers rotating proxy IPs or HTTP `X-Forwarded-For` headers could attempt unlimited guesses against an admin username without triggering account-wide throttling.
-- **Implemented Fix:** Implemented dual PostgreSQL (`rate_limits`) + in-memory lockout in `rate-limit.ts` (`auth-fail` per-IP + `scopeByIp: false` global `auth-fail-acct`), locking out after `5` failures per IP and `16` distributed failures across distinct IPs for `15` minutes (`429` + `Retry-After`), emitting `AUTH_FAILURE`/`AUTH_LOCKOUT` telemetry, and supporting optional RFC 6238 Base32 TOTP MFA (`ADMIN_TOTP_SECRET`).
-- **Testing Evidence:** Dynamic pentest `T6` against `http://127.0.0.1:3099` verified:
-  - Single IP: attempts `1–5` returned `401`, attempt `#6` locked out with `429`.
-  - Cross-IP distribution (`18` distinct synthetic `x-vercel-forwarded-for` IPs `198.51.100.50..67` targeting the same account): attempts `1–16` returned `401`, attempts `#17` & `#18` returned `429` (`AUTH_LOCKOUT` logged).
-- **Current Status:** **Verified Fixed** (enable `ADMIN_TOTP_SECRET` in Vercel env vars for mandatory 2FA on production admin login).
+- **Affected Files / Endpoints:** `src/lib/server/auth.ts`, `src/lib/server/rate-limit.ts`, `src/app/api/auth/login/route.ts`, `src/app/admin-login/page.tsx`, `scripts/setup-admin-secrets.mjs`
+- **Root Cause:** Early login flows lacked rate limiting, cross-IP account-wide throttling, and backup recovery codes for TOTP 2FA lockouts.
+- **Security Impact:** Automated online credential stuffing across rotating IPs or loss of authenticator device could either compromise or permanently lock out admin access.
+- **Implemented Fix:** Implemented dual PostgreSQL (`rate_limits`) + in-memory per-IP (`#6` -> `429`) and distributed cross-IP global account lockout (`auth-fail-acct`, `#17` -> `429`), RFC 6238 TOTP MFA (`ADMIN_TOTP_SECRET`), and cryptographic single-use recovery codes (`ADMIN_RECOVERY_CODES_HASHES`) burned atomically inside `withTransaction` (`pg_advisory_xact_lock(23772002)`) with `AUTH_MFA_RECOVERY_USED` logging.
+- **Testing Evidence:** Staging `T_AUTH` verified `missingOtp -> 401 (mfaRequired: true)`, TOTP login `200`, recovery code 1st use `200`, replay of burned recovery code `401`, per-IP lockout `[401x5, 429]`, and cross-IP 18-IP distributed lockout `[401x16, 429, 429]`. Browser QA verified `/admin-login` UI recovery code login (`200` -> `/admin/dashboard`).
+- **Current Status:** **Verified Fixed in Code** (set generated `ADMIN_TOTP_SECRET` + `ADMIN_RECOVERY_CODES_HASHES` in Vercel Production env vars).
 
 ---
 
-### V-03: Unprotected Statistics Endpoint & Internal Health Metadata Disclosure
-- **Severity:** **High**
-- **Affected Files / Endpoints:** `src/app/api/stats/route.ts`, `src/app/api/health/route.ts`
-- **Root Cause:** `/api/stats` lacked `requireAdmin()` checks, and `/api/health` exposed Node runtime internals and raw caught database error messages to anonymous callers.
-- **Security Impact:** Anonymous reconnaissance of record counts, server engine versions, and diagnostic trace text.
-- **Implemented Fix:** Gated `GET /api/stats` behind `requireAdmin()` + `private, no-store`; scrubbed public `GET /api/health` responses to minimal health status (`{ status: "ok", timestamp }` or sanitized degraded status) while keeping detailed diagnostics limited and error-sanitized.
-- **Testing Evidence:** Dynamic penetration check verified unauthenticated `/api/stats` returns `401` and unauthenticated `/api/admin/security` returns `401`.
-- **Current Status:** **Verified Fixed**.
-
----
-
-### V-04: Missing Edge Admin Route Gate & `localStorage` Session Marker
-- **Severity:** **High**
-- **Affected Files / Endpoints:** `src/proxy.ts`, `src/lib/malamahanadu-store.ts`, `/admin/*`
-- **Root Cause:** No edge proxy enforced authentication before `/admin/*` page shell rendering, and client state previously stored `"adminToken"` in `localStorage`.
-- **Security Impact:** Unauthenticated browsers could receive `/admin` route markup before client redirects and relied on DOM-accessible storage instead of cookie-verified server auth.
-- **Implemented Fix:** Added `src/proxy.ts` verifying signed `mm_admin_session` cookies and redirecting unauthenticated `/admin/*` requests (`307` -> `/admin-login`) with `Cache-Control: private, no-store, max-age=0`; eliminated `localStorage["adminToken"]` writes and synchronized auth state via `/api/bootstrap` and `/api/auth/session` `HttpOnly` cookies.
-- **Testing Evidence:** Both Node `T4` (`GET /admin` redirect status `307` -> `/admin-login`) and Chromium browser inspection (`http://127.0.0.1:3099/admin` landed on `/admin-login`, zero admin UI leaked) verified the gate.
-- **Current Status:** **Verified Fixed**.
-
----
-
-### V-05: Missing Server-Side JTI Session Revocation & Overlong / Fail-Open Token Verification
-- **Severity:** **High**
-- **Affected Files / Endpoints:** `src/lib/server/auth.ts`, `src/app/api/auth/logout/route.ts`, `src/lib/server/db.ts`
-- **Root Cause:** Sessions originally lacked `jti` revocation and failed open if the revocation check threw on a transient DB error.
-- **Security Impact:** Stolen cookies remained usable after logout or during transient database outages.
-- **Implemented Fix:** Added `jti`, `role: "admin"`, credential `ver` binding, and `12h` expiration; backed revocation with PostgreSQL `revoked_tokens` plus process-level `globalThis.__mmRevokedJtis` cache; updated `isTokenRevoked()` to fail **closed** (`return true`) on transient DB errors; set admin cookies `HttpOnly; SameSite=Strict`.
-- **Testing Evidence:** PostgreSQL `revoked_tokens` schema + logout route verified; fail-closed fallback + TypeScript strict build verified via code review & `npm run check`.
-- **Current Status:** **Verified Fixed in Code**.
-
----
-
-### V-06: Missing CSRF Validation & Client-Writable Poll Cookie
-- **Severity:** **High**
-- **Affected Files / Endpoints:** `src/lib/server/http.ts`, `src/app/api/poll/route.ts`, all mutating API routes
-- **Root Cause:** Mutating endpoints lacked strict `Origin` / `Sec-Fetch-Site` enforcement, and `mm_poll_voted` omitted `httpOnly: true`.
-- **Security Impact:** Permitted cross-site request forgery (`POST`/`PUT`/`PATCH`/`DELETE`) and client-side voting cookie manipulation.
-- **Implemented Fix:** Implemented `requireSameOrigin()` across `requireAdmin()` and public mutating routes (`/api/auth/login`, `/api/poll`, `/api/stats/visit`, `/api/track`) and configured `mm_poll_voted` with `httpOnly: true`.
-- **Testing Evidence:** Dynamic test `T4` sent `POST /api/auth/login` with `Origin: https://evil-attacker.example` and `Sec-Fetch-Site: cross-site` and observed `403`.
-- **Current Status:** **Verified Fixed**.
-
----
-
-### V-07: Missing HTTP Security Headers & Exposed `X-Powered-By` Header
-- **Severity:** **Medium**
-- **Affected Files / Endpoints:** `next.config.ts`, `src/proxy.ts`
-- **Root Cause:** Default configuration lacked strict security response headers and emitted `X-Powered-By: Next.js`.
-- **Security Impact:** Weakened defense against clickjacking, MIME sniffing, referrer leakage, and technology fingerprinting.
-- **Implemented Fix:** Set `poweredByHeader: false`, `CSP` (`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, Cloudinary `img-src` / `media-src` explicit allowlist), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Frame-Options: SAMEORIGIN`, `COOP`, `CORP`, and HTTPS-conditional `Strict-Transport-Security` (`max-age=31536000; includeSubDomains`).
-- **Testing Evidence:** `T1_Headers` verified all headers over HTTP & forwarded HTTPS and confirmed `X-Powered-By` is absent (`null`).
-- **Current Status:** **Verified Fixed**.
-
----
-
-### V-08: Aadhaar Duplicate Member Enumeration Risk
-- **Severity:** **Medium**
-- **Affected Files / Endpoints:** `src/app/api/members/route.ts`
-- **Root Cause:** Returning the existing Member ID inside duplicate-Aadhaar `409` responses allowed targeted enumeration.
-- **Security Impact:** Exposed active Member IDs linked to known/guessed Aadhaar numbers.
-- **Implemented Fix:** Replaced the `409` body with a generic non-enumerable message (`Member ID` omitted) alongside rate limiting on registration (`10/10m`) and `/api/members/verify/[memberId]` (`25/min`).
-- **Testing Evidence:** Code inspection confirmed `409` omits existing Member ID; `/api/members` list returns `401` unauthenticated (`T4`).
-- **Current Status:** **Verified Fixed**.
-
----
-
-### V-09: Unbounded Request Bodies, Missing `[id]` Validation, & Unsafe CMS Payload Keys
-- **Severity:** **Medium**
-- **Affected Files / Endpoints:** `src/lib/server/http.ts`, `src/lib/server/validators.ts`, `src/app/api/**/[id]/route.ts`, `src/app/api/content/route.ts`
-- **Root Cause:** Request parsing lacked strict byte limits, `[id]` parameters lacked regex validation, and admin CMS overrides accepted unsanitized keys/markup strings.
-- **Security Impact:** DoS via multi-MB payloads, malformed `[id]` lookups, prototype pollution (`__proto__`), and stored HTML/script injection attempts.
-- **Implemented Fix:** Enforced byte-bounded `parseJsonBody()` (`413`), `isValidRecordId()` validation, and strict `validateCmsSectionPayload()` rejecting `<script>`, inline `on*=`, `javascript:`, and prototype-pollution keys.
-- **Testing Evidence:** Dynamic test `T4` verified `POST /api/auth/login` SQLi string cleanly rejected (`401`), `/api/uploads/..%2F..%2F.env` rejected (`404`); `npm run check` confirmed strict TypeScript safety.
-- **Current Status:** **Verified Fixed**.
-
----
-
-### V-10: Sensitive Path Probe Exposure, Missing Hotlink Guard, & Production Sourcemap Risk
-- **Severity:** **Medium**
-- **Affected Files / Endpoints:** `src/proxy.ts`, `src/app/api/uploads/[filename]/route.ts`, `next.config.ts`
-- **Root Cause:** No uniform block rejected probes to `.env*`, `.git*`, `.sql`, `.map`, or internal folders, and upload responses lacked sandbox headers & hotlink guards.
-- **Security Impact:** Config/documentation leakage, client code reconstruction from source maps, and cross-site media hotlinking.
-- **Implemented Fix:** Set `productionBrowserSourceMaps: false` and production `compiler.removeConsole`, blocked sensitive probe patterns (`404`), blocked cross-site non-navigation hotlinks (`403`), and added `Content-Security-Policy: default-src 'none'; sandbox` on served uploaded assets.
-- **Testing Evidence:** `T2_SensitivePaths` verified `13/13` probes -> `404`; `T3` verified cross-site hotlinks -> `403`; `.next/static` inspection found `0` `.map` files across `60` assets.
-- **Current Status:** **Verified Fixed**.
-
----
-
-### V-11: Vulnerable npm Package Advisories (`cross-spawn`, `minimatch`, etc.)
-- **Severity:** **Critical / Low** (resolved dependencies)
-- **Affected Files / Endpoints:** `package-lock.json`
-- **Root Cause:** Outdated transitive lockfile packages prior to dependency refresh.
-- **Security Impact:** Tooling/build dependency advisory exposure.
-- **Implemented Fix:** Upgraded locked dependencies cleanly (`npm audit fix`).
-- **Testing Evidence:** Re-verified `npm audit --json` after final PostgreSQL + Cloudinary security pass: `0` vulnerabilities (`info: 0, low: 0, moderate: 0, high: 0, critical: 0`) across `657` total dependencies.
-- **Current Status:** **Verified Fixed**.
-
----
-
-### V-12: Proxy Cookie Verification Dependency & Spoofable `X-Forwarded-For` IP Ordering
+### V-03: Proxy Cookie Verification Fallback & Spoofable `X-Forwarded-For` IP Ordering
 - **Severity:** **High**
 - **Affected Files / Endpoints:** `src/proxy.ts` (`verifyProxyAdminCookie`, `extractClientIp`), `src/lib/server/security-log.ts` (`getClientIp`)
-- **Root Cause:** Both `src/proxy.ts` and `security-log.ts` inspected untrusted `x-forwarded-for` ahead of platform-verified `x-vercel-forwarded-for` / `cf-connecting-ip`, enabling IP header spoofing against per-IP rate limits; `verifyProxyAdminCookie` needed strict unconditional rejection when `SESSION_SECRET` is missing or `< 16` chars.
-- **Security Impact:** Attackers behind a proxy could spoof arbitrary `X-Forwarded-For` IPs to evade per-IP brute-force & API burst rate limits.
-- **Implemented Fix:** Reordered IP extraction across both files to prioritize `x-vercel-forwarded-for` -> `cf-connecting-ip` -> `x-real-ip` -> `x-forwarded-for` (`slice(0, 64)`) and enforced fail-closed `envSecret.length >= 16` in `verifyProxyAdminCookie()`.
-- **Testing Evidence:** Verified with `T6` (`x-vercel-forwarded-for` bucket enforcement) and `T7` (`60` API burst pass -> `429` at request `#61` in `201ms`).
+- **Root Cause:** Untrusted `x-forwarded-for` was prioritized before platform-verified `x-vercel-forwarded-for` / `cf-connecting-ip`, allowing spoofed rate-limit evasion; proxy needed explicit fail-closed `SESSION_SECRET >= 16` check.
+- **Security Impact:** Attackers could forge `X-Forwarded-For` headers to bypass IP rate limits.
+- **Implemented Fix:** Enforced strict fail-closed `envSecret.length >= 16` in `verifyProxyAdminCookie` and prioritized `x-vercel-forwarded-for` -> `cf-connecting-ip` -> `x-real-ip` -> `x-forwarded-for` in both `src/proxy.ts` and `security-log.ts`.
+- **Testing Evidence:** Staging `T_AUTH` & `T_SEC_SEO` verified `x-vercel-forwarded-for` bucketing for both login lockout (`#6`) and API burst (`60` allowed / `10` throttled `429`).
 - **Current Status:** **Verified Fixed**.
 
 ---
 
-### V-13: Concurrent Duplicate Aadhaar Registration Race Condition (TOCTOU)
+### V-04: Global CSP Overwriting Strict Upload Sandbox Policy (`default-src 'none'; sandbox`)
+- **Severity:** **High**
+- **Affected Files / Endpoints:** `next.config.ts`, `src/app/api/uploads/[filename]/route.ts`
+- **Root Cause:** `next.config.ts` matched `source: "/(.*)"` with `Content-Security-Policy: ... script-src 'self' 'unsafe-inline' ...`, overriding the route handler's strict `Content-Security-Policy: default-src 'none'; sandbox` header on uploaded files.
+- **Security Impact:** Any served user/admin upload under `/api/uploads/[filename]` received a looser CSP policy rather than strict zero-script sandboxing.
+- **Implemented Fix:** Narrowed `next.config.ts` full-CSP header source to `"/((?!api/uploads/).*)"` while retaining all non-CSP defense headers (`X-Content-Type-Options`, `X-Frame-Options`, `CORP`, etc.) on `/api/uploads/:path*`.
+- **Testing Evidence:** Re-tested `GET /api/uploads/mm-...` in staging `task-6617`: confirmed response header is strictly `content-security-policy: default-src 'none'; sandbox`.
+- **Current Status:** **Verified Fixed**.
+
+---
+
+### V-05: Missing Authorized Cloudinary Deletion & Private Upload Signed URL Verification
+- **Severity:** **High**
+- **Affected Files / Endpoints:** `src/lib/server/cloudinary.ts`, `src/app/api/upload/route.ts`, `src/app/api/gallery/[id]/route.ts`, `src/app/api/uploads/[filename]/route.ts`
+- **Root Cause:** Cloudinary lacked server-side admin-gated deletion (`destroyCloudinaryAsset`), leaving deleted gallery uploads orphaned upstream; fallback `/api/uploads/[filename]` lacked signed URL expiration/signature verification for private resources.
+- **Security Impact:** Deleted admin media remained live on CDN; private/sensitive uploaded filenames lacked timed HMAC authorization checks.
+- **Implemented Fix:** Added `DELETE /api/upload` (`requireAdmin()` + strict `malamahanadu/admin-(images|videos)/` prefix guard), hooked exclusive admin-asset cleanup into `DELETE /api/gallery/[id]`, and added HMAC-SHA256 `verifySignedAssetSignature()` enforcement (`401` unless valid `?exp=&sig=` or admin session) on private `priv-*` upload assets.
+- **Testing Evidence:** Staging `T_CMS_MEDIA` confirmed `DELETE /api/upload` unauth -> `401`, protected brand prefix `malamahanadu/brand/logo` -> `400`, unsigned `priv-secret.png` -> `401`, signed valid `?exp=&sig=` -> `200` (`Cache-Control: private, no-store, max-age=0`).
+- **Current Status:** **Verified Fixed**.
+
+---
+
+### V-06: Donation UTR / Transaction Replay & Rapid Duplicate Payment Submissions
+- **Severity:** **High**
+- **Affected Files / Endpoints:** `src/app/api/donations/route.ts`, `src/lib/server/repositories.ts` (`createDonation`, `DuplicateDonationError`), `src/lib/server/db.ts`
+- **Root Cause:** Public `POST /api/donations` allowed replaying identical UTR/transaction references and rapid identical donation submissions, inflating donation records.
+- **Security Impact:** Repeated payment-reference submissions could clutter admin verification queues and cause double-counting of manual pledges.
+- **Implemented Fix:** Added `extractDonationTransactionRef()` + PostgreSQL transactional replay detection inside `withTransaction` rejecting reused UTR references and identical `(phone, amount, paymentMethod, notes)` replays within `10m` with HTTP `409`; server unconditionally forces `status = 'pending'`.
+- **Testing Evidence:** Staging `T_DON` confirmed negative amount -> `400`, mass-assignment `status: "verified"` ignored (`forcedPendingAgainstMassAssign: true`), reused UTR -> `409`, rapid duplicate submission -> `409`. *(Automated gateway webhook signature checks N/A because portal collects manual UPI/bank pledges pending admin confirmation.)*
+- **Current Status:** **Verified Fixed**.
+
+---
+
+### V-07: Concurrent Duplicate Aadhaar Registration Race & Unprotected Admin/Health Telemetry
+- **Severity:** **Medium / High**
+- **Affected Files / Endpoints:** `src/lib/server/repositories.ts` (`createMember`, `DuplicateAadhaarError`), `src/app/api/members/route.ts`, `src/app/api/stats/route.ts`, `src/app/api/health/route.ts`
+- **Root Cause:** Concurrent `POST /api/members` calls could race past pre-transaction Aadhaar checks; earlier `/api/stats` & `/api/health` leaked internal runtime/count details.
+- **Security Impact:** Simultaneous requests with one Aadhaar could create duplicate active Member IDs; public endpoints leaked server info.
+- **Implemented Fix:** Moved active Aadhaar duplicate lookup inside `createMember()`'s PostgreSQL advisory-locked transaction (`409` non-enumerable response) and locked `/api/stats` & `/api/health` details behind `requireAdmin()`.
+- **Testing Evidence:** Staging `T_MEM` fired concurrent `Promise.all` registrations with identical Aadhaar and verified exact outcome `[201, 409]`, plus non-enumerable `409` (`dupLeaksMemberId: false`).
+- **Current Status:** **Verified Fixed**.
+
+---
+
+### V-08: Transient PostgreSQL Idle Socket Drops (`ECONNRESET`) & Token Revocation Fail-Open Risk
 - **Severity:** **Medium**
-- **Affected Files / Endpoints:** `src/lib/server/repositories.ts` (`createMember`, `DuplicateAadhaarError`), `src/app/api/members/route.ts`
-- **Root Cause:** Active Aadhaar duplication checking previously ran outside the transactional advisory lock (`withTransaction`), creating a race window between concurrent requests with identical Aadhaar numbers.
-- **Security Impact:** Simultaneous `POST /api/members` calls could generate duplicate active memberships for a single Aadhaar number.
-- **Implemented Fix:** Moved active Aadhaar conflict detection inside `createMember()`'s advisory-locked PostgreSQL transaction (`withTransaction` -> `allocateNextSequence`), throwing typed `DuplicateAadhaarError` mapped to generic HTTP `409` in `/api/members/route.ts`.
-- **Testing Evidence:** Verified transaction structure and error mapping via code review and `tsc --noEmit` / `next build` (live concurrent POST skipped to avoid polluting production Member ID sequences).
-- **Current Status:** **Verified Fixed in Code**.
+- **Affected Files / Endpoints:** `src/lib/server/db.ts` (`queryFast`, `withTransaction`), `src/lib/server/auth.ts` (`isTokenRevoked`)
+- **Root Cause:** Idle pooled TCP sockets to remote Prisma Postgres occasionally reset (`ECONNRESET`) without pool `error` listeners, keepalive, or 1-time retry; `isTokenRevoked()` previously risked failing open on transient query errors.
+- **Security Impact:** Uncaught idle resets surfaced HTTP 500 errors during auth/write operations, and transient errors on revocation could allow revoked tokens.
+- **Implemented Fix:** Added TCP `keepAlive`, `pool.on("error")`, single-retry `isTransientConnectionError()` in `queryFast` & `withTransaction`, process `revokedJtiFallback` Set, and fail-closed `isTokenRevoked()` returning `true` on DB error.
+- **Testing Evidence:** Post-fix staging suites ran `70` concurrent hits + full sequential CRUD with `0` `ECONNRESET` failures (`T_AUTH`, `T_MEM`, `T_DON`, `T_CMP` all HTTP `200`/`201`/`401`/`409`).
+- **Current Status:** **Verified Fixed**.
 
 ---
 
-### V-14: JSON-LD `<script>` Break-out Risk & SVG `dangerouslySetInnerHTML` QR Injection Sink
+### V-09: XSS Sinks (JSON-LD & SVG `dangerouslySetInnerHTML`), SSRF IP Hosts, & Unblocked Docs Probes
 - **Severity:** **Medium**
-- **Affected Files / Endpoints:** `src/components/sites/malamahanadu/SeoStructuredData.tsx`, `src/components/sites/malamahanadu/MembershipIdCard.tsx`
-- **Root Cause:** `SeoStructuredData.tsx` embedded raw `JSON.stringify` directly inside `<script type="application/ld+json">` without escaping `</script>` or line-separator characters; `MembershipIdCard.tsx` injected generated QR SVG markup via `dangerouslySetInnerHTML`.
-- **Security Impact:** Potential script break-out or unsafe HTML/SVG DOM sink pattern violating defense-in-depth XSS standards.
-- **Implemented Fix:** Added `safeSerializeJsonLd()` escaping `<`, `>`, `&`, `\u2028`, `\u2029`; replaced `QRCode.toString(..., { type: "svg" })` + `dangerouslySetInnerHTML` with `QRCode.toDataURL(...)` rendered via `<img src={qrDataUrl} />`.
-- **Testing Evidence:** Real browser verification on `/membership` (`వెనుక భాగం (QR)`) confirmed QR renders cleanly as a `112x112 px` PNG `<img src="data:image/png;base64,...">` with `0` CSP or console errors.
+- **Affected Files / Endpoints:** `SeoStructuredData.tsx`, `MembershipIdCard.tsx`, `src/lib/server/validators.ts`, `src/proxy.ts`
+- **Root Cause:** Raw `JSON.stringify` in JSON-LD script tags lacked `<`/`>`/`&` escaping; `MembershipIdCard` used `dangerouslySetInnerHTML` SVG injection; `isSafePortalUrl` permitted loopback/private IPs (`127.0.0.1`, `169.254.169.254`); `proxy.ts` did not explicitly list `PERFORMANCE_REPORT.md` / `API_TEST_RESULTS.md` / `PRODUCTION_READINESS.md`.
+- **Security Impact:** XSS injection sink patterns, internal SSRF URL targets in uploads/CMS links, and potential probing of internal audit markdown names.
+- **Implemented Fix:** Added `safeSerializeJsonLd()` escaping, switched QR code rendering to PNG Data URL `<img />`, blocked RFC1918/loopback/metadata hosts in `isPrivateOrLoopbackHost()`, and expanded `SENSITIVE_PATH_PATTERNS` to `404` all 6 audit reports + configs + `.env*` + `.git*`.
+- **Testing Evidence:** Staging `T_MEM` (`127.0.0.1` -> `400`), `T_CMS_MEDIA` (`<script>` + `169.254.169.254` -> `400`), `T_SEC_SEO` (`13/13` sensitive probes -> `404`), and Chromium QR check (`data:image/png;base64` at `112x112px`, `0` CSP errors).
 - **Current Status:** **Verified Fixed**.
 
 ---
 
-### V-15: PostgreSQL Dynamic Table Interpolation & Cloudinary Masked-Secret Helper Bypass
+### V-10: Empty-State Client Rendering Defects & Unbounded Admin Modal Height
 - **Severity:** **Low**
-- **Affected Files / Endpoints:** `src/lib/server/db.ts` (`getRowCount`), `src/lib/server/cloudinary.ts` (`isRealSecretValue`)
-- **Root Cause:** `getRowCount()` formatted `${table}` into a `SELECT COUNT(*)` SQL string despite a union parameter type; `isRealSecretValue()` accepted literal placeholder strings consisting solely of asterisks (`"********"`).
-- **Security Impact:** Violated zero-interpolation SQL hygiene and risked treating masked dashboard placeholder values as configured API credentials.
-- **Implemented Fix:** Replaced template string interpolation in `getRowCount()` with an explicit typed constant SQL lookup map (`ROW_COUNT_SQL`); updated `isRealSecretValue()` to reject `/^\*+$/`.
-- **Testing Evidence:** Verified via code inspection, `npm run check`, and `node scripts/backup-postgres.mjs` querying exact table counts (`members: 0, gallery_items: 22, poll_options: 2, site_content: 27, security_events: 45`).
-- **Current Status:** **Verified Fixed**.
-
----
-
-### V-16: Unblocked Repository Documentation & Tooling Config Probes (`SECURITY*.md`, `AGENTS.md`, `backups/`)
-- **Severity:** **Low**
-- **Affected Files / Endpoints:** `src/proxy.ts` (`SENSITIVE_PATH_PATTERNS`)
-- **Root Cause:** Root filenames like `SECURITY_AUDIT.md`, `VULNERABILITIES_REPORT.md`, `ANTI_CLONING_REPORT.md`, `AGENTS.md`, `README.md`, `eslint.config.*`, `Dockerfile*`, and `backups/` were not explicitly listed in `SENSITIVE_PATH_PATTERNS`.
-- **Security Impact:** Security audit docs or config file names could match unintended probes if ever exposed as static assets or route checks.
-- **Implemented Fix:** Expanded `SENSITIVE_PATH_PATTERNS` to deny probes to security reports, AI instruction files (`AGENTS.md`, `CLAUDE.md`), `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `Dockerfile*`, `docker-compose.yml`, `eslint.config.*`, `postcss.config.*`, `tsconfig*.tsbuildinfo`, `/backups/`, `/.vscode/`, and `/.vercel/`.
-- **Testing Evidence:** Dynamic test `T2_SensitivePaths` verified all `13/13` probed paths (`/SECURITY_AUDIT.md`, `/VULNERABILITIES_REPORT.md`, `/ANTI_CLONING_REPORT.md`, `/AGENTS.md`, `/README.md`, `/.env`, `/.env.local`, `/.git/config`, `/package.json`, `/next.config.ts`, `/backups/test.sql`, `/tsconfig.json`, `/..%2F..%2Fpackage.json`) returned `404`.
+- **Affected Files / Endpoints:** `src/components/sites/malamahanadu/HomePortal.tsx`, `src/lib/malamahanadu-store.ts`, `src/app/admin/gallery/page.tsx`
+- **Root Cause:** Clearing `keyLeaders` risked dereferencing `activeLeader.image`; clearing the poll showed a `LIVE` badge next to the empty-poll message; client `30s` sessionStorage freshness cache delayed reflecting admin CMS/Poll deletions on immediate navigation.
+- **Security Impact / QA Impact:** Broken admin-managed empty states & stale admin view feedback.
+- **Implemented Fix:** Guarded `activeLeader` cleanly with empty-state markup, fixed `isPollOpen = livePollConfig.options.length > 0 ? livePollConfig.active : false`, invalidated `BOOTSTRAP_FRESH_KEY` upon admin CMS/Gallery/Poll mutations, and made Admin Gallery modal scrollable (`max-h-[92vh] overflow-y-auto`).
+- **Testing Evidence:** Verified empty poll on staging `/` via Chromium (`0` radio inputs, no `LIVE` badge, clean placeholder message) and verified `npm run check` (`0` errors).
 - **Current Status:** **Verified Fixed**.

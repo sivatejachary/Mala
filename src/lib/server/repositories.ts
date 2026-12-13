@@ -1,6 +1,37 @@
 import type { PoolClient } from "pg";
-import { INITIAL_POLL } from "@/lib/malamahanadu-data";
-import { getDb, withTransaction } from "@/lib/server/db";
+import { revalidateTag, unstable_cache } from "next/cache";
+import {
+  AD_BANNERS,
+  CORE_ACTIVITIES,
+  DIGITAL_MOVEMENT_CHARTER,
+  DISTRICT_PRESIDENTS,
+  GOOGLE_FORMS,
+  GOVERNMENT_SCHEMES,
+  HERO_SLIDES,
+  INITIAL_POLL,
+  KEY_LEADERS,
+  KNOWLEDGE_CENTRE_ARTICLES,
+  NEWS_ARTICLES,
+  REGIONAL_INITIATIVES,
+  TICKER_HEADLINES,
+  VISION_MISSION,
+} from "@/lib/malamahanadu-data";
+import {
+  AD_BANNERS_EN,
+  CORE_ACTIVITIES_EN,
+  DIGITAL_MOVEMENT_CHARTER_EN,
+  DISTRICT_PRESIDENTS_EN,
+  GOOGLE_FORMS_EN,
+  GOVERNMENT_SCHEMES_EN,
+  HERO_SLIDES_EN,
+  KEY_LEADERS_EN,
+  KNOWLEDGE_CENTRE_ARTICLES_EN,
+  NEWS_ARTICLES_EN,
+  REGIONAL_INITIATIVES_EN,
+  TICKER_HEADLINES_EN,
+  VISION_MISSION_EN,
+} from "@/lib/malamahanadu-data-en";
+import { getDb, queryFast, withTransaction } from "@/lib/server/db";
 import type {
   ApplicationTrackingResult,
   CmsOverridesState,
@@ -402,6 +433,25 @@ export async function listDonations(): Promise<DonationRecord[]> {
   return res.rows.map(mapDonationRow);
 }
 
+export class DuplicateDonationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DuplicateDonationError";
+  }
+}
+
+function extractDonationTransactionRef(notes: string): string {
+  const clean = notes.trim();
+  if (!clean) return "";
+  const labeled =
+    /(?:utr|ref(?:erence)?|txn|transaction|upi(?:\s*id)?|id)\s*[:#=-]?\s*([a-z0-9]{8,32})/i.exec(
+      clean,
+    );
+  if (labeled) return labeled[1].toUpperCase();
+  const standalone = /\b([a-z0-9]*\d[a-z0-9]{9,28})\b/i.exec(clean);
+  return standalone ? standalone[1].toUpperCase() : "";
+}
+
 export async function createDonation(
   input: Omit<DonationRecord, "id" | "referenceId" | "status" | "createdAt">,
 ): Promise<DonationRecord> {
@@ -412,6 +462,43 @@ export async function createDonation(
       "donations",
       101,
     );
+
+    const txRef = extractDonationTransactionRef(input.notes);
+    if (txRef) {
+      const refDup = await client.query<{ id: string }>(
+        "SELECT id FROM donations WHERE UPPER(notes) LIKE $1 LIMIT 1",
+        [`%${txRef}%`],
+      );
+      if ((refDup.rowCount ?? 0) > 0) {
+        throw new DuplicateDonationError(
+          "A donation record with this transaction/UTR reference has already been submitted.",
+        );
+      }
+    }
+
+    const recentDupWindow = new Date(Date.now() - 10 * 60_000).toISOString();
+    const replayDup = await client.query<{ id: string }>(
+      `SELECT id FROM donations
+       WHERE phone_number = $1
+         AND amount = $2
+         AND payment_method = $3
+         AND LOWER(TRIM(notes)) = LOWER(TRIM($4))
+         AND created_at >= $5
+       LIMIT 1`,
+      [
+        input.phoneNumber,
+        input.amount,
+        input.paymentMethod,
+        input.notes,
+        recentDupWindow,
+      ],
+    );
+    if ((replayDup.rowCount ?? 0) > 0) {
+      throw new DuplicateDonationError(
+        "Duplicate donation submission detected. Please wait before submitting again.",
+      );
+    }
+
     const record: DonationRecord = {
       ...input,
       id: `don-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
@@ -655,6 +742,36 @@ export interface PublicBootstrapSnapshot {
 }
 
 const PUBLIC_BOOTSTRAP_TTL_MS = 60_000;
+const BOOTSTRAP_CACHE_TAG = "mm-bootstrap";
+
+const DEFAULT_SECTION_JSON_BY_KEY = new Map<string, string>([
+  ["te:tickerHeadlines", JSON.stringify(TICKER_HEADLINES)],
+  ["te:heroSlides", JSON.stringify(HERO_SLIDES)],
+  ["te:newsArticles", JSON.stringify(NEWS_ARTICLES)],
+  ["te:keyLeaders", JSON.stringify(KEY_LEADERS)],
+  ["te:districtPresidents", JSON.stringify(DISTRICT_PRESIDENTS)],
+  ["te:visionMission", JSON.stringify(VISION_MISSION)],
+  ["te:digitalMovement", JSON.stringify(DIGITAL_MOVEMENT_CHARTER)],
+  ["te:coreActivities", JSON.stringify(CORE_ACTIVITIES)],
+  ["te:knowledgeCentre", JSON.stringify(KNOWLEDGE_CENTRE_ARTICLES)],
+  ["te:governmentSchemes", JSON.stringify(GOVERNMENT_SCHEMES)],
+  ["te:regionalInitiatives", JSON.stringify(REGIONAL_INITIATIVES)],
+  ["te:googleForms", JSON.stringify(GOOGLE_FORMS)],
+  ["te:ads", JSON.stringify(AD_BANNERS)],
+  ["en:tickerHeadlines", JSON.stringify(TICKER_HEADLINES_EN)],
+  ["en:heroSlides", JSON.stringify(HERO_SLIDES_EN)],
+  ["en:newsArticles", JSON.stringify(NEWS_ARTICLES_EN)],
+  ["en:keyLeaders", JSON.stringify(KEY_LEADERS_EN)],
+  ["en:districtPresidents", JSON.stringify(DISTRICT_PRESIDENTS_EN)],
+  ["en:visionMission", JSON.stringify(VISION_MISSION_EN)],
+  ["en:digitalMovement", JSON.stringify(DIGITAL_MOVEMENT_CHARTER_EN)],
+  ["en:coreActivities", JSON.stringify(CORE_ACTIVITIES_EN)],
+  ["en:knowledgeCentre", JSON.stringify(KNOWLEDGE_CENTRE_ARTICLES_EN)],
+  ["en:governmentSchemes", JSON.stringify(GOVERNMENT_SCHEMES_EN)],
+  ["en:regionalInitiatives", JSON.stringify(REGIONAL_INITIATIVES_EN)],
+  ["en:googleForms", JSON.stringify(GOOGLE_FORMS_EN)],
+  ["en:ads", JSON.stringify(AD_BANNERS_EN)],
+]);
 
 declare global {
   var __mmPublicBootstrapCache:
@@ -667,7 +784,158 @@ declare global {
 
 export function invalidatePublicBootstrapCache(): void {
   globalThis.__mmPublicBootstrapCache = undefined;
+  try {
+    revalidateTag(BOOTSTRAP_CACHE_TAG, "max");
+  } catch {
+    // Ignore when invoked outside a Next.js request/route lifecycle (e.g., CLI scripts)
+  }
 }
+
+interface CombinedBootstrapRow {
+  gallery: GalleryRow[] | null;
+  content: Array<{
+    locale: string;
+    section: string;
+    payload_json: string;
+  }> | null;
+  poll_options: Array<{
+    id: string;
+    label: string;
+    label_en: string;
+    votes: number;
+  }> | null;
+  poll_meta: string | null;
+  visitors: string | number | null;
+}
+
+/**
+ * Fetches all public portal datasets in ONE single PostgreSQL query over ONE pooled connection,
+ * trimming untouched static defaults from `overrides` to cut wire payload size by ~95%.
+ */
+async function fetchPublicBootstrapFromDb(): Promise<PublicBootstrapSnapshot> {
+  const rows = await queryFast<CombinedBootstrapRow>(`
+    WITH
+      gal AS (
+        SELECT COALESCE(json_agg(g ORDER BY g.created_at DESC), '[]'::json) AS data
+        FROM gallery_items g
+      ),
+      cnt AS (
+        SELECT COALESCE(
+          json_agg(
+            json_build_object('locale', locale, 'section', section, 'payload_json', payload_json)
+          ),
+          '[]'::json
+        ) AS data
+        FROM site_content
+        WHERE locale IN ('te', 'en')
+      ),
+      pol AS (
+        SELECT COALESCE(
+          json_agg(
+            json_build_object('id', id, 'label', label, 'label_en', label_en, 'votes', votes)
+            ORDER BY sort_order ASC
+          ),
+          '[]'::json
+        ) AS data
+        FROM poll_options
+      ),
+      pmeta AS (
+        SELECT payload_json AS data
+        FROM site_content
+        WHERE locale = 'global' AND section = 'poll_meta'
+        LIMIT 1
+      ),
+      vis AS (
+        SELECT COALESCE(
+          (SELECT value::bigint FROM site_metrics WHERE key = 'visitor_count' LIMIT 1),
+          1
+        ) AS data
+      )
+    SELECT
+      gal.data AS gallery,
+      cnt.data AS content,
+      pol.data AS poll_options,
+      (SELECT data FROM pmeta) AS poll_meta,
+      vis.data AS visitors
+    FROM gal, cnt, pol, vis
+  `);
+
+  const row = rows[0];
+  const items = Array.isArray(row?.gallery) ? row.gallery.map(mapGalleryRow) : [];
+
+  const overrides: CmsOverridesState = { te: {}, en: {} };
+  if (Array.isArray(row?.content)) {
+    for (const c of row.content) {
+      if (c.locale !== "te" && c.locale !== "en") continue;
+      const defaultSerialized = DEFAULT_SECTION_JSON_BY_KEY.get(`${c.locale}:${c.section}`);
+      if (defaultSerialized && c.payload_json === defaultSerialized) {
+        continue;
+      }
+      try {
+        const parsed = JSON.parse(c.payload_json);
+        if (defaultSerialized && JSON.stringify(parsed) === defaultSerialized) {
+          continue;
+        }
+        (overrides[c.locale] as Record<string, unknown>)[c.section] = parsed;
+      } catch {
+        // Ignore malformed stored section JSON
+      }
+    }
+  }
+
+  const options: PollOption[] = Array.isArray(row?.poll_options)
+    ? row.poll_options.map((r) => ({
+        id: r.id,
+        label: r.label,
+        ...(r.label_en ? { labelEn: r.label_en } : {}),
+        votes: Number(r.votes),
+      }))
+    : [];
+
+  let question = options.length > 0 ? INITIAL_POLL.question : "";
+  let questionTe = options.length > 0 ? INITIAL_POLL.questionTe : "";
+  let active = options.length > 0;
+  let version = 1;
+
+  if (row?.poll_meta) {
+    try {
+      const parsed = JSON.parse(row.poll_meta) as {
+        question?: string;
+        questionTe?: string;
+        active?: boolean;
+        version?: number;
+      };
+      question = parsed.question || "";
+      questionTe = parsed.questionTe || "";
+      active = parsed.active !== false;
+      version = typeof parsed.version === "number" && parsed.version > 0 ? parsed.version : 1;
+    } catch {
+      // Fallback to empty defaults
+    }
+  }
+
+  return {
+    items,
+    overrides,
+    poll: {
+      version,
+      question,
+      questionTe,
+      active,
+      options,
+    },
+    visitors: Math.max(1, Number(row?.visitors ?? 1)),
+  };
+}
+
+const getNextCachedPublicBootstrap = unstable_cache(
+  async () => fetchPublicBootstrapFromDb(),
+  ["mm-public-bootstrap-v2"],
+  {
+    tags: [BOOTSTRAP_CACHE_TAG],
+    revalidate: 60,
+  },
+);
 
 export async function getPublicBootstrapSnapshot(
   trackVisit: boolean,
@@ -687,24 +955,23 @@ export async function getPublicBootstrapSnapshot(
     return updated;
   }
 
-  const [items, overrides, poll, visitors] = await Promise.all([
-    listGalleryItems(),
-    getCmsOverrides(),
-    getPollState(),
-    trackVisit ? incrementVisitorCount() : getVisitorCount(),
-  ]);
+  let baseSnapshot: PublicBootstrapSnapshot;
+  try {
+    baseSnapshot = await getNextCachedPublicBootstrap();
+  } catch {
+    baseSnapshot = await fetchPublicBootstrapFromDb();
+  }
 
-  const snapshot: PublicBootstrapSnapshot = {
-    items,
-    overrides,
-    poll,
-    visitors,
-  };
+  if (trackVisit) {
+    const nextVisitors = await incrementVisitorCount();
+    baseSnapshot = { ...baseSnapshot, visitors: nextVisitors };
+  }
+
   globalThis.__mmPublicBootstrapCache = {
-    data: snapshot,
+    data: baseSnapshot,
     expiresAt: now + PUBLIC_BOOTSTRAP_TTL_MS,
   };
-  return snapshot;
+  return baseSnapshot;
 }
 
 export async function listGalleryItems(): Promise<GalleryMediaItem[]> {
@@ -778,24 +1045,43 @@ export async function updateGalleryItem(
   return result;
 }
 
-export async function removeGalleryItem(id: string): Promise<boolean> {
+export async function removeGalleryItem(id: string): Promise<{
+  deleted: boolean;
+  removedSrc?: string;
+  srcStillReferenced?: boolean;
+}> {
   const db = await getDb();
-  const res = await db.query("DELETE FROM gallery_items WHERE id = $1", [id]);
-  const removed = (res.rowCount ?? 0) > 0;
-  if (removed) invalidatePublicBootstrapCache();
-  return removed;
+  const res = await db.query<{ src: string }>(
+    "DELETE FROM gallery_items WHERE id = $1 RETURNING src",
+    [id],
+  );
+  if ((res.rowCount ?? 0) === 0) {
+    return { deleted: false };
+  }
+  const removedSrc = res.rows[0]?.src;
+  let srcStillReferenced = false;
+  if (removedSrc) {
+    const refRes = await db.query<{ cnt: string }>(
+      "SELECT COUNT(*)::text AS cnt FROM gallery_items WHERE src = $1",
+      [removedSrc],
+    );
+    srcStillReferenced = Number(refRes.rows[0]?.cnt ?? 0) > 0;
+  }
+  invalidatePublicBootstrapCache();
+  return { deleted: true, removedSrc, srcStillReferenced };
 }
 
 export async function getCmsOverrides(): Promise<CmsOverridesState> {
-  const db = await getDb();
-  const res = await db.query<{
+  const resRows = await queryFast<{
     locale: PortalLocale;
     section: CmsSectionKey;
     payload_json: string;
-  }>("SELECT locale, section, payload_json FROM site_content");
+  }>(
+    "SELECT locale, section, payload_json FROM site_content WHERE locale IN ('te', 'en')",
+  );
 
   const state: CmsOverridesState = { te: {}, en: {} };
-  for (const row of res.rows) {
+  for (const row of resRows) {
     if (row.locale !== "te" && row.locale !== "en") continue;
     try {
       (state[row.locale] as Record<string, unknown>)[row.section] = JSON.parse(

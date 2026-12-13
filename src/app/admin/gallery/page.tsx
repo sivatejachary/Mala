@@ -258,11 +258,11 @@ export default function AdminGalleryPage() {
           role="dialog"
           aria-modal="true"
           onClick={() => setModalOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-black/70 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl my-8"
+            className="w-full max-w-lg rounded-2xl bg-white overflow-hidden shadow-2xl my-4 max-h-[92vh] overflow-y-auto"
           >
             <div className="bg-[#0747a6] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-base font-bold">

@@ -54,10 +54,23 @@ console.log("ADMIN_SESSION_VERSION=1");
 
 if (withMfa) {
   const totpSecret = encodeBase32(crypto.randomBytes(20));
+  const recoveryPlain = [];
+  const recoveryHashes = [];
+  for (let i = 0; i < 8; i += 1) {
+    const raw = encodeBase32(crypto.randomBytes(8)).slice(0, 12);
+    const formatted = `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
+    recoveryPlain.push(formatted);
+    recoveryHashes.push(crypto.createHash("sha256").update(raw, "utf8").digest("hex"));
+  }
   console.log(`ADMIN_TOTP_SECRET=${totpSecret}`);
+  console.log(`ADMIN_RECOVERY_CODES_HASHES=${recoveryHashes.join(",")}`);
   console.log(
     `# Authenticator URI: otpauth://totp/MalaMahanadu:admin?secret=${totpSecret}&issuer=MalaMahanadu`,
   );
+  console.log("# One-time MFA Recovery Codes (store securely offline; never commit):");
+  recoveryPlain.forEach((code, idx) => {
+    console.log(`#   ${idx + 1}. ${code}`);
+  });
 }
 
 if (generatedTempPassword) {

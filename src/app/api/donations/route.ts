@@ -7,7 +7,11 @@ import {
   requireSameOrigin,
 } from "@/lib/server/http";
 import { consumeRateLimit } from "@/lib/server/rate-limit";
-import { createDonation, listDonations } from "@/lib/server/repositories";
+import {
+  createDonation,
+  DuplicateDonationError,
+  listDonations,
+} from "@/lib/server/repositories";
 import { validateDonationPayload } from "@/lib/server/validators";
 
 export const runtime = "nodejs";
@@ -49,6 +53,13 @@ export async function POST(request: Request) {
   const check = validateDonationPayload(parsed.data);
   if (!check.ok) return jsonError(check.error, 400);
 
-  const donation = await createDonation(check.data);
-  return jsonOk({ donation }, 201, { privateNoStore: true });
+  try {
+    const donation = await createDonation(check.data);
+    return jsonOk({ donation }, 201, { privateNoStore: true });
+  } catch (err) {
+    if (err instanceof DuplicateDonationError) {
+      return jsonError(err.message, 409);
+    }
+    return jsonError("Failed to record donation.", 500);
+  }
 }

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { jsonError, jsonOk, requireAdmin } from "@/lib/server/http";
+import { jsonError, jsonOk, parseJsonBody, requireAdmin } from "@/lib/server/http";
 import { consumeRateLimit } from "@/lib/server/rate-limit";
 import { saveUploadedFile } from "@/lib/server/repositories";
 import { logSecurityEvent } from "@/lib/server/security-log";
@@ -234,4 +234,46 @@ export async function POST(request: Request) {
   } catch {
     return jsonError("Failed to upload file.", 500);
   }
+}
+
+export async function DELETE(request: Request) {
+  const auth = await requireAdmin(request);
+  if (auth instanceof NextResponse) return auth;
+
+  const parsed = await parseJsonBody<{
+    publicId?: string;
+    resourceType?: string;
+  }>(request, 8 * 1024);
+  if (!parsed.ok) return jsonError(parsed.error, parsed.status);
+
+  const publicId =
+    typeof parsed.data?.publicId === "string" ? parsed.data.publicId.trim() : "";
+  const resourceType =
+    parsed.data?.resourceType === "video" ? "video" : "image";
+
+  if (
+    !/^malamahanadu\/(?:admin-images|admin-videos)\/[a-zA-Z0-9_-]{3,120}$/.test(
+      publicId,
+    )
+  ) {
+    return jsonError("Invalid or protected Cloudinary publicId.", 400);
+  }
+
+  const { destroyCloudinaryAsset, isCloudinaryConfigured } = await import(
+    "@/lib/server/cloudinary"
+  );
+  if (!isCloudinaryConfigured()) {
+    return jsonError("Cloudinary storage is not configured.", 503);
+  }
+
+  const deleted = await destroyCloudinaryAsset(publicId, resourceType);
+  await logSecurityEvent({
+    eventType: "ADMIN_ACTION",
+    severity: "warn",
+    route: "/api/upload",
+    request,
+    detail: `Deleted Cloudinary asset '${publicId}' (${deleted ? "ok" : "skipped"}) by ${auth.username}`,
+  });
+
+  return jsonOk({ deleted, publicId }, 200, { privateNoStore: true });
 }

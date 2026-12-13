@@ -9,7 +9,7 @@ const SENSITIVE_PATH_PATTERNS: RegExp[] = [
   /(^|\/)\.(htaccess|htpasswd|ds_store)$/i,
   /^\/(data|docs|scripts|scratch|backups|node_modules|\.vscode|\.vercel)(\/|$)/i,
   /^\/(package\.json|package-lock\.json|tsconfig(\.[^/]+)?\.json|tsconfig\.tsbuildinfo|next\.config\.(ts|js|mjs)|eslint\.config\.(mjs|js|ts)|postcss\.config\.(mjs|js)|\.gitignore|\.env\.example|Dockerfile(\.[^/]+)?|docker-compose\.yml)$/i,
-  /^\/(SECURITY[^/]*\.md|VULNERABILITIES_REPORT\.md|ANTI_CLONING_REPORT\.md|AGENTS\.md|CLAUDE\.md|README\.md|CHANGELOG\.md|CONTRIBUTING\.md)$/i,
+  /^\/(SECURITY[^/]*\.md|VULNERABILITIES_REPORT\.md|ANTI_CLONING_REPORT\.md|PERFORMANCE_REPORT\.md|API_TEST_RESULTS\.md|PRODUCTION_READINESS\.md|AGENTS\.md|CLAUDE\.md|README\.md|CHANGELOG\.md|CONTRIBUTING\.md)$/i,
   /^\/(wp-admin|wp-login\.php|xmlrpc\.php|wp-content|wp-includes|phpinfo)(\/|$)/i,
   /\.(sqlite|sqlite3|db|db-wal|db-shm|bak|sql|log|map|yml|yaml|ini|pem|key|crt|pfx|sh|ps1)$/i,
 ];
