@@ -269,6 +269,22 @@ async function ensureSchema(client: PoolClient): Promise<void> {
       blocked_until BIGINT NOT NULL DEFAULT 0
     );
 
+    CREATE TABLE IF NOT EXISTS admin_users (
+      id TEXT PRIMARY KEY,
+      username TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'admin',
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      session_version INTEGER NOT NULL DEFAULT 1,
+      totp_secret TEXT NOT NULL DEFAULT '',
+      last_login_at TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_admin_users_username_lower
+      ON admin_users(LOWER(username));
+
     CREATE TABLE IF NOT EXISTS uploaded_files (
       filename TEXT PRIMARY KEY,
       mime_type TEXT NOT NULL,
@@ -652,6 +668,11 @@ async function seedDatabase(client: PoolClient): Promise<void> {
       );
     }
 
+    await client.query(
+      `INSERT INTO site_metrics (key, value) VALUES ('admin_users_schema_v1', 1)
+       ON CONFLICT (key) DO UPDATE SET value = 1`,
+    );
+
     await client.query("COMMIT");
   } catch (err) {
     await client.query("ROLLBACK");
@@ -668,17 +689,23 @@ export async function getDb(): Promise<Pool> {
   if (!globalThis.__mmPgInitPromise) {
     globalThis.__mmPgInitPromise = (async () => {
       try {
-        const fastReady = await pool.query<{ value: string }>(
-          "SELECT value::text FROM site_metrics WHERE key = 'cloudinary_assets_and_text_v1' LIMIT 1",
+        const fastReady = await pool.query<{ count: string }>(
+          "SELECT COUNT(*)::text AS count FROM site_metrics WHERE key IN ('cloudinary_assets_and_text_v1', 'admin_users_schema_v1') AND value = 1",
         );
-        if ((fastReady.rowCount ?? 0) > 0 && fastReady.rows[0]?.value === "1") {
+        if (Number(fastReady.rows[0]?.count ?? 0) >= 2) {
           return;
         }
       } catch {
         // Fresh database where site_metrics table does not exist yet
       }
 
-      const client = await pool.connect();
+      let client: PoolClient;
+      try {
+        client = await pool.connect();
+      } catch (err) {
+        if (!isTransientConnectionError(err)) throw err;
+        client = await pool.connect();
+      }
       try {
         await ensureSchema(client);
         await seedDatabase(client);

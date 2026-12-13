@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { getDb, withTransaction } from "@/lib/server/db";
+import { getDb, queryFast, withTransaction } from "@/lib/server/db";
 
 export const ADMIN_COOKIE_NAME = "mm_admin_session";
 export const POLL_COOKIE_NAME = "mm_poll_voted";
@@ -262,6 +262,93 @@ export interface AdminCredentialCheckResult {
   usedRecoveryCode?: boolean;
 }
 
+interface AdminUserRow {
+  id: string;
+  username: string;
+  password_hash: string;
+  role: string;
+  is_active: boolean;
+  session_version: number;
+  totp_secret: string;
+}
+
+async function findAdminUserByUsername(
+  username: string,
+): Promise<AdminUserRow | null> {
+  const clean = username.trim().toLowerCase();
+  if (!clean) return null;
+  const rows = await queryFast<AdminUserRow>(
+    `SELECT id, username, password_hash, role, is_active, session_version, totp_secret
+     FROM admin_users
+     WHERE LOWER(username) = $1
+     LIMIT 1`,
+    [clean],
+  );
+  return rows[0] ?? null;
+}
+
+/** Returns the count of active database-backed admin accounts. */
+export async function countActiveDatabaseAdmins(): Promise<number> {
+  try {
+    const rows = await queryFast<{ count: string }>(
+      "SELECT COUNT(*)::text AS count FROM admin_users WHERE is_active = TRUE AND role = 'admin'",
+    );
+    return Number(rows[0]?.count ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+/** Records the most recent successful sign-in timestamp for a database admin user. */
+export async function recordAdminLastLogin(username: string): Promise<void> {
+  const clean = username.trim().toLowerCase();
+  if (!clean) return;
+  try {
+    await queryFast(
+      `UPDATE admin_users
+       SET last_login_at = $1, updated_at = $1
+       WHERE LOWER(username) = $2`,
+      [new Date().toISOString(), clean],
+    );
+  } catch {
+    // Non-fatal: do not fail sign-in if audit timestamp update fails
+  }
+}
+
+function computeDbSessionVersion(user: AdminUserRow): string {
+  const envVer = process.env.ADMIN_SESSION_VERSION?.trim() || "1";
+  return sha256Hex(
+    `${envVer}:db:${user.id}:${user.session_version}:${user.password_hash}`,
+  ).slice(0, 16);
+}
+
+async function resolveActiveSessionVersion(
+  username: string,
+): Promise<string | null> {
+  const clean = username.trim().toLowerCase();
+  if (!clean) return null;
+
+  try {
+    const dbUser = await findAdminUserByUsername(clean);
+    if (dbUser) {
+      if (!dbUser.is_active || dbUser.role !== "admin") {
+        return null;
+      }
+      return computeDbSessionVersion(dbUser);
+    }
+  } catch {
+    return null;
+  }
+
+  const expectedEnvUser = (
+    process.env.ADMIN_USERNAME?.trim() || "admin"
+  ).toLowerCase();
+  if (isAdminAuthConfigured() && safeEqualText(clean, expectedEnvUser)) {
+    return getActiveSessionVersion();
+  }
+  return null;
+}
+
 function checkBaseAdminCredentials(
   username: string,
   password: string,
@@ -295,36 +382,64 @@ function checkBaseAdminCredentials(
   };
 }
 
-/** Validates admin username, scrypt-verified password, and optional TOTP MFA or single-use recovery code. */
+async function verifyMfaStep(
+  totpSecretRaw: string | undefined,
+  otpCode: string,
+): Promise<AdminCredentialCheckResult> {
+  const totpSecret = totpSecretRaw?.trim();
+  if (!totpSecret) {
+    return { configured: true, valid: true };
+  }
+  const trimmedOtp = otpCode.trim();
+  if (!trimmedOtp) {
+    return { configured: true, valid: false, mfaRequired: true };
+  }
+  if (verifyTotpCode(totpSecret, trimmedOtp)) {
+    return { configured: true, valid: true, usedRecoveryCode: false };
+  }
+  if (await consumeRecoveryCode(trimmedOtp)) {
+    return { configured: true, valid: true, usedRecoveryCode: true };
+  }
+  return { configured: true, valid: false, mfaRequired: true };
+}
+
+/** Validates admin username, scrypt-verified password (database first, env fallback), and optional TOTP MFA or single-use recovery code. */
 export async function verifyAdminCredentialsWithRecovery(
   username: string,
   password: string,
   otpCode = "",
 ): Promise<AdminCredentialCheckResult> {
+  const cleanUser = username.trim().toLowerCase();
+  let dbUser: AdminUserRow | null = null;
+  let dbReachable = true;
+
+  try {
+    dbUser = await findAdminUserByUsername(cleanUser);
+  } catch {
+    dbReachable = false;
+  }
+
+  if (dbUser) {
+    const passwordMatches = verifyPasswordScrypt(password, dbUser.password_hash);
+    if (!dbUser.is_active || dbUser.role !== "admin" || !passwordMatches) {
+      return { configured: true, valid: false };
+    }
+    return verifyMfaStep(
+      dbUser.totp_secret?.trim() || process.env.ADMIN_TOTP_SECRET,
+      otpCode,
+    );
+  }
+
   const base = checkBaseAdminCredentials(username, password);
   if (!base.configured) {
-    return { configured: false, valid: false };
+    const hasDbAdmins = dbReachable ? (await countActiveDatabaseAdmins()) > 0 : false;
+    return { configured: hasDbAdmins, valid: false };
   }
   if (!base.baseValid) {
     return { configured: true, valid: false };
   }
 
-  const totpSecret = process.env.ADMIN_TOTP_SECRET?.trim();
-  if (totpSecret) {
-    const trimmedOtp = otpCode.trim();
-    if (!trimmedOtp) {
-      return { configured: true, valid: false, mfaRequired: true };
-    }
-    if (verifyTotpCode(totpSecret, trimmedOtp)) {
-      return { configured: true, valid: true, usedRecoveryCode: false };
-    }
-    if (await consumeRecoveryCode(trimmedOtp)) {
-      return { configured: true, valid: true, usedRecoveryCode: true };
-    }
-    return { configured: true, valid: false, mfaRequired: true };
-  }
-
-  return { configured: true, valid: true };
+  return verifyMfaStep(process.env.ADMIN_TOTP_SECRET, otpCode);
 }
 
 /** Synchronous credential + TOTP verification helper. */
@@ -364,14 +479,19 @@ async function signData(encodedPayload: string): Promise<string> {
 
 /** Issues an HMAC-SHA256 signed admin session token with unique JTI & password version. */
 export async function createSessionToken(username: string): Promise<string> {
+  const cleanUser = username.trim().toLowerCase();
+  const ver = await resolveActiveSessionVersion(cleanUser);
+  if (!ver) {
+    throw new Error("Cannot issue session token for inactive or unknown admin user.");
+  }
   const nowSec = Math.floor(Date.now() / 1000);
   const payload: SessionPayload = {
-    sub: username,
+    sub: cleanUser,
     role: "admin",
     iat: nowSec,
     exp: nowSec + SESSION_MAX_AGE_SECONDS,
     jti: crypto.randomBytes(16).toString("hex"),
-    ver: getActiveSessionVersion(),
+    ver,
   };
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url",
@@ -443,10 +563,14 @@ export async function verifySessionToken(
       !parsed.sub ||
       parsed.role !== "admin" ||
       !parsed.jti ||
+      !parsed.ver ||
       typeof parsed.exp !== "number" ||
-      parsed.exp < nowSec ||
-      parsed.ver !== getActiveSessionVersion()
+      parsed.exp < nowSec
     ) {
+      return null;
+    }
+    const expectedVer = await resolveActiveSessionVersion(parsed.sub);
+    if (!expectedVer || !safeEqualText(parsed.ver, expectedVer)) {
       return null;
     }
     if (await isTokenRevoked(parsed.jti)) {

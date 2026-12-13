@@ -3,6 +3,7 @@ import {
   ADMIN_COOKIE_NAME,
   createSessionToken,
   getSessionMaxAgeSeconds,
+  recordAdminLastLogin,
   verifyAdminCredentialsWithRecovery,
 } from "@/lib/server/auth";
 import {
@@ -104,6 +105,7 @@ export async function POST(request: Request) {
   }
 
   await clearFailedLoginAttempts(request, normalizedUser);
+  await recordAdminLastLogin(normalizedUser);
   const token = await createSessionToken(normalizedUser);
 
   if (result.usedRecoveryCode) {

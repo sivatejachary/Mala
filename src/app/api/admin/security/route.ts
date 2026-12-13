@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  countActiveDatabaseAdmins,
   hasAdminRecoveryCodesConfigured,
   isAdminAuthConfigured,
   isAdminMfaConfigured,
@@ -15,9 +16,10 @@ export async function GET(request: Request) {
   const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
-  const [databaseConnected, events] = await Promise.all([
+  const [databaseConnected, events, dbAdminCount] = await Promise.all([
     checkDatabaseHealth(),
     listRecentSecurityEvents(60),
+    countActiveDatabaseAdmins(),
   ]);
 
   const { isCloudinaryConfigured } = await import("@/lib/server/cloudinary");
@@ -25,8 +27,10 @@ export async function GET(request: Request) {
   return jsonOk(
     {
       securityPosture: {
-        adminCredentialsConfigured: isAdminAuthConfigured(),
-        passwordHashConfigured: Boolean(process.env.ADMIN_PASSWORD_HASH?.trim()),
+        adminCredentialsConfigured: isAdminAuthConfigured() || dbAdminCount > 0,
+        databaseAdminUsersCount: dbAdminCount,
+        passwordHashConfigured:
+          Boolean(process.env.ADMIN_PASSWORD_HASH?.trim()) || dbAdminCount > 0,
         sessionSecretConfigured: Boolean(
           process.env.SESSION_SECRET?.trim() &&
             process.env.SESSION_SECRET.trim().length >= 32,
