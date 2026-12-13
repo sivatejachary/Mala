@@ -568,70 +568,72 @@ export function HomePortal() {
         onBlurCapture={() => setHeroPaused(false)}
         className="w-full bg-gradient-to-b from-[#071f54] via-[#0b347a] to-[#061844] border-b border-slate-200 overflow-hidden"
       >
-        <div
-          className="relative w-full overflow-hidden"
-          style={{ perspective: "1600px", transformStyle: "preserve-3d" }}
-        >
-          {/* Invisible aspect-ratio sizer locking height with zero layout shift */}
-          {scopedHeroSlides[0] && (
-            <img
-              src={scopedHeroSlides[0].image}
-              alt=""
-              aria-hidden="true"
-              className="w-full h-auto block opacity-0 pointer-events-none select-none"
-            />
-          )}
+        <div className="relative w-full overflow-hidden">
+          <div
+            className="relative w-full z-10"
+            style={{ perspective: "1600px", transformStyle: "preserve-3d" }}
+          >
+            {/* Invisible aspect-ratio sizer locking height with zero layout shift */}
+            {scopedHeroSlides[0] && (
+              <img
+                src={scopedHeroSlides[0].image}
+                alt=""
+                aria-hidden="true"
+                className="w-full h-auto block opacity-0 pointer-events-none select-none"
+              />
+            )}
 
-          {scopedHeroSlides.map((slide, idx) => {
-            let rel = idx - safeHeroIdx;
-            if (slideCount > 2) {
-              if (rel > slideCount / 2) rel -= slideCount;
-              if (rel < -slideCount / 2) rel += slideCount;
-            }
-            const absRel = Math.abs(rel);
-            const isActive = rel === 0;
-            const isNeighbor = absRel === 1;
-            const angleRad = Math.max(-1, Math.min(1, rel)) * (Math.PI / 4.2);
-            const txPct = Math.sin(angleRad) * 112;
-            const tyPx = (1 - Math.cos(angleRad)) * 28;
-            const tzPx = (Math.cos(angleRad) - 1) * 560;
-            const rotYDeg = -(angleRad * 180) / Math.PI;
-            const scaleVal = isActive ? 1 : isNeighbor ? 0.88 : 0.72;
-            const transformStr = isActive
-              ? "translate3d(0%, 0px, 0px) rotateY(0deg) scale(1)"
-              : isNeighbor
-                ? `translate3d(${txPct.toFixed(2)}%, ${tyPx.toFixed(1)}px, ${tzPx.toFixed(1)}px) rotateY(${rotYDeg.toFixed(1)}deg) scale(${scaleVal})`
-                : `translate3d(${rel > 0 ? 120 : -120}%, 40px, -420px) rotateY(${rel > 0 ? -52 : 52}deg) scale(0.7)`;
+            {scopedHeroSlides.map((slide, idx) => {
+              let rel = idx - safeHeroIdx;
+              if (slideCount > 2) {
+                if (rel > slideCount / 2) rel -= slideCount;
+                if (rel < -slideCount / 2) rel += slideCount;
+              }
+              const absRel = Math.abs(rel);
+              const isActive = rel === 0;
+              const isNeighbor = absRel === 1;
+              const angleRad = Math.max(-1, Math.min(1, rel)) * (Math.PI / 4.2);
+              const txPct = Math.sin(angleRad) * 112;
+              const tyPx = (1 - Math.cos(angleRad)) * 28;
+              const tzPx = (Math.cos(angleRad) - 1) * 560;
+              const rotYDeg = -(angleRad * 180) / Math.PI;
+              const scaleVal = isActive ? 1 : isNeighbor ? 0.88 : 0.72;
+              const transformStr = isActive
+                ? "translate3d(0%, 0px, 0px) rotateY(0deg) scale(1)"
+                : isNeighbor
+                  ? `translate3d(${txPct.toFixed(2)}%, ${tyPx.toFixed(1)}px, ${tzPx.toFixed(1)}px) rotateY(${rotYDeg.toFixed(1)}deg) scale(${scaleVal})`
+                  : `translate3d(${rel > 0 ? 120 : -120}%, 40px, -420px) rotateY(${rel > 0 ? -52 : 52}deg) scale(0.7)`;
 
-            return (
-              <Link
-                key={slide.id}
-                href={slide.href}
-                aria-hidden={!isActive}
-                tabIndex={isActive ? 0 : -1}
-                aria-label={slide.title}
-                style={{
-                  transform: transformStr,
-                  opacity: isActive ? 1 : isNeighbor ? 0.25 : 0,
-                  zIndex: isActive ? 30 : isNeighbor ? 15 : 1,
-                  transitionDuration: "850ms",
-                }}
-                className={cn(
-                  "absolute inset-0 w-full h-full block focus:outline-none transition-all ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform",
-                  isActive ? "pointer-events-auto" : "pointer-events-none",
-                )}
-              >
-                <img
-                  src={slide.image}
-                  alt={slide.title}
-                  loading={isActive || (safeHeroIdx > 0 && isNeighbor) ? "eager" : "lazy"}
-                  fetchPriority={idx === 0 ? "high" : "low"}
-                  decoding="async"
-                  className="w-full h-full object-contain block select-none"
-                />
-              </Link>
-            );
-          })}
+              return (
+                <Link
+                  key={slide.id}
+                  href={slide.href}
+                  aria-hidden={!isActive}
+                  tabIndex={isActive ? 0 : -1}
+                  aria-label={slide.title}
+                  style={{
+                    transform: transformStr,
+                    opacity: isActive ? 1 : isNeighbor ? 0.25 : 0,
+                    zIndex: isActive ? 30 : isNeighbor ? 15 : 1,
+                    transitionDuration: "850ms",
+                  }}
+                  className={cn(
+                    "absolute inset-0 w-full h-full block focus:outline-none transition-all ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform",
+                    isActive ? "pointer-events-auto" : "pointer-events-none",
+                  )}
+                >
+                  <img
+                    src={slide.image}
+                    alt={slide.title}
+                    loading={isActive || (safeHeroIdx > 0 && isNeighbor) ? "eager" : "lazy"}
+                    fetchPriority={idx === 0 ? "high" : "low"}
+                    decoding="async"
+                    className="w-full h-full object-contain block select-none"
+                  />
+                </Link>
+              );
+            })}
+          </div>
 
           <button
             type="button"
@@ -639,7 +641,7 @@ export function HomePortal() {
               setHeroIdx((prev) => (prev - 1 + slideCount) % slideCount)
             }
             aria-label={t.prevBannerAria}
-            className="hidden lg:inline-flex absolute left-4 top-1/2 -translate-y-1/2 z-20 size-10 rounded-full bg-black/45 text-white border border-white/40 items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
+            className="hidden lg:inline-flex absolute left-4 top-1/2 -translate-y-1/2 z-40 size-10 rounded-full bg-black/50 text-white border border-white/45 items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
           >
             <ChevronLeft className="size-5" />
           </button>
@@ -647,7 +649,7 @@ export function HomePortal() {
             type="button"
             onClick={() => setHeroIdx((prev) => (prev + 1) % slideCount)}
             aria-label={t.nextBannerAria}
-            className="hidden lg:inline-flex absolute right-4 top-1/2 -translate-y-1/2 z-20 size-10 rounded-full bg-black/45 text-white border border-white/40 items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
+            className="hidden lg:inline-flex absolute right-4 top-1/2 -translate-y-1/2 z-40 size-10 rounded-full bg-black/50 text-white border border-white/45 items-center justify-center hover:bg-[#ffcb05] hover:text-[#1a232c] transition-colors cursor-pointer"
           >
             <ChevronRight className="size-5" />
           </button>
