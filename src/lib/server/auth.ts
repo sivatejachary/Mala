@@ -16,7 +16,6 @@ export interface SessionPayload {
 
 declare global {
   var __mmRuntimeEphemeralSecret: string | undefined;
-  var __mmEphemeralPasswordSalt: string | undefined;
   var __mmEphemeralPasswordHash: string | undefined;
   var __mmCachedPlaintextRef: string | undefined;
 }
@@ -35,10 +34,10 @@ export function safeEqualText(a: string, b: string): boolean {
 
 /**
  * Resolves the HMAC-SHA256 signing key from SESSION_SECRET env var.
- * When absent, generates and persists a 256-bit CSPRNG key in SQLite server metadata
+ * When absent, generates and persists a 256-bit CSPRNG key in PostgreSQL metadata
  * (zero static secrets hardcoded in source code).
  */
-export function getSessionSecret(): string {
+export async function getSessionSecret(): Promise<string> {
   const envSecret = process.env.SESSION_SECRET?.trim();
   if (envSecret && envSecret.length >= 16) {
     return envSecret;
@@ -49,12 +48,11 @@ export function getSessionSecret(): string {
   }
 
   try {
-    const db = getDb();
-    const row = db
-      .prepare(
-        "SELECT payload_json FROM site_content WHERE locale = 'global' AND section = 'auth_runtime_key'",
-      )
-      .get() as { payload_json?: string } | undefined;
+    const db = await getDb();
+    const existing = await db.query<{ payload_json: string }>(
+      "SELECT payload_json FROM site_content WHERE locale = 'global' AND section = 'auth_runtime_key'",
+    );
+    const row = existing.rows[0];
     if (row?.payload_json) {
       const parsed = JSON.parse(row.payload_json) as { secret?: string };
       if (parsed.secret && parsed.secret.length >= 32) {
@@ -62,20 +60,21 @@ export function getSessionSecret(): string {
         return parsed.secret;
       }
     }
-    const generated = crypto.randomBytes(32).toString("hex");
-    db.prepare(
-      `INSERT INTO site_content (locale, section, payload_json, updated_at)
-       VALUES ('global', 'auth_runtime_key', ?, ?)
-       ON CONFLICT(locale, section) DO NOTHING`,
-    ).run(JSON.stringify({ secret: generated }), new Date().toISOString());
 
-    const stored = db
-      .prepare(
-        "SELECT payload_json FROM site_content WHERE locale = 'global' AND section = 'auth_runtime_key'",
-      )
-      .get() as { payload_json?: string } | undefined;
-    const resolved = stored?.payload_json
-      ? (JSON.parse(stored.payload_json) as { secret?: string }).secret || generated
+    const generated = crypto.randomBytes(32).toString("hex");
+    await db.query(
+      `INSERT INTO site_content (locale, section, payload_json, updated_at)
+       VALUES ('global', 'auth_runtime_key', $1, $2)
+       ON CONFLICT (locale, section) DO NOTHING`,
+      [JSON.stringify({ secret: generated }), new Date().toISOString()],
+    );
+
+    const stored = await db.query<{ payload_json: string }>(
+      "SELECT payload_json FROM site_content WHERE locale = 'global' AND section = 'auth_runtime_key'",
+    );
+    const storedRow = stored.rows[0];
+    const resolved = storedRow?.payload_json
+      ? (JSON.parse(storedRow.payload_json) as { secret?: string }).secret || generated
       : generated;
     globalThis.__mmRuntimeEphemeralSecret = resolved;
     return resolved;
@@ -208,7 +207,6 @@ export function verifyAdminCredentials(
   if (configuredHash) {
     passwordMatches = verifyPasswordScrypt(password, configuredHash);
   } else if (configuredPlain) {
-    // Derive in-memory salted scrypt digest for the environment secret on startup/change
     if (globalThis.__mmCachedPlaintextRef !== configuredPlain) {
       globalThis.__mmCachedPlaintextRef = configuredPlain;
       globalThis.__mmEphemeralPasswordHash = hashPasswordScrypt(configuredPlain);
@@ -236,15 +234,16 @@ export function verifyAdminCredentials(
   return { configured: true, valid: true };
 }
 
-function signData(encodedPayload: string): string {
+async function signData(encodedPayload: string): Promise<string> {
+  const secret = await getSessionSecret();
   return crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", secret)
     .update(encodedPayload)
     .digest("base64url");
 }
 
 /** Issues an HMAC-SHA256 signed admin session token with unique JTI & password version. */
-export function createSessionToken(username: string): string {
+export async function createSessionToken(username: string): Promise<string> {
   const nowSec = Math.floor(Date.now() / 1000);
   const payload: SessionPayload = {
     sub: username,
@@ -257,27 +256,28 @@ export function createSessionToken(username: string): string {
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url",
   );
-  const signature = signData(encoded);
+  const signature = await signData(encoded);
   return `${encoded}.${signature}`;
 }
 
-function isTokenRevoked(jti: string): boolean {
+async function isTokenRevoked(jti: string): Promise<boolean> {
   if (!jti) return true;
   try {
     const nowSec = Math.floor(Date.now() / 1000);
-    const db = getDb();
-    db.prepare("DELETE FROM revoked_tokens WHERE expires_at < ?").run(nowSec);
-    const hit = db
-      .prepare("SELECT jti FROM revoked_tokens WHERE jti = ? LIMIT 1")
-      .get(jti) as { jti?: string } | undefined;
-    return Boolean(hit?.jti);
+    const db = await getDb();
+    await db.query("DELETE FROM revoked_tokens WHERE expires_at < $1", [nowSec]);
+    const hit = await db.query<{ jti: string }>(
+      "SELECT jti FROM revoked_tokens WHERE jti = $1 LIMIT 1",
+      [jti],
+    );
+    return (hit.rowCount ?? 0) > 0;
   } catch {
     return false;
   }
 }
 
 /** Revokes an existing session token JTI on logout until its expiration. */
-export function revokeSessionToken(token: string | undefined): void {
+export async function revokeSessionToken(token: string | undefined): Promise<void> {
   if (!token) return;
   const parts = token.split(".");
   if (parts.length !== 2) return;
@@ -286,9 +286,13 @@ export function revokeSessionToken(token: string | undefined): void {
       Buffer.from(parts[0], "base64url").toString("utf8"),
     ) as Partial<SessionPayload>;
     if (parsed.jti && typeof parsed.exp === "number") {
-      getDb()
-        .prepare("INSERT OR IGNORE INTO revoked_tokens (jti, expires_at) VALUES (?, ?)")
-        .run(parsed.jti, parsed.exp);
+      const db = await getDb();
+      await db.query(
+        `INSERT INTO revoked_tokens (jti, expires_at)
+         VALUES ($1, $2)
+         ON CONFLICT (jti) DO NOTHING`,
+        [parsed.jti, parsed.exp],
+      );
     }
   } catch {
     // ignore malformed logout token
@@ -296,13 +300,15 @@ export function revokeSessionToken(token: string | undefined): void {
 }
 
 /** Verifies token signature, expiry, version, role, and revocation status. */
-export function verifySessionToken(token: string | undefined): SessionPayload | null {
+export async function verifySessionToken(
+  token: string | undefined,
+): Promise<SessionPayload | null> {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
 
   const [encoded, signature] = parts;
-  const expectedSig = signData(encoded);
+  const expectedSig = await signData(encoded);
   if (!safeEqualText(signature, expectedSig)) return null;
 
   try {
@@ -319,7 +325,7 @@ export function verifySessionToken(token: string | undefined): SessionPayload | 
     ) {
       return null;
     }
-    if (isTokenRevoked(parsed.jti)) {
+    if (await isTokenRevoked(parsed.jti)) {
       return null;
     }
     return parsed;
@@ -346,7 +352,9 @@ export function parseCookies(request: Request): Record<string, string> {
   return out;
 }
 
-export function getSessionFromRequest(request: Request): SessionPayload | null {
+export async function getSessionFromRequest(
+  request: Request,
+): Promise<SessionPayload | null> {
   const cookies = parseCookies(request);
   return verifySessionToken(cookies[ADMIN_COOKIE_NAME]);
 }

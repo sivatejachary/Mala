@@ -15,7 +15,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
@@ -29,10 +29,10 @@ export async function PATCH(
     return jsonError("Valid donation status is required.", 400);
   }
 
-  const updated = setDonationStatus(id, parsed.data.status);
+  const updated = await setDonationStatus(id, parsed.data.status);
   if (!updated) return jsonError("Donation record not found.", 404);
 
-  logSecurityEvent({
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "info",
     route: "/api/donations/[id]",
@@ -47,7 +47,7 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
@@ -55,10 +55,10 @@ export async function DELETE(
     return jsonError("Invalid donation record ID.", 400);
   }
 
-  const deleted = removeDonation(id);
+  const deleted = await removeDonation(id);
   if (!deleted) return jsonError("Donation record not found.", 404);
 
-  logSecurityEvent({
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "warn",
     route: "/api/donations/[id]",

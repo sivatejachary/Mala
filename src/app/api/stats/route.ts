@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
-  return jsonOk(getDatabaseHealthStats(), 200, { privateNoStore: true });
+  return jsonOk(await getDatabaseHealthStats(), 200, { privateNoStore: true });
 }

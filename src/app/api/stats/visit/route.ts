@@ -5,10 +5,10 @@ import { incrementVisitorCount } from "@/lib/server/repositories";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const csrfErr = requireSameOrigin(request);
+  const csrfErr = await requireSameOrigin(request);
   if (csrfErr) return csrfErr;
 
-  const limit = consumeRateLimit(request, {
+  const limit = await consumeRateLimit(request, {
     name: "stats-visit",
     maxAttempts: 20,
     windowMs: 60 * 1000,
@@ -20,6 +20,6 @@ export async function POST(request: Request) {
     });
   }
 
-  const visitors = incrementVisitorCount();
+  const visitors = await incrementVisitorCount();
   return jsonOk({ visitors });
 }

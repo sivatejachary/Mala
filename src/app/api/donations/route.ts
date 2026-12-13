@@ -14,23 +14,24 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const { searchParams } = new URL(request.url);
   const status = searchParams.get("status");
 
-  const donations = listDonations().filter((d) =>
+  const allDonations = await listDonations();
+  const donations = allDonations.filter((d) =>
     status ? d.status === status : true,
   );
   return jsonOk({ donations }, 200, { privateNoStore: true });
 }
 
 export async function POST(request: Request) {
-  const csrfErr = requireSameOrigin(request);
+  const csrfErr = await requireSameOrigin(request);
   if (csrfErr) return csrfErr;
 
-  const limit = consumeRateLimit(request, {
+  const limit = await consumeRateLimit(request, {
     name: "donations-create",
     maxAttempts: 10,
     windowMs: 10 * 60 * 1000,
@@ -48,6 +49,6 @@ export async function POST(request: Request) {
   const check = validateDonationPayload(parsed.data);
   if (!check.ok) return jsonError(check.error, 400);
 
-  const donation = createDonation(check.data);
+  const donation = await createDonation(check.data);
   return jsonOk({ donation }, 201, { privateNoStore: true });
 }

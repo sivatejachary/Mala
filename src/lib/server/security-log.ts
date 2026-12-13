@@ -57,17 +57,17 @@ function sanitizeDetail(text: string): string {
 }
 
 /**
- * Records a structured security event into server logs and persistent SQLite audit trail.
+ * Records a structured security event into server logs and the PostgreSQL audit trail.
  * Never logs passwords, tokens, Aadhaar numbers, emails, or personal identifiers.
  */
-export function logSecurityEvent(input: {
+export async function logSecurityEvent(input: {
   eventType: SecurityEventType;
   severity: SecuritySeverity;
   route: string;
   request?: Request;
   ip?: string;
   detail: string;
-}): void {
+}): Promise<void> {
   const ip = input.ip ?? (input.request ? getClientIp(input.request) : "internal");
   const ipHash = hashClientIp(ip);
   const createdAt = new Date().toISOString();
@@ -91,42 +91,52 @@ export function logSecurityEvent(input: {
   }
 
   try {
-    const db = getDb();
-    db.prepare(
+    const db = await getDb();
+    await db.query(
       `INSERT INTO security_events (event_type, severity, route, ip_hash, detail, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    ).run(input.eventType, input.severity, input.route.slice(0, 120), ipHash, detail, createdAt);
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        input.eventType,
+        input.severity,
+        input.route.slice(0, 120),
+        ipHash,
+        detail,
+        createdAt,
+      ],
+    );
 
     // Keep bounded audit table to prevent unbounded storage growth.
-    db.exec(`
+    await db.query(`
       DELETE FROM security_events
-      WHERE id NOT IN (SELECT id FROM security_events ORDER BY id DESC LIMIT 500);
+      WHERE id NOT IN (SELECT id FROM security_events ORDER BY id DESC LIMIT 500)
     `);
   } catch {
-    // Do not break application flow if audit write hits a read-only FS fallback.
+    // Do not break application flow if audit logging fails transiently.
   }
 }
 
-export function listRecentSecurityEvents(limit = 50): SecurityEventEntry[] {
+export async function listRecentSecurityEvents(
+  limit = 50,
+): Promise<SecurityEventEntry[]> {
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 200);
-  const rows = getDb()
-    .prepare(
-      `SELECT id, event_type, severity, route, ip_hash, detail, created_at
-       FROM security_events
-       ORDER BY id DESC
-       LIMIT ?`,
-    )
-    .all(safeLimit) as unknown as {
-    id: number;
+  const db = await getDb();
+  const res = await db.query<{
+    id: string;
     event_type: SecurityEventType;
     severity: SecuritySeverity;
     route: string;
     ip_hash: string;
     detail: string;
     created_at: string;
-  }[];
+  }>(
+    `SELECT id::text, event_type, severity, route, ip_hash, detail, created_at
+     FROM security_events
+     ORDER BY id DESC
+     LIMIT $1`,
+    [safeLimit],
+  );
 
-  return rows.map((r) => ({
+  return res.rows.map((r) => ({
     id: Number(r.id),
     eventType: r.event_type,
     severity: r.severity,

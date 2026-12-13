@@ -17,7 +17,7 @@ function escapeXml(value: string): string {
  * referenced in Google Search Console, dynamically mirrored from app/sitemap.ts.
  */
 export async function GET() {
-  const entries = sitemap();
+  const entries = await sitemap();
   const urlsXml = entries
     .map((entry) => {
       const lastMod =

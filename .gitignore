@@ -48,7 +48,6 @@ next-env.d.ts
 # Local temp files
 temp/
 
-# Runtime SQLite database files
-data/
+# Runtime database backups
 backups/
 scratch/

@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
-    const counts = getDatabaseHealthStats();
-    const session = getSessionFromRequest(request);
+    const counts = await getDatabaseHealthStats();
+    const session = await getSessionFromRequest(request);
     if (!session) {
       return jsonOk(
         {

@@ -8,7 +8,7 @@ import { getCmsOverrides } from "@/lib/server/repositories";
 
 export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   const lastModified = new Date();
 
@@ -43,7 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   let initiatives = REGIONAL_INITIATIVES;
   let schemes = GOVERNMENT_SCHEMES;
   try {
-    const overrides = getCmsOverrides();
+    const overrides = await getCmsOverrides();
     if (overrides.te.regionalInitiatives) initiatives = overrides.te.regionalInitiatives;
     if (overrides.te.governmentSchemes) schemes = overrides.te.governmentSchemes;
   } catch {

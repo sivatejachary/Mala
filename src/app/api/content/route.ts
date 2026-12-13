@@ -35,11 +35,11 @@ const ALLOWED_SECTIONS = new Set<CmsSectionKey>([
 ]);
 
 export async function GET() {
-  return jsonOk({ overrides: getCmsOverrides() });
+  return jsonOk({ overrides: await getCmsOverrides() });
 }
 
 export async function PUT(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const parsed = await parseJsonBody<{
@@ -63,8 +63,8 @@ export async function PUT(request: Request) {
     return jsonError(check.error, 400);
   }
 
-  const overrides = upsertCmsSection(locale, section, body.data);
-  logSecurityEvent({
+  const overrides = await upsertCmsSection(locale, section, body.data);
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "info",
     route: "/api/content",
@@ -75,7 +75,7 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const parsed = await parseJsonBody<{
@@ -94,8 +94,8 @@ export async function DELETE(request: Request) {
     return jsonError("Invalid CMS section key.", 400);
   }
 
-  const overrides = resetCmsSection(locale, section);
-  logSecurityEvent({
+  const overrides = await resetCmsSection(locale, section);
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "info",
     route: "/api/content",

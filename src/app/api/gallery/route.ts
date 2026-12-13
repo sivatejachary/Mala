@@ -19,7 +19,8 @@ export async function GET(request: Request) {
   const category = searchParams.get("category");
   const region = searchParams.get("region");
 
-  const items = listGalleryItems().filter((item) => {
+  const allItems = await listGalleryItems();
+  const items = allItems.filter((item) => {
     if (type && item.type !== type) return false;
     if (category) {
       const catEn = localizeGalleryItem(item, "en").category;
@@ -36,7 +37,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const parsed = await parseJsonBody<Record<string, unknown>>(request, 128 * 1024);
@@ -45,8 +46,8 @@ export async function POST(request: Request) {
   const check = validateGalleryPayload(parsed.data);
   if (!check.ok) return jsonError(check.error, 400);
 
-  const item = createGalleryItem(check.data);
-  logSecurityEvent({
+  const item = await createGalleryItem(check.data);
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "info",
     route: "/api/gallery",

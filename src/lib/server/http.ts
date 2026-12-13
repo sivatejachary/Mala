@@ -86,14 +86,16 @@ export function isSameOriginRequest(request: Request): boolean {
   return true;
 }
 
-export function requireSameOrigin(request: Request): NextResponse | null {
+export async function requireSameOrigin(
+  request: Request,
+): Promise<NextResponse | null> {
   const method = request.method.toUpperCase();
   if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
     return null;
   }
   if (!isSameOriginRequest(request)) {
     const route = new URL(request.url).pathname;
-    logSecurityEvent({
+    await logSecurityEvent({
       eventType: "CSRF_BLOCKED",
       severity: "high",
       route,
@@ -105,16 +107,16 @@ export function requireSameOrigin(request: Request): NextResponse | null {
   return null;
 }
 
-export function requireAdmin(
+export async function requireAdmin(
   request: Request,
-): { username: string } | NextResponse {
-  const csrfErr = requireSameOrigin(request);
+): Promise<{ username: string } | NextResponse> {
+  const csrfErr = await requireSameOrigin(request);
   if (csrfErr) return csrfErr;
 
-  const session = getSessionFromRequest(request);
+  const session = await getSessionFromRequest(request);
   if (!session) {
     const route = new URL(request.url).pathname;
-    logSecurityEvent({
+    await logSecurityEvent({
       eventType: "UNAUTHORIZED_ACCESS",
       severity: "warn",
       route,
@@ -142,7 +144,7 @@ export async function parseJsonBody<T>(
     const raw = await request.text();
     const byteLength = Buffer.byteLength(raw, "utf8");
     if (byteLength > maxBytes) {
-      logSecurityEvent({
+      await logSecurityEvent({
         eventType: "PAYLOAD_TOO_LARGE",
         severity: "warn",
         route: new URL(request.url).pathname,

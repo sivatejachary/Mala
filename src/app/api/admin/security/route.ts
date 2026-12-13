@@ -3,7 +3,7 @@ import {
   isAdminAuthConfigured,
   isAdminMfaConfigured,
 } from "@/lib/server/auth";
-import { getDb } from "@/lib/server/db";
+import { checkDatabaseHealth } from "@/lib/server/db";
 import { jsonOk, requireAdmin } from "@/lib/server/http";
 import { listRecentSecurityEvents } from "@/lib/server/security-log";
 
@@ -11,13 +11,13 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
-  const integrityRow = getDb()
-    .prepare("PRAGMA quick_check(1)")
-    .get() as Record<string, unknown> | undefined;
-  const integrityOk = Object.values(integrityRow || {})[0] === "ok";
+  const [databaseConnected, events] = await Promise.all([
+    checkDatabaseHealth(),
+    listRecentSecurityEvents(60),
+  ]);
 
   return jsonOk(
     {
@@ -25,12 +25,14 @@ export async function GET(request: Request) {
         adminCredentialsConfigured: isAdminAuthConfigured(),
         passwordHashConfigured: Boolean(process.env.ADMIN_PASSWORD_HASH?.trim()),
         sessionSecretConfigured: Boolean(
-          process.env.SESSION_SECRET?.trim() && process.env.SESSION_SECRET.trim().length >= 32,
+          process.env.SESSION_SECRET?.trim() &&
+            process.env.SESSION_SECRET.trim().length >= 32,
         ),
         mfaConfigured: isAdminMfaConfigured(),
-        sqliteIntegrityOk: integrityOk,
+        databaseConnected,
+        databaseEngine: "PostgreSQL",
       },
-      events: listRecentSecurityEvents(60),
+      events,
     },
     200,
     { privateNoStore: true },

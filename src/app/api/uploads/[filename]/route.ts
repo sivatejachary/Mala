@@ -1,8 +1,6 @@
-import fs from "node:fs";
 import path from "node:path";
-import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
-import { getUploadsDir } from "@/lib/server/db";
+import { getUploadedFile } from "@/lib/server/repositories";
 import { logSecurityEvent } from "@/lib/server/security-log";
 
 export const runtime = "nodejs";
@@ -53,7 +51,7 @@ export async function GET(
     fetchMode !== "navigate" &&
     !isAllowedCrossSiteAssetReferer(request.headers.get("referer"))
   ) {
-    logSecurityEvent({
+    await logSecurityEvent({
       eventType: "HOTLINK_BLOCKED",
       severity: "warn",
       route: "/api/uploads/[filename]",
@@ -69,24 +67,15 @@ export async function GET(
     return NextResponse.json({ error: "File not found." }, { status: 404 });
   }
 
-  const uploadsRoot = path.resolve(getUploadsDir());
-  const fullPath = path.resolve(uploadsRoot, safeName);
-  if (!fullPath.startsWith(uploadsRoot + path.sep)) {
-    return NextResponse.json({ error: "File not found." }, { status: 404 });
-  }
-  let stat: fs.Stats;
-  try {
-    stat = await fs.promises.stat(fullPath);
-  } catch {
-    return NextResponse.json({ error: "File not found." }, { status: 404 });
-  }
-  if (!stat.isFile()) {
+  const record = await getUploadedFile(safeName);
+  if (!record) {
     return NextResponse.json({ error: "File not found." }, { status: 404 });
   }
 
   const ext = path.extname(safeName).toLowerCase();
-  const contentType = MIME_BY_EXT[ext] || "application/octet-stream";
-  const totalSize = stat.size;
+  const contentType = record.mimeType || MIME_BY_EXT[ext] || "application/octet-stream";
+  const data = record.content;
+  const totalSize = data.length;
   const rangeHeader = request.headers.get("range");
 
   if (rangeHeader && rangeHeader.startsWith("bytes=")) {
@@ -138,20 +127,12 @@ export async function GET(
       });
     }
 
-    const chunkSize = end - start + 1;
-    const buffer = Buffer.alloc(chunkSize);
-    const fd = fs.openSync(fullPath, "r");
-    try {
-      fs.readSync(fd, buffer, 0, chunkSize, start);
-    } finally {
-      fs.closeSync(fd);
-    }
-
-    return new NextResponse(buffer, {
+    const slice = data.subarray(start, end + 1);
+    return new NextResponse(new Uint8Array(slice), {
       status: 206,
       headers: {
         "Content-Type": contentType,
-        "Content-Length": String(chunkSize),
+        "Content-Length": String(slice.length),
         "Content-Range": `bytes ${start}-${end}/${totalSize}`,
         "Accept-Ranges": "bytes",
         "X-Content-Type-Options": "nosniff",
@@ -162,10 +143,7 @@ export async function GET(
     });
   }
 
-  const stream = Readable.toWeb(
-    fs.createReadStream(fullPath),
-  ) as ReadableStream<Uint8Array>;
-  return new NextResponse(stream, {
+  return new NextResponse(new Uint8Array(data), {
     status: 200,
     headers: {
       "Content-Type": contentType,

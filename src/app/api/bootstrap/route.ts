@@ -43,24 +43,28 @@ export async function GET(request: Request) {
   const trackVisit = searchParams.get("visit") === "1";
 
   const cookies = parseCookies(request);
-  const poll = getPollState();
+  const poll = await getPollState();
   const votedOption = resolveVotedOptionFromCookie(
     cookies[POLL_COOKIE_NAME],
     poll,
   );
-  const session = getSessionFromRequest(request);
-  const visitors = trackVisit ? incrementVisitorCount() : getVisitorCount();
+  const [session, visitors, items, overrides] = await Promise.all([
+    getSessionFromRequest(request),
+    trackVisit ? incrementVisitorCount() : getVisitorCount(),
+    listGalleryItems(),
+    getCmsOverrides(),
+  ]);
 
   return jsonOk(
     {
-      items: listGalleryItems(),
+      items,
       poll: {
         ...poll,
         votedOption,
       },
       authenticated: Boolean(session),
       mfaEnabled: isAdminMfaConfigured(),
-      overrides: getCmsOverrides(),
+      overrides,
       visitors,
     },
     200,

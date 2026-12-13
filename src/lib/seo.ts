@@ -167,7 +167,7 @@ export const ROUTE_SEO: Record<string, RouteMetadataInput> = {
     path: "/district-persons",
     title: "జిల్లా అధ్యక్షులు & కమిటీలు | District Presidents Directory (Telangana & AP)",
     description:
-      "తెలంగాణ 33 జిల్లాలు & ఆంధ్రప్రదేశ్ జిల్లాల మాల మహానాడు అధ్యక్షులు, మండల కమిటీలు మరియు స్థానిక ప్రజా సహాయ కేంద్రాలు.",
+      "తెలంగాణ 33 జిల్లాలు & ఆంధ్రప్రదేశ్ 28 జిల్లాల మాల మహానాడు అధ్యక్షులు, మండల కమిటీలు మరియు స్థానిక ప్రజా సహాయ కేంద్రాలు.",
     keywords: [
       "Mala Mahanadu District Presidents",
       "తెలంగాణ మాల మహానాడు జిల్లా అధ్యక్షులు",
@@ -280,7 +280,7 @@ export function getRouteMetadata(path: keyof typeof ROUTE_SEO): Metadata {
   return buildRouteMetadata(cfg);
 }
 
-export function getNoticeMetadata(rawId: string): Metadata {
+export async function getNoticeMetadata(rawId: string): Promise<Metadata> {
   let id = rawId;
   try {
     id = decodeURIComponent(rawId);
@@ -294,7 +294,7 @@ export function getNoticeMetadata(rawId: string): Metadata {
   let initEn = REGIONAL_INITIATIVES_EN.find((i) => i.id === id);
 
   try {
-    const overrides = getCmsOverrides();
+    const overrides = await getCmsOverrides();
     if (overrides.te.governmentSchemes) {
       gov = overrides.te.governmentSchemes.find((s) => s.id === id) ?? gov;
     }
@@ -389,6 +389,11 @@ export function buildStructuredDataJsonLd() {
             "@type": "Person",
             name: "G. Chennaiah",
             jobTitle: "National President, Mala Mahanadu",
+          },
+          {
+            "@type": "Person",
+            name: "Burugula Venkateswarlu",
+            jobTitle: "State President, Mala Mahanadu",
           },
           {
             "@type": "Person",

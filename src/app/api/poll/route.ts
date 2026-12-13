@@ -42,7 +42,7 @@ function resolveVotedOptionFromCookie(
 
 export async function GET(request: Request) {
   const cookies = parseCookies(request);
-  const poll = getPollState();
+  const poll = await getPollState();
   const votedOption = resolveVotedOptionFromCookie(
     cookies[POLL_COOKIE_NAME],
     poll,
@@ -59,10 +59,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const csrfErr = requireSameOrigin(request);
+  const csrfErr = await requireSameOrigin(request);
   if (csrfErr) return csrfErr;
 
-  const rl = consumeRateLimit(request, {
+  const rl = await consumeRateLimit(request, {
     name: "poll-vote",
     maxAttempts: 15,
     windowMs: 60_000,
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const poll = getPollState();
+  const poll = await getPollState();
   if (!poll.active) {
     return jsonError("Polling is currently closed.", 400);
   }
@@ -104,12 +104,12 @@ export async function POST(request: Request) {
   }
 
   const chosenId = body.optionId.trim().slice(0, 80);
-  const updated = incrementPollVote(chosenId);
+  const updated = await incrementPollVote(chosenId);
   if (!updated) {
     return jsonError("Poll option not found or poll closed.", 404);
   }
 
-  const nextState = getPollState();
+  const nextState = await getPollState();
   const cookieVal = `${nextState.version ?? 1}:${chosenId}`;
   const response = jsonOk(
     {
@@ -128,7 +128,7 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const parsed = await parseJsonBody<{
@@ -161,7 +161,7 @@ export async function PUT(request: Request) {
     return jsonError("At least 2 poll options are required.", 400);
   }
 
-  const nextState = saveAdminPoll({
+  const nextState = await saveAdminPoll({
     question: question || questionTe,
     questionTe: questionTe || question,
     active: body.active !== false,
@@ -169,7 +169,7 @@ export async function PUT(request: Request) {
     resetVotes: Boolean(body.resetVotes),
   });
 
-  logSecurityEvent({
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "info",
     route: "/api/poll",
@@ -187,16 +187,16 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const { searchParams } = new URL(request.url);
   const mode = searchParams.get("mode");
 
   const nextState =
-    mode === "reset" ? resetPollVotes() : clearAdminPoll();
+    mode === "reset" ? await resetPollVotes() : await clearAdminPoll();
 
-  logSecurityEvent({
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "info",
     route: "/api/poll",

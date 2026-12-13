@@ -21,7 +21,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
@@ -35,10 +35,10 @@ export async function PATCH(
   const check = validateGalleryPayload(parsed.data);
   if (!check.ok) return jsonError(check.error, 400);
 
-  const updated = updateGalleryItem(id, check.data);
+  const updated = await updateGalleryItem(id, check.data);
   if (!updated) return jsonError("Gallery item not found.", 404);
 
-  logSecurityEvent({
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "info",
     route: "/api/gallery/[id]",
@@ -52,7 +52,7 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
@@ -60,10 +60,10 @@ export async function DELETE(
     return jsonError("Invalid gallery item ID.", 400);
   }
 
-  const deleted = removeGalleryItem(id);
+  const deleted = await removeGalleryItem(id);
   if (!deleted) return jsonError("Gallery item not found.", 404);
 
-  logSecurityEvent({
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "info",
     route: "/api/gallery/[id]",

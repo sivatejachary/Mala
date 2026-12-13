@@ -1007,7 +1007,7 @@ export const KNOWLEDGE_CENTRE_ARTICLES_EN: KnowledgeCentreArticle[] = [
     summary:
       "Whether a student seeks a scholarship, youth seeks job assistance, farmers flag land/crop grievances, or families seek medical support—track exact committee stage privately.",
     keyPoints: [
-      "Every submission issues a unique Reference ID (e.g., CMP-2026-...) for secure lookup.",
+      "Every submission issues a unique Reference ID (e.g., MM-CMP-2026-...) for secure lookup.",
       "Displays current review stage, assigned committee/unit, and latest official action taken.",
       "Personal identity details, phone numbers, and medical notes are strictly redacted from public search.",
     ],
@@ -1246,13 +1246,25 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
   {
     id: "gal-jntuh-staff",
     type: "image",
-    title: "JNTUH Non-Teaching SC Mala Employees Honoring G. Chennaiah",
+    title: "JNTUH Auditorium Felicitation of G. Chennaiah, Burugula Venkateswarlu & Dr. Ranjith Kumar Manda",
     category: "Events",
     thumbnail: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
     src: "/sites/malamahanadu/media/jntuh-staff-felicitation.jpg",
     date: "Dec 2024",
     description:
-      "Shawl and bouquet felicitation during the JNTUH non-teaching staff grievance interaction with G. Chennaiah & Dr. Manda Ranjith Kumar.",
+      "University staff and community elders felicitating National President G. Chennaiah, State President Burugula Venkateswarlu, and State General Secretary Dr. Ranjith Kumar Manda at JNTUH.",
+    region: "telangana",
+  },
+  {
+    id: "gal-vivek-felicitation",
+    type: "image",
+    title: "G. Chennaiah & Burugula Venkateswarlu Honoring MLA Dr. G. Vivek Venkataswamy",
+    category: "Leadership",
+    thumbnail: "/sites/malamahanadu/media/vivek-venkataswamy-felicitation.jpg",
+    src: "/sites/malamahanadu/media/vivek-venkataswamy-felicitation.jpg",
+    date: "Dec 2024",
+    description:
+      "National President G. Chennaiah and State President Burugula Venkateswarlu presenting a shawl and bouquet to Chennur MLA Dr. Gaddam Vivek Venkataswamy.",
     region: "telangana",
   },
   {

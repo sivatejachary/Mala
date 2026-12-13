@@ -15,7 +15,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
@@ -29,10 +29,10 @@ export async function PATCH(
     return jsonError("Valid member status is required.", 400);
   }
 
-  const updated = setMemberStatus(id, parsed.data.status);
+  const updated = await setMemberStatus(id, parsed.data.status);
   if (!updated) return jsonError("Member record not found.", 404);
 
-  logSecurityEvent({
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "info",
     route: "/api/members/[id]",
@@ -47,7 +47,7 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
@@ -55,10 +55,10 @@ export async function DELETE(
     return jsonError("Invalid member record ID.", 400);
   }
 
-  const deleted = removeMember(id);
+  const deleted = await removeMember(id);
   if (!deleted) return jsonError("Member record not found.", 404);
 
-  logSecurityEvent({
+  await logSecurityEvent({
     eventType: "ADMIN_ACTION",
     severity: "warn",
     route: "/api/members/[id]",

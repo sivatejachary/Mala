@@ -22,7 +22,7 @@ import { logSecurityEvent } from "@/lib/server/security-log";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const csrfErr = requireSameOrigin(request);
+  const csrfErr = await requireSameOrigin(request);
   if (csrfErr) return csrfErr;
 
   const parsed = await parseJsonBody<{
@@ -43,9 +43,9 @@ export async function POST(request: Request) {
   }
 
   const normalizedUser = body.username.trim().toLowerCase().slice(0, 80);
-  const lock = isLoginLocked(request, normalizedUser);
+  const lock = await isLoginLocked(request, normalizedUser);
   if (!lock.allowed) {
-    logSecurityEvent({
+    await logSecurityEvent({
       eventType: "AUTH_LOCKOUT",
       severity: "high",
       route: "/api/auth/login",
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
   const result = verifyAdminCredentials(body.username, body.password, otpCode);
 
   if (!result.configured) {
-    logSecurityEvent({
+    await logSecurityEvent({
       eventType: "AUTH_UNCONFIGURED",
       severity: "critical",
       route: "/api/auth/login",
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
   }
 
   if (result.mfaRequired) {
-    logSecurityEvent({
+    await logSecurityEvent({
       eventType: "AUTH_MFA_REQUIRED",
       severity: "warn",
       route: "/api/auth/login",
@@ -88,8 +88,8 @@ export async function POST(request: Request) {
   }
 
   if (!result.valid) {
-    const attemptState = recordFailedLoginAttempt(request, normalizedUser);
-    logSecurityEvent({
+    const attemptState = await recordFailedLoginAttempt(request, normalizedUser);
+    await logSecurityEvent({
       eventType: "AUTH_FAILURE",
       severity: attemptState.allowed ? "warn" : "high",
       route: "/api/auth/login",
@@ -99,10 +99,10 @@ export async function POST(request: Request) {
     return jsonError("Invalid credentials.", 401);
   }
 
-  clearFailedLoginAttempts(request, normalizedUser);
-  const token = createSessionToken(normalizedUser);
+  await clearFailedLoginAttempts(request, normalizedUser);
+  const token = await createSessionToken(normalizedUser);
 
-  logSecurityEvent({
+  await logSecurityEvent({
     eventType: "AUTH_SUCCESS",
     severity: "info",
     route: "/api/auth/login",
@@ -134,9 +134,6 @@ function NextResponseMfaPrompt() {
       error: "Authenticator 6-digit verification code is required.",
       mfaRequired: true,
     },
-    {
-      status: 401,
-      headers: { "Cache-Control": "no-store" },
-    },
+    { status: 401, headers: { "Cache-Control": "no-store" } },
   );
 }

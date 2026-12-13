@@ -23,7 +23,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const { searchParams } = new URL(request.url);
@@ -37,7 +37,8 @@ export async function GET(request: Request) {
   const normMandal =
     district && mandal ? normalizeMandalForLocale(district, mandal, "en") : mandal || "";
 
-  const members = listMembers().filter((m) => {
+  const allMembers = await listMembers();
+  const members = allMembers.filter((m) => {
     if (state && normalizeStateForLocale(m.state, "en") !== normState) return false;
     if (district && normalizeDistrictForLocale(m.district, "en") !== normDistrict) {
       return false;
@@ -57,10 +58,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const csrfErr = requireSameOrigin(request);
+  const csrfErr = await requireSameOrigin(request);
   if (csrfErr) return csrfErr;
 
-  const limit = consumeRateLimit(request, {
+  const limit = await consumeRateLimit(request, {
     name: "members-register",
     maxAttempts: 10,
     windowMs: 10 * 60 * 1000,
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
   const check = validateMemberPayload(parsed.data);
   if (!check.ok) return jsonError(check.error, 400);
 
-  const existing = findActiveMemberByAadhaar(check.data.aadhaarNumber);
+  const existing = await findActiveMemberByAadhaar(check.data.aadhaarNumber);
   if (existing) {
     // Non-enumerating message: never disclose an existing user's Member ID
     return jsonError(
@@ -89,6 +90,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const member = createMember(check.data);
+  const member = await createMember(check.data);
   return jsonOk({ member }, 201, { privateNoStore: true });
 }

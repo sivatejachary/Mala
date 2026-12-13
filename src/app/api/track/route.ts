@@ -11,10 +11,10 @@ export const dynamic = "force-dynamic";
  * Requires matching Reference ID + 10-digit Phone Number and strips all PII/medical text.
  */
 export async function POST(request: Request) {
-  const csrfErr = requireSameOrigin(request);
+  const csrfErr = await requireSameOrigin(request);
   if (csrfErr) return csrfErr;
 
-  const limit = consumeRateLimit(request, {
+  const limit = await consumeRateLimit(request, {
     name: "track-lookup",
     maxAttempts: 15,
     windowMs: 60 * 1000,
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = trackComplaintStatus(referenceId, phoneNumber);
+  const result = await trackComplaintStatus(referenceId, phoneNumber);
   if (!result) {
     return jsonError(
       "No matching record found for the entered Reference ID and mobile number.",

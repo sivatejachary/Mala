@@ -32,14 +32,14 @@ function pruneMemoryBuckets(now: number): void {
 }
 
 /**
- * Checks and consumes a rate-limit token using both in-memory tracking and SQLite
+ * Checks and consumes a rate-limit token using both in-memory tracking and PostgreSQL
  * storage so temporary abusive traffic cools down without permanently banning IPs.
  */
-export function consumeRateLimit(
+export async function consumeRateLimit(
   request: Request,
   policy: RateLimitPolicy,
   subjectKey = "",
-): RateLimitDecision {
+): Promise<RateLimitDecision> {
   const now = Date.now();
   const ipHash = hashClientIp(getClientIp(request));
   const compositeKey = subjectKey
@@ -49,15 +49,22 @@ export function consumeRateLimit(
   pruneMemoryBuckets(now);
 
   try {
-    const db = getDb();
-    const row = db
-      .prepare("SELECT count, reset_at, blocked_until FROM rate_limits WHERE bucket_key = ?")
-      .get(compositeKey) as
-      | { count: number; reset_at: number; blocked_until: number }
-      | undefined;
+    const db = await getDb();
+    const res = await db.query<{
+      count: number;
+      reset_at: string;
+      blocked_until: string;
+    }>(
+      "SELECT count, reset_at::text, blocked_until::text FROM rate_limits WHERE bucket_key = $1",
+      [compositeKey],
+    );
+    const row = res.rows[0];
 
     if (row && Number(row.blocked_until) > now) {
-      const retryAfterSec = Math.max(1, Math.ceil((Number(row.blocked_until) - now) / 1000));
+      const retryAfterSec = Math.max(
+        1,
+        Math.ceil((Number(row.blocked_until) - now) / 1000),
+      );
       return { allowed: false, remaining: 0, retryAfterSec };
     }
 
@@ -67,17 +74,18 @@ export function consumeRateLimit(
 
     if (nextCount > policy.maxAttempts) {
       const blockedUntil = now + policy.blockDurationMs;
-      db.prepare(
+      await db.query(
         `INSERT INTO rate_limits (bucket_key, count, reset_at, blocked_until)
-         VALUES (?, ?, ?, ?)
-         ON CONFLICT(bucket_key) DO UPDATE SET
-           count = excluded.count,
-           reset_at = excluded.reset_at,
-           blocked_until = excluded.blocked_until`,
-      ).run(compositeKey, nextCount, resetAt, blockedUntil);
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (bucket_key) DO UPDATE SET
+           count = EXCLUDED.count,
+           reset_at = EXCLUDED.reset_at,
+           blocked_until = EXCLUDED.blocked_until`,
+        [compositeKey, nextCount, resetAt, blockedUntil],
+      );
 
       const route = new URL(request.url).pathname;
-      logSecurityEvent({
+      await logSecurityEvent({
         eventType: "RATE_LIMIT_EXCEEDED",
         severity: policy.name.includes("auth") ? "high" : "warn",
         route,
@@ -92,14 +100,15 @@ export function consumeRateLimit(
       };
     }
 
-    db.prepare(
+    await db.query(
       `INSERT INTO rate_limits (bucket_key, count, reset_at, blocked_until)
-       VALUES (?, ?, ?, 0)
-       ON CONFLICT(bucket_key) DO UPDATE SET
-         count = excluded.count,
-         reset_at = excluded.reset_at,
+       VALUES ($1, $2, $3, 0)
+       ON CONFLICT (bucket_key) DO UPDATE SET
+         count = EXCLUDED.count,
+         reset_at = EXCLUDED.reset_at,
          blocked_until = 0`,
-    ).run(compositeKey, nextCount, resetAt);
+      [compositeKey, nextCount, resetAt],
+    );
 
     return {
       allowed: true,
@@ -107,7 +116,6 @@ export function consumeRateLimit(
       retryAfterSec: 0,
     };
   } catch {
-    // Fallback to in-memory bucket if DB cannot write
     const existing = memoryBuckets.get(compositeKey);
     if (existing && existing.blockedUntil > now) {
       return {
@@ -141,18 +149,27 @@ export function consumeRateLimit(
 }
 
 /**
- * Checks login brute-force lock state WITHOUT incrementing when simply inspecting,
- * or records a failed login attempt for account + IP isolation.
+ * Checks login brute-force lock state without incrementing counters on inspection.
  */
-export function isLoginLocked(request: Request, username: string): RateLimitDecision {
+export async function isLoginLocked(
+  request: Request,
+  username: string,
+): Promise<RateLimitDecision> {
   const now = Date.now();
   const ipHash = hashClientIp(getClientIp(request));
   const key = `auth-fail:${ipHash}:${username.trim().toLowerCase().slice(0, 64)}`;
 
   try {
-    const row = getDb()
-      .prepare("SELECT count, reset_at, blocked_until FROM rate_limits WHERE bucket_key = ?")
-      .get(key) as { count: number; reset_at: number; blocked_until: number } | undefined;
+    const db = await getDb();
+    const res = await db.query<{
+      count: number;
+      reset_at: string;
+      blocked_until: string;
+    }>(
+      "SELECT count, reset_at::text, blocked_until::text FROM rate_limits WHERE bucket_key = $1",
+      [key],
+    );
+    const row = res.rows[0];
 
     if (row && Number(row.blocked_until) > now) {
       return {
@@ -161,15 +178,18 @@ export function isLoginLocked(request: Request, username: string): RateLimitDeci
         retryAfterSec: Math.max(1, Math.ceil((Number(row.blocked_until) - now) / 1000)),
       };
     }
-    const remaining = row && Number(row.reset_at) > now ? Math.max(0, 5 - Number(row.count)) : 5;
+    const remaining =
+      row && Number(row.reset_at) > now ? Math.max(0, 5 - Number(row.count)) : 5;
     return { allowed: true, remaining, retryAfterSec: 0 };
   } catch {
     return { allowed: true, remaining: 5, retryAfterSec: 0 };
   }
 }
 
-export function recordFailedLoginAttempt(request: Request, username: string): RateLimitDecision {
-  // Trigger the 15-minute lockout on the 5th failed attempt (maxAttempts: 4 before lock).
+export async function recordFailedLoginAttempt(
+  request: Request,
+  username: string,
+): Promise<RateLimitDecision> {
   return consumeRateLimit(
     request,
     {
@@ -182,12 +202,16 @@ export function recordFailedLoginAttempt(request: Request, username: string): Ra
   );
 }
 
-export function clearFailedLoginAttempts(request: Request, username: string): void {
+export async function clearFailedLoginAttempts(
+  request: Request,
+  username: string,
+): Promise<void> {
   const ipHash = hashClientIp(getClientIp(request));
   const key = `auth-fail:${ipHash}:${username.trim().toLowerCase().slice(0, 64)}`;
   try {
-    getDb().prepare("DELETE FROM rate_limits WHERE bucket_key = ?").run(key);
+    const db = await getDb();
+    await db.query("DELETE FROM rate_limits WHERE bucket_key = $1", [key]);
   } catch {
-    // ignore
+    // ignore transient cleanup failure
   }
 }

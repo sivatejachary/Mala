@@ -1,10 +1,9 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { getUploadsDir } from "@/lib/server/db";
 import { jsonError, jsonOk, requireAdmin } from "@/lib/server/http";
 import { consumeRateLimit } from "@/lib/server/rate-limit";
+import { saveUploadedFile } from "@/lib/server/repositories";
 import { logSecurityEvent } from "@/lib/server/security-log";
 
 export const runtime = "nodejs";
@@ -20,6 +19,16 @@ const IMAGE_EXT_BY_MIME: Record<string, string> = {
 const VIDEO_EXT_BY_MIME: Record<string, string> = {
   "video/mp4": ".mp4",
   "video/webm": ".webm",
+};
+
+const MIME_BY_EXT: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
 };
 
 const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
@@ -66,19 +75,21 @@ function matchesSignature(buf: Buffer, ext: string): boolean {
 }
 
 export async function POST(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
-  const rl = consumeRateLimit(request, {
+  const rl = await consumeRateLimit(request, {
     name: "admin-upload",
     maxAttempts: 20,
     windowMs: 10 * 60_000,
     blockDurationMs: 10 * 60_000,
   });
   if (!rl.allowed) {
-    return jsonError("Upload rate limit exceeded. Please wait before uploading more files.", 429, {
-      "Retry-After": String(rl.retryAfterSec),
-    });
+    return jsonError(
+      "Upload rate limit exceeded. Please wait before uploading more files.",
+      429,
+      { "Retry-After": String(rl.retryAfterSec) },
+    );
   }
 
   try {
@@ -99,10 +110,17 @@ export async function POST(request: Request) {
     const isImage =
       Boolean(mimeImageExt) && (!originalExt || IMAGE_EXTS.has(originalExt));
 
-    const inferredExt = mimeVideoExt || mimeImageExt || (IMAGE_EXTS.has(originalExt) ? originalExt : VIDEO_EXTS.has(originalExt) ? originalExt : "");
+    const inferredExt =
+      mimeVideoExt ||
+      mimeImageExt ||
+      (IMAGE_EXTS.has(originalExt)
+        ? originalExt
+        : VIDEO_EXTS.has(originalExt)
+          ? originalExt
+          : "");
 
-    if (!isVideo && !isImage && !( !mime && inferredExt)) {
-      logSecurityEvent({
+    if (!isVideo && !isImage && !(!mime && inferredExt)) {
+      await logSecurityEvent({
         eventType: "UPLOAD_REJECTED",
         severity: "warn",
         route: "/api/upload",
@@ -115,10 +133,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const resolvedIsVideo = Boolean(mimeVideoExt) || (!mime && VIDEO_EXTS.has(originalExt));
+    const resolvedIsVideo =
+      Boolean(mimeVideoExt) || (!mime && VIDEO_EXTS.has(originalExt));
     const maxBytes = resolvedIsVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
     if (entry.size <= 0 || entry.size > maxBytes) {
-      logSecurityEvent({
+      await logSecurityEvent({
         eventType: "UPLOAD_REJECTED",
         severity: "warn",
         route: "/api/upload",
@@ -126,7 +145,7 @@ export async function POST(request: Request) {
         detail: `Rejected oversized upload (${entry.size} bytes)`,
       });
       return jsonError(
-        "File must be 4 MB or smaller for serverless upload.",
+        "File must be 4 MB or smaller for database upload.",
         400,
       );
     }
@@ -141,17 +160,17 @@ export async function POST(request: Request) {
 
     const buffer = Buffer.from(await entry.arrayBuffer());
     if (buffer.length <= 0 || buffer.length > maxBytes) {
-      logSecurityEvent({
+      await logSecurityEvent({
         eventType: "UPLOAD_REJECTED",
         severity: "warn",
         route: "/api/upload",
         request,
         detail: `Rejected spoofed upload size (${buffer.length} bytes)`,
       });
-      return jsonError("File must be 4 MB or smaller for serverless upload.", 400);
+      return jsonError("File must be 4 MB or smaller for database upload.", 400);
     }
     if (!matchesSignature(buffer, ext)) {
-      logSecurityEvent({
+      await logSecurityEvent({
         eventType: "UPLOAD_REJECTED",
         severity: "high",
         route: "/api/upload",
@@ -162,11 +181,15 @@ export async function POST(request: Request) {
     }
 
     const filename = `mm-${Date.now()}-${crypto.randomBytes(4).toString("hex")}${ext}`;
-    const uploadsDir = getUploadsDir();
-    await fs.promises.mkdir(uploadsDir, { recursive: true });
-    await fs.promises.writeFile(path.join(uploadsDir, filename), buffer);
+    const resolvedMime = MIME_BY_EXT[ext] || "application/octet-stream";
+    await saveUploadedFile({
+      filename,
+      mimeType: resolvedMime,
+      sizeBytes: buffer.length,
+      content: buffer,
+    });
 
-    logSecurityEvent({
+    await logSecurityEvent({
       eventType: "ADMIN_ACTION",
       severity: "info",
       route: "/api/upload",

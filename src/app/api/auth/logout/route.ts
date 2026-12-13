@@ -13,13 +13,13 @@ import { logSecurityEvent } from "@/lib/server/security-log";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const csrfErr = requireSameOrigin(request);
+  const csrfErr = await requireSameOrigin(request);
   if (csrfErr) return csrfErr;
 
   const cookies = parseCookies(request);
-  revokeSessionToken(cookies[ADMIN_COOKIE_NAME]);
+  await revokeSessionToken(cookies[ADMIN_COOKIE_NAME]);
 
-  logSecurityEvent({
+  await logSecurityEvent({
     eventType: "AUTH_LOGOUT",
     severity: "info",
     route: "/api/auth/logout",

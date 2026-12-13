@@ -14,14 +14,15 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = requireAdmin(request);
+  const auth = await requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
   const { searchParams } = new URL(request.url);
   const status = searchParams.get("status");
   const type = searchParams.get("type");
 
-  const complaints = listComplaints().filter((c) => {
+  const allComplaints = await listComplaints();
+  const complaints = allComplaints.filter((c) => {
     if (status && c.status !== status) return false;
     if (type && c.complaintType !== type) return false;
     return true;
@@ -31,10 +32,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const csrfErr = requireSameOrigin(request);
+  const csrfErr = await requireSameOrigin(request);
   if (csrfErr) return csrfErr;
 
-  const limit = consumeRateLimit(request, {
+  const limit = await consumeRateLimit(request, {
     name: "complaints-create",
     maxAttempts: 10,
     windowMs: 10 * 60 * 1000,
@@ -54,6 +55,6 @@ export async function POST(request: Request) {
   const check = validateComplaintPayload(parsed.data);
   if (!check.ok) return jsonError(check.error, 400);
 
-  const complaint = createComplaint(check.data);
+  const complaint = await createComplaint(check.data);
   return jsonOk({ complaint }, 201, { privateNoStore: true });
 }

@@ -9,7 +9,7 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ memberId: string }> },
 ) {
-  const limit = consumeRateLimit(request, {
+  const limit = await consumeRateLimit(request, {
     name: "member-verify",
     maxAttempts: 25,
     windowMs: 60 * 1000,
@@ -32,7 +32,7 @@ export async function GET(
     return jsonError("Invalid Member ID format.", 400);
   }
 
-  const member = findMemberByVerifyId(decodedId);
+  const member = await findMemberByVerifyId(decodedId);
   if (!member) {
     return jsonOk({ verified: false, member: null }, 404, { privateNoStore: true });
   }

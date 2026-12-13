@@ -68,12 +68,12 @@ export default function AboutPage() {
           <div className="lg:col-span-5 grid grid-cols-2 gap-3">
             <img
               src={SITE_ASSETS.gathering1}
-              alt={locale === "en" ? "Mala Mahanadu Solidarity Sabha" : "మాల మహానాడు ఐక్యతా సభ"}
+              alt={locale === "en" ? "Poster Unveiling at Dr. B.R. Ambedkar Statue" : "అంబేద్కర్ విగ్రహం వద్ద పోస్టర్ ఆవిష్కరణ"}
               className="w-full h-56 object-cover rounded-xl border-2 border-[#0747a6]/20 shadow-md"
             />
             <img
               src={SITE_ASSETS.gathering2}
-              alt={locale === "en" ? "Tribute at Dr. Ambedkar Statue" : "అంబేద్కర్ విగ్రహానికి నివాళి"}
+              alt={locale === "en" ? "Mala Mahanadu State Executive & Solidarity Meeting" : "మాల మహానాడు రాష్ట్ర కార్యవర్గ & ఐక్యతా సభ"}
               className="w-full h-56 object-cover rounded-xl border-2 border-[#ffcb05] shadow-md"
             />
           </div>
