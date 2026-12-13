@@ -176,7 +176,7 @@ function mapGalleryRow(r: GalleryRow): GalleryMediaItem & { updatedAt?: string }
 function allocateNextSequence(
   seqName: "members" | "donations" | "complaints",
   table: "members" | "donations" | "complaints",
-  column: "member_id" | "reference_id",
+  _column: "member_id" | "reference_id",
   fallbackStart: number,
 ): number {
   const db = getDb();
@@ -186,9 +186,13 @@ function allocateNextSequence(
       .prepare("SELECT value FROM sequences WHERE name = ?")
       .get(seqName) as { value?: number } | undefined;
 
-    const rows = db
-      .prepare(`SELECT ${column} AS code FROM ${table}`)
-      .all() as unknown as { code: string }[];
+    const querySql =
+      table === "members"
+        ? "SELECT member_id AS code FROM members"
+        : table === "donations"
+          ? "SELECT reference_id AS code FROM donations"
+          : "SELECT reference_id AS code FROM complaints";
+    const rows = db.prepare(querySql).all() as unknown as { code: string }[];
 
     let maxExisting = fallbackStart - 1;
     for (const r of rows) {

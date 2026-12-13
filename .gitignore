@@ -50,3 +50,5 @@ temp/
 
 # Runtime SQLite database files
 data/
+backups/
+scratch/

@@ -1,31 +1,48 @@
 import { jsonError, jsonOk } from "@/lib/server/http";
+import { consumeRateLimit } from "@/lib/server/rate-limit";
 import { findMemberByVerifyId, toPublicVerifiedMember } from "@/lib/server/repositories";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ memberId: string }> },
 ) {
+  const limit = consumeRateLimit(request, {
+    name: "member-verify",
+    maxAttempts: 25,
+    windowMs: 60 * 1000,
+    blockDurationMs: 5 * 60 * 1000,
+  });
+  if (!limit.allowed) {
+    return jsonError("Too many verification lookups. Please wait a moment.", 429, {
+      "Retry-After": String(limit.retryAfterSec),
+    });
+  }
+
   const { memberId } = await params;
   let decodedId = "";
   try {
-    decodedId = decodeURIComponent(memberId || "");
+    decodedId = decodeURIComponent(memberId || "").trim();
   } catch {
     return jsonError("Invalid Member ID format.", 400);
   }
-  if (!decodedId.trim()) {
-    return jsonError("Member ID is required.", 400);
+  if (!decodedId || decodedId.length > 48 || !/^[a-zA-Z0-9_-]+$/.test(decodedId)) {
+    return jsonError("Invalid Member ID format.", 400);
   }
 
   const member = findMemberByVerifyId(decodedId);
   if (!member) {
-    return jsonOk({ verified: false, member: null }, 404);
+    return jsonOk({ verified: false, member: null }, 404, { privateNoStore: true });
   }
 
-  return jsonOk({
-    verified: member.status === "approved",
-    member: toPublicVerifiedMember(member),
-  });
+  return jsonOk(
+    {
+      verified: member.status === "approved",
+      member: toPublicVerifiedMember(member),
+    },
+    200,
+    { privateNoStore: true },
+  );
 }

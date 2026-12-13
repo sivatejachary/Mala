@@ -37,15 +37,17 @@ const KEYS = {
   visitorCount: "mm_portal_visitors_v3",
   cmsOverrides: "mm_portal_cms_v1",
   membershipDraft: "membership_form_te",
-  adminToken: "adminToken",
   locale: "mm_portal_lang_v1",
   region: "mm_portal_region_v1",
 } as const;
 
+const LEGACY_TOKEN_KEY = "adminToken";
 const STORE_EVENT = "mm-portal-store-change";
 
 const snapshotCache = new Map<string, { raw: string | null; value: unknown }>();
 let publicBootstrapped = false;
+let adminSessionAuthenticated = false;
+let adminMfaConfigured = false;
 
 function emitStoreChange(): void {
   if (typeof window !== "undefined") {
@@ -267,7 +269,18 @@ export function useAdminAuthenticated(): boolean {
     subscribeStore,
     () => {
       if (typeof window === "undefined") return false;
-      return Boolean(window.localStorage.getItem(KEYS.adminToken));
+      return adminSessionAuthenticated;
+    },
+    () => false,
+  );
+}
+
+export function useAdminMfaEnabled(): boolean {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => {
+      if (typeof window === "undefined") return false;
+      return adminMfaConfigured;
     },
     () => false,
   );
@@ -290,10 +303,12 @@ export async function bootstrapPublicStore(): Promise<void> {
       items: GalleryMediaItem[];
       poll: PollConfigState & { votedOption: string | null };
       authenticated: boolean;
+      mfaEnabled?: boolean;
       overrides: CmsOverridesState;
       visitors: number;
     }>(`/api/bootstrap${shouldRecordVisit ? "?visit=1" : ""}`);
 
+    adminMfaConfigured = Boolean(data.mfaEnabled);
     safeWrite(KEYS.gallery, data.items);
     safeWrite(KEYS.poll, data.poll.options);
     safeWrite(KEYS.pollConfig, {
@@ -315,7 +330,8 @@ export async function bootstrapPublicStore(): Promise<void> {
     }
 
     if (data.authenticated) {
-      window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
+      adminSessionAuthenticated = true;
+      window.localStorage.removeItem(LEGACY_TOKEN_KEY);
       emitStoreChange();
     } else {
       clearAdminStorageKeys();
@@ -327,22 +343,28 @@ export async function bootstrapPublicStore(): Promise<void> {
 
 function clearAdminStorageKeys(): void {
   if (typeof window === "undefined") return;
-  [KEYS.adminToken, KEYS.members, KEYS.donations, KEYS.complaints].forEach((k) => {
+  adminSessionAuthenticated = false;
+  adminBootstrapped = false;
+  window.localStorage.removeItem(LEGACY_TOKEN_KEY);
+  [KEYS.members, KEYS.donations, KEYS.complaints].forEach((k) => {
     window.localStorage.removeItem(k);
     snapshotCache.delete(k);
   });
-  adminBootstrapped = false;
   emitStoreChange();
 }
 
 /** Verifies admin session cookie with the backend and loads protected admin datasets. */
 export async function bootstrapAdminStore(force = false): Promise<boolean> {
   if (typeof window === "undefined") return false;
-  if (adminBootstrapped && !force && window.localStorage.getItem(KEYS.adminToken)) {
+  if (adminBootstrapped && !force && adminSessionAuthenticated) {
     return true;
   }
   try {
-    const session = await apiRequest<{ authenticated: boolean }>("/api/auth/session");
+    const session = await apiRequest<{
+      authenticated: boolean;
+      mfaEnabled?: boolean;
+    }>("/api/auth/session");
+    adminMfaConfigured = Boolean(session.mfaEnabled);
     if (!session.authenticated) {
       clearAdminStorageKeys();
       return false;
@@ -371,8 +393,9 @@ export async function bootstrapAdminStore(force = false): Promise<boolean> {
       active: Boolean(pollRes.active),
       options: pollRes.options ?? [],
     });
-    window.localStorage.setItem(KEYS.adminToken, "mm-session-active");
+    adminSessionAuthenticated = true;
     adminBootstrapped = true;
+    window.localStorage.removeItem(LEGACY_TOKEN_KEY);
     emitStoreChange();
     return true;
   } catch {
@@ -762,22 +785,73 @@ export function clearMembershipDraft(): void {
   emitStoreChange();
 }
 
+export async function refreshAdminSessionStatus(): Promise<{
+  authenticated: boolean;
+  mfaEnabled: boolean;
+}> {
+  try {
+    const res = await apiRequest<{ authenticated: boolean; mfaEnabled?: boolean }>(
+      "/api/auth/session",
+    );
+    adminMfaConfigured = Boolean(res.mfaEnabled);
+    adminSessionAuthenticated = Boolean(res.authenticated);
+    emitStoreChange();
+    return {
+      authenticated: adminSessionAuthenticated,
+      mfaEnabled: adminMfaConfigured,
+    };
+  } catch {
+    return { authenticated: false, mfaEnabled: adminMfaConfigured };
+  }
+}
+
+export async function loginAdminDetailed(
+  username: string,
+  password: string,
+  otp?: string,
+): Promise<{
+  ok: boolean;
+  error?: string;
+  mfaRequired?: boolean;
+}> {
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password, otp: otp || "" }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      authenticated?: boolean;
+      error?: string;
+      mfaRequired?: boolean;
+    };
+    if (res.ok && data.authenticated && typeof window !== "undefined") {
+      adminSessionAuthenticated = true;
+      const loaded = await bootstrapAdminStore(true);
+      return { ok: loaded, error: loaded ? undefined : "Failed to initialize admin session." };
+    }
+    if (data.mfaRequired) {
+      adminMfaConfigured = true;
+      emitStoreChange();
+    }
+    return {
+      ok: false,
+      error: data.error || `Authentication failed (${res.status})`,
+      mfaRequired: Boolean(data.mfaRequired),
+    };
+  } catch {
+    return { ok: false, error: "Network error while attempting sign-in." };
+  }
+}
+
 export async function loginAdmin(
   username: string,
   password: string,
+  otp?: string,
 ): Promise<boolean> {
-  try {
-    const res = await apiRequest<{ authenticated: boolean }>("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ username, password }),
-    });
-    if (res.authenticated && typeof window !== "undefined") {
-      return await bootstrapAdminStore(true);
-    }
-    return false;
-  } catch {
-    return false;
-  }
+  const result = await loginAdminDetailed(username, password, otp);
+  return result.ok;
 }
 
 export async function logoutAdmin(): Promise<void> {

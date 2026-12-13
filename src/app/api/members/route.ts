@@ -9,7 +9,9 @@ import {
   jsonOk,
   parseJsonBody,
   requireAdmin,
+  requireSameOrigin,
 } from "@/lib/server/http";
+import { consumeRateLimit } from "@/lib/server/rate-limit";
 import {
   createMember,
   findActiveMemberByAadhaar,
@@ -51,24 +53,42 @@ export async function GET(request: Request) {
     return true;
   });
 
-  return jsonOk({ members });
+  return jsonOk({ members }, 200, { privateNoStore: true });
 }
 
 export async function POST(request: Request) {
-  const body = await parseJsonBody<Record<string, unknown>>(request);
-  if (!body) return jsonError("Invalid JSON request body.", 400);
+  const csrfErr = requireSameOrigin(request);
+  if (csrfErr) return csrfErr;
 
-  const check = validateMemberPayload(body);
+  const limit = consumeRateLimit(request, {
+    name: "members-register",
+    maxAttempts: 10,
+    windowMs: 10 * 60 * 1000,
+    blockDurationMs: 15 * 60 * 1000,
+  });
+  if (!limit.allowed) {
+    return jsonError(
+      "Too many registration submissions. Please wait before trying again.",
+      429,
+      { "Retry-After": String(limit.retryAfterSec) },
+    );
+  }
+
+  const parsed = await parseJsonBody<Record<string, unknown>>(request, 5 * 1024 * 1024);
+  if (!parsed.ok) return jsonError(parsed.error, parsed.status);
+
+  const check = validateMemberPayload(parsed.data);
   if (!check.ok) return jsonError(check.error, 400);
 
   const existing = findActiveMemberByAadhaar(check.data.aadhaarNumber);
   if (existing) {
+    // Non-enumerating message: never disclose an existing user's Member ID
     return jsonError(
-      `An application with this Aadhaar already exists (Member ID: ${existing.memberId}).`,
+      "An active membership application is already registered with these Aadhaar details.",
       409,
     );
   }
 
   const member = createMember(check.data);
-  return jsonOk({ member }, 201);
+  return jsonOk({ member }, 201, { privateNoStore: true });
 }

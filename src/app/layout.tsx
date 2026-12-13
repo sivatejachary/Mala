@@ -49,6 +49,10 @@ export const metadata: Metadata = {
   creator: "Mala Mahanadu",
   publisher: "Mala Mahanadu",
   category: "Community & Social Justice Organization",
+  other: {
+    copyright: "© 1997–2026 Mala Mahanadu (Regd. No. 2377/1997). All Rights Reserved.",
+    "content-owner": "Mala Mahanadu National Committee",
+  },
   alternates: {
     canonical: "/",
     languages: {

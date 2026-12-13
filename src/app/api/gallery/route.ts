@@ -7,6 +7,7 @@ import {
   requireAdmin,
 } from "@/lib/server/http";
 import { createGalleryItem, listGalleryItems } from "@/lib/server/repositories";
+import { logSecurityEvent } from "@/lib/server/security-log";
 import { validateGalleryPayload } from "@/lib/server/validators";
 
 export const runtime = "nodejs";
@@ -38,12 +39,19 @@ export async function POST(request: Request) {
   const auth = requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
-  const body = await parseJsonBody<Record<string, unknown>>(request);
-  if (!body) return jsonError("Invalid JSON request body.", 400);
+  const parsed = await parseJsonBody<Record<string, unknown>>(request, 128 * 1024);
+  if (!parsed.ok) return jsonError(parsed.error, parsed.status);
 
-  const check = validateGalleryPayload(body);
+  const check = validateGalleryPayload(parsed.data);
   if (!check.ok) return jsonError(check.error, 400);
 
   const item = createGalleryItem(check.data);
-  return jsonOk({ item }, 201);
+  logSecurityEvent({
+    eventType: "ADMIN_ACTION",
+    severity: "info",
+    route: "/api/gallery",
+    request,
+    detail: `Added gallery item ${item.id} by ${auth.username}`,
+  });
+  return jsonOk({ item }, 201, { privateNoStore: true });
 }

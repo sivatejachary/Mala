@@ -1,3 +1,4 @@
+import { NextResponse } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
   createSessionToken,
@@ -9,16 +10,30 @@ import {
   jsonError,
   jsonOk,
   parseJsonBody,
+  requireSameOrigin,
 } from "@/lib/server/http";
+import {
+  clearFailedLoginAttempts,
+  isLoginLocked,
+  recordFailedLoginAttempt,
+} from "@/lib/server/rate-limit";
+import { logSecurityEvent } from "@/lib/server/security-log";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const body = await parseJsonBody<{ username?: string; password?: string }>(
-    request,
-  );
+  const csrfErr = requireSameOrigin(request);
+  if (csrfErr) return csrfErr;
+
+  const parsed = await parseJsonBody<{
+    username?: string;
+    password?: string;
+    otp?: string;
+  }>(request, 8 * 1024);
+  if (!parsed.ok) return jsonError(parsed.error, parsed.status);
+
+  const body = parsed.data;
   if (
-    !body ||
     typeof body.username !== "string" ||
     typeof body.password !== "string" ||
     !body.username.trim() ||
@@ -27,22 +42,101 @@ export async function POST(request: Request) {
     return jsonError("Username and password are required.", 400);
   }
 
-  if (!verifyAdminCredentials(body.username, body.password)) {
+  const normalizedUser = body.username.trim().toLowerCase().slice(0, 80);
+  const lock = isLoginLocked(request, normalizedUser);
+  if (!lock.allowed) {
+    logSecurityEvent({
+      eventType: "AUTH_LOCKOUT",
+      severity: "high",
+      route: "/api/auth/login",
+      request,
+      detail: `Blocked login during brute-force cooldown for user '${normalizedUser}'`,
+    });
+    return jsonError(
+      `Too many failed attempts. Try again in ${Math.ceil(lock.retryAfterSec / 60)} minutes.`,
+      429,
+      { "Retry-After": String(lock.retryAfterSec) },
+    );
+  }
+
+  const otpCode = typeof body.otp === "string" ? body.otp : "";
+  const result = verifyAdminCredentials(body.username, body.password, otpCode);
+
+  if (!result.configured) {
+    logSecurityEvent({
+      eventType: "AUTH_UNCONFIGURED",
+      severity: "critical",
+      route: "/api/auth/login",
+      request,
+      detail: "Admin login attempted while ADMIN_PASSWORD_HASH / ADMIN_PASSWORD is unset",
+    });
+    return jsonError(
+      "Admin authentication is not configured on the server.",
+      503,
+    );
+  }
+
+  if (result.mfaRequired) {
+    logSecurityEvent({
+      eventType: "AUTH_MFA_REQUIRED",
+      severity: "warn",
+      route: "/api/auth/login",
+      request,
+      detail: `MFA challenge triggered for admin '${normalizedUser}'`,
+    });
+    return NextResponseMfaPrompt();
+  }
+
+  if (!result.valid) {
+    const attemptState = recordFailedLoginAttempt(request, normalizedUser);
+    logSecurityEvent({
+      eventType: "AUTH_FAILURE",
+      severity: attemptState.allowed ? "warn" : "high",
+      route: "/api/auth/login",
+      request,
+      detail: `Failed admin sign-in attempt for '${normalizedUser}'`,
+    });
     return jsonError("Invalid credentials.", 401);
   }
 
-  const normalizedUser = body.username.trim().toLowerCase();
+  clearFailedLoginAttempts(request, normalizedUser);
   const token = createSessionToken(normalizedUser);
-  const response = jsonOk({
-    authenticated: true,
-    username: normalizedUser,
+
+  logSecurityEvent({
+    eventType: "AUTH_SUCCESS",
+    severity: "info",
+    route: "/api/auth/login",
+    request,
+    detail: `Admin '${normalizedUser}' signed in`,
   });
+
+  const response = jsonOk(
+    {
+      authenticated: true,
+      username: normalizedUser,
+    },
+    200,
+    { privateNoStore: true },
+  );
 
   response.cookies.set(
     ADMIN_COOKIE_NAME,
     token,
-    buildCookieOptions(request, getSessionMaxAgeSeconds(), true),
+    buildCookieOptions(request, getSessionMaxAgeSeconds(), true, "strict"),
   );
 
   return response;
+}
+
+function NextResponseMfaPrompt() {
+  return NextResponse.json(
+    {
+      error: "Authenticator 6-digit verification code is required.",
+      mfaRequired: true,
+    },
+    {
+      status: 401,
+      headers: { "Cache-Control": "no-store" },
+    },
+  );
 }

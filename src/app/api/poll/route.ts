@@ -6,7 +6,9 @@ import {
   jsonOk,
   parseJsonBody,
   requireAdmin,
+  requireSameOrigin,
 } from "@/lib/server/http";
+import { consumeRateLimit } from "@/lib/server/rate-limit";
 import {
   clearAdminPoll,
   getPollState,
@@ -14,6 +16,7 @@ import {
   resetPollVotes,
   saveAdminPoll,
 } from "@/lib/server/repositories";
+import { logSecurityEvent } from "@/lib/server/security-log";
 import type { PollConfigState } from "@/types/malamahanadu";
 
 export const runtime = "nodejs";
@@ -45,13 +48,32 @@ export async function GET(request: Request) {
     poll,
   );
 
-  return jsonOk({
-    ...poll,
-    votedOption,
-  });
+  return jsonOk(
+    {
+      ...poll,
+      votedOption,
+    },
+    200,
+    { privateNoStore: true },
+  );
 }
 
 export async function POST(request: Request) {
+  const csrfErr = requireSameOrigin(request);
+  if (csrfErr) return csrfErr;
+
+  const rl = consumeRateLimit(request, {
+    name: "poll-vote",
+    maxAttempts: 15,
+    windowMs: 60_000,
+    blockDurationMs: 5 * 60_000,
+  });
+  if (!rl.allowed) {
+    return jsonError("Too many poll requests. Please try again shortly.", 429, {
+      "Retry-After": String(rl.retryAfterSec),
+    });
+  }
+
   const poll = getPollState();
   if (!poll.active) {
     return jsonError("Polling is currently closed.", 400);
@@ -63,19 +85,25 @@ export async function POST(request: Request) {
     poll,
   );
   if (existingVote) {
-    return jsonOk({
-      ...poll,
-      votedOption: existingVote,
-      alreadyVoted: true,
-    });
+    return jsonOk(
+      {
+        ...poll,
+        votedOption: existingVote,
+        alreadyVoted: true,
+      },
+      200,
+      { privateNoStore: true },
+    );
   }
 
-  const body = await parseJsonBody<{ optionId?: unknown }>(request);
-  if (!body || typeof body.optionId !== "string" || !body.optionId.trim()) {
+  const parsed = await parseJsonBody<{ optionId?: unknown }>(request, 8 * 1024);
+  if (!parsed.ok) return jsonError(parsed.error, parsed.status);
+  const body = parsed.data;
+  if (typeof body.optionId !== "string" || !body.optionId.trim()) {
     return jsonError("optionId is required.", 400);
   }
 
-  const chosenId = body.optionId.trim();
+  const chosenId = body.optionId.trim().slice(0, 80);
   const updated = incrementPollVote(chosenId);
   if (!updated) {
     return jsonError("Poll option not found or poll closed.", 404);
@@ -83,14 +111,18 @@ export async function POST(request: Request) {
 
   const nextState = getPollState();
   const cookieVal = `${nextState.version ?? 1}:${chosenId}`;
-  const response = jsonOk({
-    ...nextState,
-    votedOption: chosenId,
-  });
+  const response = jsonOk(
+    {
+      ...nextState,
+      votedOption: chosenId,
+    },
+    200,
+    { privateNoStore: true },
+  );
   response.cookies.set(
     POLL_COOKIE_NAME,
     cookieVal,
-    buildCookieOptions(request, 60 * 60 * 24 * 365, false),
+    buildCookieOptions(request, 60 * 60 * 24 * 365, true, "lax"),
   );
   return response;
 }
@@ -99,14 +131,15 @@ export async function PUT(request: Request) {
   const auth = requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
-  const body = await parseJsonBody<{
+  const parsed = await parseJsonBody<{
     question?: unknown;
     questionTe?: unknown;
     active?: unknown;
     options?: { id?: unknown; label?: unknown; labelEn?: unknown }[];
     resetVotes?: unknown;
-  }>(request);
-  if (!body) return jsonError("Invalid JSON request body.", 400);
+  }>(request, 32 * 1024);
+  if (!parsed.ok) return jsonError(parsed.error, parsed.status);
+  const body = parsed.data;
 
   const question = typeof body.question === "string" ? body.question.trim() : "";
   const questionTe =
@@ -136,7 +169,17 @@ export async function PUT(request: Request) {
     resetVotes: Boolean(body.resetVotes),
   });
 
-  const response = jsonOk({ ...nextState, votedOption: null });
+  logSecurityEvent({
+    eventType: "ADMIN_ACTION",
+    severity: "info",
+    route: "/api/poll",
+    request,
+    detail: `Updated poll by ${auth.username} (${validOptions.length} options)`,
+  });
+
+  const response = jsonOk({ ...nextState, votedOption: null }, 200, {
+    privateNoStore: true,
+  });
   if (body.resetVotes) {
     response.cookies.delete(POLL_COOKIE_NAME);
   }
@@ -153,7 +196,17 @@ export async function DELETE(request: Request) {
   const nextState =
     mode === "reset" ? resetPollVotes() : clearAdminPoll();
 
-  const response = jsonOk({ ...nextState, votedOption: null });
+  logSecurityEvent({
+    eventType: "ADMIN_ACTION",
+    severity: "info",
+    route: "/api/poll",
+    request,
+    detail: `${mode === "reset" ? "Reset votes" : "Cleared poll"} by ${auth.username}`,
+  });
+
+  const response = jsonOk({ ...nextState, votedOption: null }, 200, {
+    privateNoStore: true,
+  });
   response.cookies.delete(POLL_COOKIE_NAME);
   return response;
 }

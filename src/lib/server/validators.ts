@@ -380,17 +380,29 @@ const ARRAY_CMS_SECTIONS = new Set<CmsSectionKey>([
 function hasUnsafeUrlsInValue(val: unknown, depth = 0): boolean {
   if (depth > 8 || val == null) return false;
   if (typeof val === "string") {
-    return /^\s*(javascript|vbscript):/i.test(val) || /^\s*data:text\/html/i.test(val);
+    return (
+      /^\s*(javascript|vbscript):/i.test(val) ||
+      /^\s*data:text\/html/i.test(val) ||
+      /<\s*script\b/i.test(val) ||
+      /\bon(error|load|click|mouseover)\s*=/i.test(val)
+    );
   }
   if (Array.isArray(val)) {
     return val.some((item) => hasUnsafeUrlsInValue(item, depth + 1));
   }
   if (typeof val === "object") {
-    return Object.values(val as Record<string, unknown>).some((v) =>
-      hasUnsafeUrlsInValue(v, depth + 1),
-    );
+    for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+      if (k === "__proto__" || k === "constructor" || k === "prototype") {
+        return true;
+      }
+      if (hasUnsafeUrlsInValue(v, depth + 1)) return true;
+    }
   }
   return false;
+}
+
+export function isValidRecordId(id: string): boolean {
+  return typeof id === "string" && /^[a-zA-Z0-9_-]{3,80}$/.test(id.trim());
 }
 
 export function validateCmsSectionPayload(
@@ -400,8 +412,12 @@ export function validateCmsSectionPayload(
   if (data === null || data === undefined) {
     return { ok: false, error: "Payload data is required." };
   }
+  const serializedLen = Buffer.byteLength(JSON.stringify(data), "utf8");
+  if (serializedLen > 512 * 1024) {
+    return { ok: false, error: "CMS section payload exceeds maximum allowed size." };
+  }
   if (hasUnsafeUrlsInValue(data)) {
-    return { ok: false, error: "Payload contains an unsafe URL scheme." };
+    return { ok: false, error: "Payload contains an unsafe script pattern or URL scheme." };
   }
   if (ARRAY_CMS_SECTIONS.has(section)) {
     if (!Array.isArray(data)) {

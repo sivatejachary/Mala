@@ -3,6 +3,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
 import { getUploadsDir } from "@/lib/server/db";
+import { logSecurityEvent } from "@/lib/server/security-log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,17 +20,60 @@ const MIME_BY_EXT: Record<string, string> = {
 
 const SAFE_FILENAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
+function isAllowedCrossSiteAssetReferer(refererRaw: string | null): boolean {
+  if (!refererRaw) return false;
+  try {
+    const host = new URL(refererRaw).hostname.toLowerCase();
+    return (
+      host === "malamahanadu.org" ||
+      host === "www.malamahanadu.org" ||
+      host.endsWith(".vercel.app") ||
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host.endsWith("google.com") ||
+      host.endsWith("google.co.in") ||
+      host.endsWith("bing.com") ||
+      host.endsWith("facebook.com") ||
+      host === "t.co" ||
+      host.endsWith("whatsapp.com")
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ filename: string }> },
 ) {
+  const fetchSite = request.headers.get("sec-fetch-site")?.toLowerCase();
+  const fetchMode = request.headers.get("sec-fetch-mode")?.toLowerCase();
+  if (
+    fetchSite === "cross-site" &&
+    fetchMode !== "navigate" &&
+    !isAllowedCrossSiteAssetReferer(request.headers.get("referer"))
+  ) {
+    logSecurityEvent({
+      eventType: "HOTLINK_BLOCKED",
+      severity: "warn",
+      route: "/api/uploads/[filename]",
+      request,
+      detail: "Blocked cross-site media hotlink attempt on /api/uploads",
+    });
+    return NextResponse.json({ error: "Forbidden hotlink." }, { status: 403 });
+  }
+
   const { filename } = await params;
   const safeName = path.basename(filename || "");
-  if (!SAFE_FILENAME_RE.test(safeName)) {
+  if (!SAFE_FILENAME_RE.test(safeName) || safeName.includes("..")) {
     return NextResponse.json({ error: "File not found." }, { status: 404 });
   }
 
-  const fullPath = path.join(getUploadsDir(), safeName);
+  const uploadsRoot = path.resolve(getUploadsDir());
+  const fullPath = path.resolve(uploadsRoot, safeName);
+  if (!fullPath.startsWith(uploadsRoot + path.sep)) {
+    return NextResponse.json({ error: "File not found." }, { status: 404 });
+  }
   let stat: fs.Stats;
   try {
     stat = await fs.promises.stat(fullPath);
@@ -111,6 +155,8 @@ export async function GET(
         "Content-Range": `bytes ${start}-${end}/${totalSize}`,
         "Accept-Ranges": "bytes",
         "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+        "Cross-Origin-Resource-Policy": "same-site",
         "Cache-Control": "public, max-age=31536000, immutable",
       },
     });
@@ -126,6 +172,8 @@ export async function GET(
       "Content-Length": String(totalSize),
       "Accept-Ranges": "bytes",
       "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+      "Cross-Origin-Resource-Policy": "same-site",
       "Cache-Control": "public, max-age=31536000, immutable",
     },
   });

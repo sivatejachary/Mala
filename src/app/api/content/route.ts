@@ -10,6 +10,7 @@ import {
   resetCmsSection,
   upsertCmsSection,
 } from "@/lib/server/repositories";
+import { logSecurityEvent } from "@/lib/server/security-log";
 import { validateCmsSectionPayload } from "@/lib/server/validators";
 import type { CmsSectionKey, PortalLocale } from "@/types/malamahanadu";
 
@@ -41,12 +42,13 @@ export async function PUT(request: Request) {
   const auth = requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
-  const body = await parseJsonBody<{
+  const parsed = await parseJsonBody<{
     locale?: string;
     section?: string;
     data?: unknown;
-  }>(request);
-  if (!body) return jsonError("Invalid JSON body.", 400);
+  }>(request, 600 * 1024);
+  if (!parsed.ok) return jsonError(parsed.error, parsed.status);
+  const body = parsed.data;
 
   const locale = body.locale as PortalLocale;
   const section = body.section as CmsSectionKey;
@@ -62,18 +64,26 @@ export async function PUT(request: Request) {
   }
 
   const overrides = upsertCmsSection(locale, section, body.data);
-  return jsonOk({ overrides });
+  logSecurityEvent({
+    eventType: "ADMIN_ACTION",
+    severity: "info",
+    route: "/api/content",
+    request,
+    detail: `Updated CMS section ${locale}/${section} by ${auth.username}`,
+  });
+  return jsonOk({ overrides }, 200, { privateNoStore: true });
 }
 
 export async function DELETE(request: Request) {
   const auth = requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
-  const body = await parseJsonBody<{
+  const parsed = await parseJsonBody<{
     locale?: string;
     section?: string;
-  }>(request);
-  if (!body) return jsonError("Invalid JSON body.", 400);
+  }>(request, 16 * 1024);
+  if (!parsed.ok) return jsonError(parsed.error, parsed.status);
+  const body = parsed.data;
 
   const locale = body.locale as PortalLocale;
   const section = body.section as CmsSectionKey;
@@ -85,5 +95,12 @@ export async function DELETE(request: Request) {
   }
 
   const overrides = resetCmsSection(locale, section);
-  return jsonOk({ overrides });
+  logSecurityEvent({
+    eventType: "ADMIN_ACTION",
+    severity: "info",
+    route: "/api/content",
+    request,
+    detail: `Reset CMS section ${locale}/${section} by ${auth.username}`,
+  });
+  return jsonOk({ overrides }, 200, { privateNoStore: true });
 }

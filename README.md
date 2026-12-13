@@ -50,11 +50,15 @@ npx eslint src
 npm run build
 ```
 
-## Environment Variables (Optional in Development)
+## Environment Variables (Required in Production)
+
+Generate strong credentials locally or for Vercel deployment with `node scripts/setup-admin-secrets.mjs`:
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `ADMIN_USERNAME` | Admin login username | `admin` |
-| `ADMIN_PASSWORD` | Admin login password (override in production) | `malamahanadu2026` |
-| `SESSION_SECRET` | HMAC-SHA256 cookie signing secret (override in production) | Local dev fallback |
+| `ADMIN_PASSWORD_HASH` | Scrypt password hash (`scrypt$<salt>$<hash>`) | Required (no default password) |
+| `SESSION_SECRET` | HMAC-SHA256 cookie & proxy signing key (`>= 32` chars) | Generated CSPRNG runtime key if omitted |
+| `ADMIN_TOTP_SECRET` | Optional RFC 6238 Base32 TOTP secret for admin 2FA | Disabled unless set |
+| `ADMIN_SESSION_VERSION` | Bump to immediately invalidate all active sessions | `1` |
 | `MALAMAHANADU_DB_PATH` | SQLite database file path | `data/malamahanadu.sqlite` |

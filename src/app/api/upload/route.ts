@@ -4,6 +4,8 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { getUploadsDir } from "@/lib/server/db";
 import { jsonError, jsonOk, requireAdmin } from "@/lib/server/http";
+import { consumeRateLimit } from "@/lib/server/rate-limit";
+import { logSecurityEvent } from "@/lib/server/security-log";
 
 export const runtime = "nodejs";
 
@@ -67,6 +69,18 @@ export async function POST(request: Request) {
   const auth = requireAdmin(request);
   if (auth instanceof NextResponse) return auth;
 
+  const rl = consumeRateLimit(request, {
+    name: "admin-upload",
+    maxAttempts: 20,
+    windowMs: 10 * 60_000,
+    blockDurationMs: 10 * 60_000,
+  });
+  if (!rl.allowed) {
+    return jsonError("Upload rate limit exceeded. Please wait before uploading more files.", 429, {
+      "Retry-After": String(rl.retryAfterSec),
+    });
+  }
+
   try {
     const formData = await request.formData();
     const entry = formData.get("file");
@@ -88,6 +102,13 @@ export async function POST(request: Request) {
     const inferredExt = mimeVideoExt || mimeImageExt || (IMAGE_EXTS.has(originalExt) ? originalExt : VIDEO_EXTS.has(originalExt) ? originalExt : "");
 
     if (!isVideo && !isImage && !( !mime && inferredExt)) {
+      logSecurityEvent({
+        eventType: "UPLOAD_REJECTED",
+        severity: "warn",
+        route: "/api/upload",
+        request,
+        detail: `Rejected unsupported MIME/extension (${mime || "none"})`,
+      });
       return jsonError(
         "Unsupported or mismatched file type. Upload JPG, PNG, WebP, GIF, MP4, or WebM.",
         400,
@@ -97,6 +118,13 @@ export async function POST(request: Request) {
     const resolvedIsVideo = Boolean(mimeVideoExt) || (!mime && VIDEO_EXTS.has(originalExt));
     const maxBytes = resolvedIsVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
     if (entry.size <= 0 || entry.size > maxBytes) {
+      logSecurityEvent({
+        eventType: "UPLOAD_REJECTED",
+        severity: "warn",
+        route: "/api/upload",
+        request,
+        detail: `Rejected oversized upload (${entry.size} bytes)`,
+      });
       return jsonError(
         "File must be 4 MB or smaller for serverless upload.",
         400,
@@ -112,7 +140,24 @@ export async function POST(request: Request) {
     }
 
     const buffer = Buffer.from(await entry.arrayBuffer());
+    if (buffer.length <= 0 || buffer.length > maxBytes) {
+      logSecurityEvent({
+        eventType: "UPLOAD_REJECTED",
+        severity: "warn",
+        route: "/api/upload",
+        request,
+        detail: `Rejected spoofed upload size (${buffer.length} bytes)`,
+      });
+      return jsonError("File must be 4 MB or smaller for serverless upload.", 400);
+    }
     if (!matchesSignature(buffer, ext)) {
+      logSecurityEvent({
+        eventType: "UPLOAD_REJECTED",
+        severity: "high",
+        route: "/api/upload",
+        request,
+        detail: `Rejected magic-byte mismatch for extension ${ext}`,
+      });
       return jsonError("File content does not match the declared media type.", 400);
     }
 
@@ -120,6 +165,14 @@ export async function POST(request: Request) {
     const uploadsDir = getUploadsDir();
     await fs.promises.mkdir(uploadsDir, { recursive: true });
     await fs.promises.writeFile(path.join(uploadsDir, filename), buffer);
+
+    logSecurityEvent({
+      eventType: "ADMIN_ACTION",
+      severity: "info",
+      route: "/api/upload",
+      request,
+      detail: `Uploaded ${filename} (${buffer.length} bytes) by ${auth.username}`,
+    });
 
     return jsonOk(
       {
@@ -129,6 +182,7 @@ export async function POST(request: Request) {
         size: entry.size,
       },
       201,
+      { privateNoStore: true },
     );
   } catch {
     return jsonError("Failed to upload file.", 500);

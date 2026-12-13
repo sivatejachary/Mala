@@ -132,6 +132,28 @@ function ensureSchema(db: DatabaseSync): void {
       updated_at TEXT NOT NULL,
       PRIMARY KEY (locale, section)
     );
+
+    CREATE TABLE IF NOT EXISTS revoked_tokens (
+      jti TEXT PRIMARY KEY,
+      expires_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS security_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      event_type TEXT NOT NULL,
+      severity TEXT NOT NULL,
+      route TEXT NOT NULL,
+      ip_hash TEXT NOT NULL,
+      detail TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS rate_limits (
+      bucket_key TEXT PRIMARY KEY,
+      count INTEGER NOT NULL,
+      reset_at INTEGER NOT NULL,
+      blocked_until INTEGER NOT NULL DEFAULT 0
+    );
   `);
 
   const complaintCols = db
@@ -421,12 +443,20 @@ export function getDb(): DatabaseSync {
   if (!globalThis.__mmSqliteDb) {
     let dbPath = getDatabasePath();
     try {
-      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+      fs.mkdirSync(path.dirname(/*turbopackIgnore: true*/ dbPath), {
+        recursive: true,
+        mode: 0o700,
+      });
     } catch {
       dbPath = path.join(os.tmpdir(), "malamahanadu-data", "malamahanadu.sqlite");
-      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+      fs.mkdirSync(path.dirname(dbPath), { recursive: true, mode: 0o700 });
     }
     globalThis.__mmSqliteDb = new DatabaseSync(dbPath);
+    try {
+      fs.chmodSync(/*turbopackIgnore: true*/ dbPath, 0o600);
+    } catch {
+      // Ignore chmod restrictions on platforms/filesystems without POSIX modes
+    }
   }
 
   if (!globalThis.__mmSqliteInitialized) {

@@ -2,12 +2,14 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, UserCheck } from "lucide-react";
+import { KeyRound, Lock, UserCheck } from "lucide-react";
 import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import {
-  loginAdmin,
+  loginAdminDetailed,
+  refreshAdminSessionStatus,
   useAdminAuthenticated,
+  useAdminMfaEnabled,
   useHydrated,
   useLocale,
 } from "@/lib/malamahanadu-store";
@@ -20,10 +22,17 @@ export default function AdminLoginPage() {
   const content = getPortalContent(locale);
   const hydrated = useHydrated();
   const authenticated = useAdminAuthenticated();
+  const mfaEnabled = useAdminMfaEnabled();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [hasError, setHasError] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [mfaPrompt, setMfaPrompt] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    void refreshAdminSessionStatus();
+  }, []);
 
   useEffect(() => {
     if (hydrated && authenticated) {
@@ -34,15 +43,20 @@ export default function AdminLoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const ok = await loginAdmin(username, password);
+    const result = await loginAdminDetailed(username, password, otp);
     setSubmitting(false);
-    if (ok) {
-      setHasError(false);
+    if (result.ok) {
+      setErrorMessage("");
       router.push("/admin/dashboard");
     } else {
-      setHasError(true);
+      if (result.mfaRequired) {
+        setMfaPrompt(true);
+      }
+      setErrorMessage(result.error || t.loginError);
     }
   };
+
+  const showOtpField = mfaEnabled || mfaPrompt;
 
   return (
     <SiteShell showFloatingToast={false}>
@@ -97,8 +111,34 @@ export default function AdminLoginPage() {
               </div>
             </div>
 
-            {hasError && (
-              <p className="text-xs font-semibold text-[#d71920]">{t.loginError}</p>
+            {showOtpField && (
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {locale === "te"
+                    ? "అథెంటికేటర్ 2FA కోడ్ (6 అంకెలు)"
+                    : "Authenticator 2FA Code (6 digits)"}
+                </label>
+                <div className="relative">
+                  <KeyRound className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    autoComplete="one-time-code"
+                    placeholder="123456"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D+/g, "").slice(0, 6))}
+                    className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm tracking-widest focus:border-[#0747a6] focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+
+            {errorMessage && (
+              <p role="alert" className="text-xs font-semibold text-[#d71920]">
+                {errorMessage}
+              </p>
             )}
 
             <button

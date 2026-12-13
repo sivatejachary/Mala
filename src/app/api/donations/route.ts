@@ -4,7 +4,9 @@ import {
   jsonOk,
   parseJsonBody,
   requireAdmin,
+  requireSameOrigin,
 } from "@/lib/server/http";
+import { consumeRateLimit } from "@/lib/server/rate-limit";
 import { createDonation, listDonations } from "@/lib/server/repositories";
 import { validateDonationPayload } from "@/lib/server/validators";
 
@@ -21,16 +23,31 @@ export async function GET(request: Request) {
   const donations = listDonations().filter((d) =>
     status ? d.status === status : true,
   );
-  return jsonOk({ donations });
+  return jsonOk({ donations }, 200, { privateNoStore: true });
 }
 
 export async function POST(request: Request) {
-  const body = await parseJsonBody<Record<string, unknown>>(request);
-  if (!body) return jsonError("Invalid JSON request body.", 400);
+  const csrfErr = requireSameOrigin(request);
+  if (csrfErr) return csrfErr;
 
-  const check = validateDonationPayload(body);
+  const limit = consumeRateLimit(request, {
+    name: "donations-create",
+    maxAttempts: 10,
+    windowMs: 10 * 60 * 1000,
+    blockDurationMs: 15 * 60 * 1000,
+  });
+  if (!limit.allowed) {
+    return jsonError("Too many requests. Please wait before trying again.", 429, {
+      "Retry-After": String(limit.retryAfterSec),
+    });
+  }
+
+  const parsed = await parseJsonBody<Record<string, unknown>>(request, 64 * 1024);
+  if (!parsed.ok) return jsonError(parsed.error, parsed.status);
+
+  const check = validateDonationPayload(parsed.data);
   if (!check.ok) return jsonError(check.error, 400);
 
   const donation = createDonation(check.data);
-  return jsonOk({ donation }, 201);
+  return jsonOk({ donation }, 201, { privateNoStore: true });
 }

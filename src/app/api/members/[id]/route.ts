@@ -6,7 +6,8 @@ import {
   requireAdmin,
 } from "@/lib/server/http";
 import { removeMember, setMemberStatus } from "@/lib/server/repositories";
-import { isValidMemberStatus } from "@/lib/server/validators";
+import { logSecurityEvent } from "@/lib/server/security-log";
+import { isValidMemberStatus, isValidRecordId } from "@/lib/server/validators";
 
 export const runtime = "nodejs";
 
@@ -18,15 +19,28 @@ export async function PATCH(
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
-  const body = await parseJsonBody<{ status?: string }>(request);
-  if (!body?.status || !isValidMemberStatus(body.status)) {
+  if (!isValidRecordId(id)) {
+    return jsonError("Invalid member record ID.", 400);
+  }
+
+  const parsed = await parseJsonBody<{ status?: string }>(request, 16 * 1024);
+  if (!parsed.ok) return jsonError(parsed.error, parsed.status);
+  if (!parsed.data?.status || !isValidMemberStatus(parsed.data.status)) {
     return jsonError("Valid member status is required.", 400);
   }
 
-  const updated = setMemberStatus(id, body.status);
+  const updated = setMemberStatus(id, parsed.data.status);
   if (!updated) return jsonError("Member record not found.", 404);
 
-  return jsonOk({ member: updated });
+  logSecurityEvent({
+    eventType: "ADMIN_ACTION",
+    severity: "info",
+    route: "/api/members/[id]",
+    request,
+    detail: `Admin '${auth.username}' updated member '${id}' status to '${parsed.data.status}'`,
+  });
+
+  return jsonOk({ member: updated }, 200, { privateNoStore: true });
 }
 
 export async function DELETE(
@@ -37,8 +51,20 @@ export async function DELETE(
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
+  if (!isValidRecordId(id)) {
+    return jsonError("Invalid member record ID.", 400);
+  }
+
   const deleted = removeMember(id);
   if (!deleted) return jsonError("Member record not found.", 404);
 
-  return jsonOk({ deleted: true, id });
+  logSecurityEvent({
+    eventType: "ADMIN_ACTION",
+    severity: "warn",
+    route: "/api/members/[id]",
+    request,
+    detail: `Admin '${auth.username}' deleted member record '${id}'`,
+  });
+
+  return jsonOk({ deleted: true, id }, 200, { privateNoStore: true });
 }

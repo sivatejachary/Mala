@@ -1,5 +1,6 @@
 import {
   getSessionFromRequest,
+  isAdminMfaConfigured,
   parseCookies,
   POLL_COOKIE_NAME,
 } from "@/lib/server/auth";
@@ -50,14 +51,19 @@ export async function GET(request: Request) {
   const session = getSessionFromRequest(request);
   const visitors = trackVisit ? incrementVisitorCount() : getVisitorCount();
 
-  return jsonOk({
-    items: listGalleryItems(),
-    poll: {
-      ...poll,
-      votedOption,
+  return jsonOk(
+    {
+      items: listGalleryItems(),
+      poll: {
+        ...poll,
+        votedOption,
+      },
+      authenticated: Boolean(session),
+      mfaEnabled: isAdminMfaConfigured(),
+      overrides: getCmsOverrides(),
+      visitors,
     },
-    authenticated: Boolean(session),
-    overrides: getCmsOverrides(),
-    visitors,
-  });
+    200,
+    { privateNoStore: true },
+  );
 }

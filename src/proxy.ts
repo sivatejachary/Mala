@@ -1,0 +1,331 @@
+import crypto from "node:crypto";
+import { type NextRequest, NextResponse } from "next/server";
+
+const ADMIN_COOKIE_NAME = "mm_admin_session";
+
+const SENSITIVE_PATH_PATTERNS: RegExp[] = [
+  /(^|\/)\.env(\.|$)/i,
+  /(^|\/)\.git(\/|$)/i,
+  /(^|\/)\.(htaccess|htpasswd|ds_store)$/i,
+  /^\/(data|docs|scripts|scratch|node_modules)(\/|$)/i,
+  /^\/(package\.json|package-lock\.json|tsconfig\.json|next\.config\.(ts|js|mjs)|\.gitignore|\.env\.example)$/i,
+  /^\/(wp-admin|wp-login\.php|xmlrpc\.php|wp-content|wp-includes|phpinfo)(\/|$)/i,
+  /\.(sqlite|sqlite3|db|db-wal|db-shm|bak|sql|log|map|yml|yaml|ini|pem|key|crt|pfx|sh|ps1)$/i,
+];
+
+const ALLOWLISTED_CRAWLER_RE =
+  /(googlebot|google-inspectiontool|adsbot-google|mediapartners-google|bingbot|duckduckbot|applebot|slurp|yandex|facebookexternalhit|whatsapp|twitterbot|linkedinbot|telegrambot)/i;
+
+const SCANNER_OR_CLONER_UA_RE =
+  /(sqlmap|nikto|gobuster|ffuf|nuclei|dirbuster|masscan|zgrab|nessus|openvas|acunetix|w3af|havij|scrapy|httrack|webcopier|teleport|offline explorer|sitegrabber|blackwidow)/i;
+
+const HOTLINK_PROTECTED_PREFIXES = ["/images/", "/videos/", "/sites/"];
+
+interface EdgeRateEntry {
+  count: number;
+  resetAt: number;
+  blockedUntil: number;
+}
+
+const edgeRateBuckets = new Map<string, EdgeRateEntry>();
+const EDGE_BURST_WINDOW_MS = 10_000;
+const EDGE_PAGE_BURST_MAX = 300;
+const EDGE_API_BURST_MAX = 60;
+const EDGE_BURST_BLOCK_MS = 15_000;
+
+function extractClientIp(request: NextRequest): string {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const vercelIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercelIp) return vercelIp;
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (forwarded) return forwarded;
+  return "127.0.0.1";
+}
+
+function hashEdgeIp(ip: string): string {
+  return crypto.createHash("sha256").update(ip).digest("hex").slice(0, 12);
+}
+
+function emitProxySecurityLog(
+  eventType: string,
+  severity: "warn" | "high",
+  route: string,
+  ipHash: string,
+  detail: string,
+): void {
+  console.warn(
+    JSON.stringify({
+      tag: severity === "high" ? "SECURITY_ALERT" : "SECURITY_EVENT",
+      eventType,
+      severity,
+      route,
+      ipHash,
+      detail,
+      createdAt: new Date().toISOString(),
+    }),
+  );
+}
+
+function isAllowedHotlinkReferer(refererRaw: string | null): boolean {
+  if (!refererRaw) return false;
+  try {
+    const host = new URL(refererRaw).hostname.toLowerCase();
+    return (
+      host === "malamahanadu.org" ||
+      host === "www.malamahanadu.org" ||
+      host.endsWith(".vercel.app") ||
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host.endsWith("google.com") ||
+      host.endsWith("google.co.in") ||
+      host.endsWith("bing.com") ||
+      host.endsWith("facebook.com") ||
+      host.endsWith("whatsapp.com") ||
+      host === "t.co" ||
+      host.endsWith("twitter.com") ||
+      host.endsWith("x.com") ||
+      host.endsWith("linkedin.com")
+    );
+  } catch {
+    return false;
+  }
+}
+
+function verifyProxyAdminCookie(rawToken: string | undefined): boolean {
+  if (!rawToken) return false;
+  const parts = rawToken.split(".");
+  if (parts.length !== 2) return false;
+  const [encoded, sig] = parts;
+  if (!encoded || !sig) return false;
+
+  const envSecret = process.env.SESSION_SECRET?.trim();
+  if (envSecret && envSecret.length >= 16) {
+    const expectedSig = crypto
+      .createHmac("sha256", envSecret)
+      .update(encoded)
+      .digest("base64url");
+    const a = crypto.createHash("sha256").update(sig, "utf8").digest();
+    const b = crypto.createHash("sha256").update(expectedSig, "utf8").digest();
+    if (!crypto.timingSafeEqual(a, b)) {
+      return false;
+    }
+  }
+
+  try {
+    const decoded = JSON.parse(
+      Buffer.from(encoded, "base64url").toString("utf8"),
+    ) as {
+      sub?: string;
+      role?: string;
+      exp?: number;
+      jti?: string;
+    };
+    const nowSec = Math.floor(Date.now() / 1000);
+    return (
+      Boolean(decoded.sub) &&
+      decoded.role === "admin" &&
+      Boolean(decoded.jti) &&
+      typeof decoded.exp === "number" &&
+      decoded.exp > nowSec
+    );
+  } catch {
+    return false;
+  }
+}
+
+function checkEdgeBurstLimit(
+  bucketKey: string,
+  maxRequests: number,
+): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  if (edgeRateBuckets.size > 2000) {
+    for (const [key, val] of edgeRateBuckets.entries()) {
+      if (val.resetAt <= now && val.blockedUntil <= now) {
+        edgeRateBuckets.delete(key);
+      }
+    }
+  }
+
+  const current = edgeRateBuckets.get(bucketKey);
+  if (current && current.blockedUntil > now) {
+    return {
+      allowed: false,
+      retryAfterSec: Math.max(1, Math.ceil((current.blockedUntil - now) / 1000)),
+    };
+  }
+
+  if (!current || current.resetAt <= now) {
+    edgeRateBuckets.set(bucketKey, {
+      count: 1,
+      resetAt: now + EDGE_BURST_WINDOW_MS,
+      blockedUntil: 0,
+    });
+    return { allowed: true, retryAfterSec: 0 };
+  }
+
+  current.count += 1;
+  if (current.count > maxRequests) {
+    current.blockedUntil = now + EDGE_BURST_BLOCK_MS;
+    return {
+      allowed: false,
+      retryAfterSec: Math.ceil(EDGE_BURST_BLOCK_MS / 1000),
+    };
+  }
+
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const ipHash = hashEdgeIp(extractClientIp(request));
+  const userAgent = request.headers.get("user-agent") || "";
+  const isSearchOrSocialBot = ALLOWLISTED_CRAWLER_RE.test(userAgent);
+
+  // 1. Sensitive file, config, backup, and internal folder probe blocking
+  if (SENSITIVE_PATH_PATTERNS.some((pattern) => pattern.test(pathname))) {
+    emitProxySecurityLog(
+      "PATH_PROBE_BLOCKED",
+      "warn",
+      pathname,
+      ipHash,
+      "Blocked request targeting protected path or backup extension",
+    );
+    return new NextResponse("Not Found", {
+      status: 404,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
+  }
+
+  // 2. Automated vulnerability scanner & bulk copier detection (preserve search/social crawlers)
+  if (!isSearchOrSocialBot && SCANNER_OR_CLONER_UA_RE.test(userAgent)) {
+    emitProxySecurityLog(
+      "SCRAPING_BOT_BLOCKED",
+      "high",
+      pathname,
+      ipHash,
+      "Blocked known automated scanner or site-cloning user agent",
+    );
+    return new NextResponse("Forbidden", {
+      status: 403,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
+  }
+
+  // 3. Cross-site media hotlink protection on public visual & video directories
+  if (HOTLINK_PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    const fetchSite = request.headers.get("sec-fetch-site")?.toLowerCase();
+    const fetchMode = request.headers.get("sec-fetch-mode")?.toLowerCase();
+    if (
+      fetchSite === "cross-site" &&
+      fetchMode !== "navigate" &&
+      !isAllowedHotlinkReferer(request.headers.get("referer"))
+    ) {
+      emitProxySecurityLog(
+        "HOTLINK_BLOCKED",
+        "warn",
+        pathname,
+        ipHash,
+        "Blocked unauthorized cross-site media hotlink",
+      );
+      return new NextResponse("Forbidden", {
+        status: 403,
+        headers: {
+          "Cache-Control": "no-store",
+          "Cross-Origin-Resource-Policy": "same-site",
+        },
+      });
+    }
+  }
+
+  // 4. Excessive non-static request burst detection (separate budgets for APIs vs SSR/RSC pages)
+  const isStaticAsset = /\.(jpg|jpeg|png|webp|gif|svg|ico|mp4|webm|woff2?|css|js|txt|xml)$/i.test(
+    pathname,
+  );
+  const isApiUploadRead = pathname.startsWith("/api/uploads/");
+  if (!isSearchOrSocialBot && !isStaticAsset && !isApiUploadRead) {
+    const isApi = pathname.startsWith("/api/");
+    const bucketKey = isApi ? `api:${ipHash}` : `page:${ipHash}`;
+    const maxReq = isApi ? EDGE_API_BURST_MAX : EDGE_PAGE_BURST_MAX;
+    const decision = checkEdgeBurstLimit(bucketKey, maxReq);
+    if (!decision.allowed) {
+      emitProxySecurityLog(
+        "RATE_LIMIT_EXCEEDED",
+        "warn",
+        pathname,
+        ipHash,
+        "Temporary edge burst throttle applied",
+      );
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down briefly." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(decision.retryAfterSec),
+            "Cache-Control": "no-store",
+          },
+        },
+      );
+    }
+  }
+
+  // 5. Server-side protection for /admin/* routes before page payload renders
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const rawCookie = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+    if (!verifyProxyAdminCookie(rawCookie)) {
+      emitProxySecurityLog(
+        "UNAUTHORIZED_ACCESS",
+        "warn",
+        pathname,
+        ipHash,
+        "Redirected unauthenticated /admin route access to /admin-login",
+      );
+      const loginUrl = new URL("/admin-login", request.url);
+      const redirectRes = NextResponse.redirect(loginUrl, 307);
+      if (rawCookie) {
+        redirectRes.cookies.delete(ADMIN_COOKIE_NAME);
+      }
+      redirectRes.headers.set("Cache-Control", "no-store");
+      redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return redirectRes;
+    }
+  }
+
+  const response = NextResponse.next();
+
+  // Keep admin/login/API routes out of search indexes and shared caches
+  if (
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname.startsWith("/admin-login")
+  ) {
+    response.headers.set("Cache-Control", "private, no-store, max-age=0");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  } else if (pathname.startsWith("/api/")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
+  // Emit HSTS strictly when served over HTTPS (avoids breaking local HTTP tests)
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const isHttps = forwardedProto === "https" || request.nextUrl.protocol === "https:";
+  if (isHttps) {
+    response.headers.set(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains",
+    );
+  }
+
+  return response;
+}
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon\\.ico).*)",
+  ],
+};
