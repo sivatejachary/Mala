@@ -789,9 +789,9 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
         </div>
 
         <div className="bg-gradient-to-b from-[#0747a6] to-[#1a1f37] text-white py-10">
-          <div className="mx-auto max-w-[1240px] px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="mx-auto max-w-[1240px] px-4 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-8">
             {/* Column 1 */}
-            <div className="space-y-3">
+            <div className="col-span-2 lg:col-span-1 space-y-3">
               <Link href="/" onClick={handleHomeClick} className="flex items-center gap-3 group">
                 <img
                   src={SITE_ASSETS.logo}
@@ -813,19 +813,19 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             </div>
 
             {/* Column 2 */}
-            <div>
-              <h4 className="text-base font-bold text-[#ffcb05] mb-3 tracking-wide">
+            <div className="col-span-1 min-w-0">
+              <h4 className="text-sm sm:text-base font-bold text-[#ffcb05] mb-3 tracking-wide">
                 {t.footerQuickLinksHeading}
               </h4>
-              <ul className="space-y-2 text-sm text-blue-100">
+              <ul className="space-y-2 text-[13px] sm:text-sm text-blue-100">
                 {t.footerQuickLinks.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex items-center gap-1.5 hover:text-[#ffcb05] transition-colors"
+                      className="inline-flex items-start gap-1.5 leading-snug hover:text-[#ffcb05] transition-colors"
                     >
-                      <ChevronRight className="size-3.5 text-[#ffcb05]" />
-                      {link.label}
+                      <ChevronRight className="size-3.5 shrink-0 mt-0.5 text-[#ffcb05]" />
+                      <span>{link.label}</span>
                     </Link>
                   </li>
                 ))}
@@ -833,19 +833,19 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             </div>
 
             {/* Column 3 */}
-            <div>
-              <h4 className="text-base font-bold text-[#ffcb05] mb-3 tracking-wide">
+            <div className="col-span-1 min-w-0">
+              <h4 className="text-sm sm:text-base font-bold text-[#ffcb05] mb-3 tracking-wide">
                 {t.footerServicesHeading}
               </h4>
-              <ul className="space-y-2 text-sm text-blue-100">
+              <ul className="space-y-2 text-[13px] sm:text-sm text-blue-100">
                 {t.footerServicesLinks.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex items-center gap-1.5 hover:text-[#ffcb05] transition-colors"
+                      className="inline-flex items-start gap-1.5 leading-snug hover:text-[#ffcb05] transition-colors"
                     >
-                      <ChevronRight className="size-3.5 text-[#ffcb05]" />
-                      {link.label}
+                      <ChevronRight className="size-3.5 shrink-0 mt-0.5 text-[#ffcb05]" />
+                      <span>{link.label}</span>
                     </Link>
                   </li>
                 ))}
@@ -853,7 +853,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             </div>
 
             {/* Column 4 */}
-            <div className="space-y-3 text-sm text-blue-100">
+            <div className="col-span-2 lg:col-span-1 space-y-3 text-sm text-blue-100">
               <h4 className="text-base font-bold text-[#ffcb05] mb-3 tracking-wide">
                 {t.footerContactHeading}
               </h4>
