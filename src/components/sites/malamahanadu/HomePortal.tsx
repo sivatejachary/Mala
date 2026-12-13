@@ -53,6 +53,7 @@ import {
 } from "@/lib/malamahanadu-store";
 import {
   filterByRegion,
+  getScopedKeyLeaders,
   getUiCopy,
   localizeGalleryItem,
 } from "@/lib/malamahanadu-i18n";
@@ -164,7 +165,7 @@ export function HomePortal() {
   const scopedNews = filterByRegion(content.newsArticles, region);
   const featuredPool = scopedNews.filter((n) => n.featured);
   const featuredNews = featuredPool.length > 0 ? featuredPool : scopedNews.slice(0, 3);
-  const scopedLeaders = filterByRegion(content.keyLeaders, region);
+  const scopedLeaders = getScopedKeyLeaders(content.keyLeaders, region);
   const scopedGalleryPool = filterByRegion(galleryItems, region);
   const scopedGallery = scopedGalleryPool.length > 0 ? scopedGalleryPool : galleryItems;
   const scopedTestimonials = filterByRegion(content.testimonials, region).slice(0, 3);

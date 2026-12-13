@@ -250,6 +250,19 @@ export function filterByRegion<T extends { region?: PortalRegion; id?: string }>
   return [...stateSpecific, ...centralItems];
 }
 
+/** Filters key leaders by region while preserving canonical organizational hierarchy order. */
+export function getScopedKeyLeaders<T extends { region?: PortalRegion }>(
+  leaders: readonly T[],
+  region: PortalRegion,
+): T[] {
+  if (region === "central") {
+    return [...leaders];
+  }
+  return leaders.filter(
+    (leader) => !leader.region || leader.region === "central" || leader.region === region,
+  );
+}
+
 export function mapLocaleValue(
   value: string,
   fromList: readonly string[],

@@ -617,6 +617,37 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
     ],
   },
   {
+    id: "p-koteswara-rao",
+    name: "P. Koteswara Rao",
+    role: "National Employees Association President",
+    shortRole: "Employees Assoc. President",
+    image: SITE_ASSETS.venkateswarlu,
+    snippet:
+      "Representing and advocating for public and private sector employee rights, roster safeguards, and welfare at the national level.",
+    cardSummary:
+      "Representing and advocating for employee rights and welfare at national level.",
+    location: "Hyderabad & New Delhi Coordination",
+    phone: "+91 63039 77720",
+    email: "info@malamahanadu.org",
+    region: "central",
+    modalSections: [
+      {
+        heading: "Employee Rights & Representation",
+        paragraphs: [
+          "P. Koteswara Rao unites national and state government, PSU, banking, and railway employees under the Mala Mahanadu National Employees Association banner.",
+        ],
+      },
+      {
+        heading: "Key Priorities",
+        bullets: [
+          "Safeguarding constitutional reservation rosters in recruitment and promotions.",
+          "Providing service-rule advisory and legal assistance for employee members.",
+          "Supporting rural student scholarships and hostel welfare through employee chapters.",
+        ],
+      },
+    ],
+  },
+  {
     id: "bhaindla-srinivas",
     name: "Bhaindla Srinivas",
     role: "Greater Hyderabad President",
@@ -646,37 +677,6 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
         heading: "Community Impact & Vision",
         paragraphs: [
           "A proud son of Banjara Hills (O+Ve blood group), he serves as a voice for the voiceless and fights tirelessly for dignity, equality, and opportunity.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "p-koteswara-rao",
-    name: "P. Koteswara Rao",
-    role: "National Employees Association President",
-    shortRole: "Employees Assoc. President",
-    image: SITE_ASSETS.venkateswarlu,
-    snippet:
-      "Representing and advocating for public and private sector employee rights, roster safeguards, and welfare at the national level.",
-    cardSummary:
-      "Representing and advocating for employee rights and welfare at national level.",
-    location: "Hyderabad & New Delhi Coordination",
-    phone: "+91 63039 77720",
-    email: "info@malamahanadu.org",
-    region: "central",
-    modalSections: [
-      {
-        heading: "Employee Rights & Representation",
-        paragraphs: [
-          "P. Koteswara Rao unites national and state government, PSU, banking, and railway employees under the Mala Mahanadu National Employees Association banner.",
-        ],
-      },
-      {
-        heading: "Key Priorities",
-        bullets: [
-          "Safeguarding constitutional reservation rosters in recruitment and promotions.",
-          "Providing service-rule advisory and legal assistance for employee members.",
-          "Supporting rural student scholarships and hostel welfare through employee chapters.",
         ],
       },
     ],

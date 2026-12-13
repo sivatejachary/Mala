@@ -6,7 +6,7 @@ import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { useLocale, usePortalContent, useRegion } from "@/lib/malamahanadu-store";
-import { filterByRegion, getUiCopy } from "@/lib/malamahanadu-i18n";
+import { getScopedKeyLeaders, getUiCopy } from "@/lib/malamahanadu-i18n";
 
 export default function KeyPersonsPage() {
   const locale = useLocale();
@@ -14,7 +14,7 @@ export default function KeyPersonsPage() {
   const ui = getUiCopy(locale);
   const t = ui.keyPersons;
   const content = usePortalContent();
-  const scopedLeaders = filterByRegion(content.keyLeaders, region);
+  const scopedLeaders = getScopedKeyLeaders(content.keyLeaders, region);
   const [selectedLeaderId, setSelectedLeaderId] = useState<string | null>(null);
   const selectedLeader = selectedLeaderId
     ? content.keyLeaders.find((l) => l.id === selectedLeaderId) ?? null
