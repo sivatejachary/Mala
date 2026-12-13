@@ -504,7 +504,7 @@ export function HomePortal() {
       : [];
 
   return (
-    <div className="bg-white">
+    <div className="bg-white overflow-x-clip">
       <h1 className="sr-only">
         {locale === "en"
           ? "Mala Mahanadu — Official Telangana & Andhra Pradesh Digital Membership, Mala Community Data Platform, 24/7 Public Services & Welfare Portal"
@@ -516,7 +516,7 @@ export function HomePortal() {
           <span className="shrink-0 inline-flex items-center rounded bg-[#ed1c24] px-2.5 py-1.5 text-[11px] font-extrabold leading-none tracking-wider text-white">
             {t.breakingLabel}
           </span>
-          <div className="ticker-wrapper flex-1 overflow-hidden rounded-md bg-white border border-slate-200 px-3 py-1">
+          <div className="ticker-wrapper flex-1 min-w-0 overflow-hidden rounded-md bg-white border border-slate-200 px-3 py-1">
             {scopedTickers.length === 0 ? (
               <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-600 py-0.5">
                 <img
