@@ -18,7 +18,11 @@ declare global {
   var __mmRuntimeEphemeralSecret: string | undefined;
   var __mmEphemeralPasswordHash: string | undefined;
   var __mmCachedPlaintextRef: string | undefined;
+  var __mmRevokedJtis: Set<string> | undefined;
 }
+
+const revokedJtiFallback =
+  globalThis.__mmRevokedJtis ?? (globalThis.__mmRevokedJtis = new Set<string>());
 
 function sha256Hex(value: string): string {
   return crypto.createHash("sha256").update(value, "utf8").digest("hex");
@@ -262,6 +266,7 @@ export async function createSessionToken(username: string): Promise<string> {
 
 async function isTokenRevoked(jti: string): Promise<boolean> {
   if (!jti) return true;
+  if (revokedJtiFallback.has(jti)) return true;
   try {
     const nowSec = Math.floor(Date.now() / 1000);
     const db = await getDb();
@@ -272,7 +277,8 @@ async function isTokenRevoked(jti: string): Promise<boolean> {
     );
     return (hit.rowCount ?? 0) > 0;
   } catch {
-    return false;
+    // Fail closed if revocation store cannot be verified.
+    return true;
   }
 }
 
@@ -286,6 +292,8 @@ export async function revokeSessionToken(token: string | undefined): Promise<voi
       Buffer.from(parts[0], "base64url").toString("utf8"),
     ) as Partial<SessionPayload>;
     if (parsed.jti && typeof parsed.exp === "number") {
+      if (revokedJtiFallback.size > 1000) revokedJtiFallback.clear();
+      revokedJtiFallback.add(parsed.jti);
       const db = await getDb();
       await db.query(
         `INSERT INTO revoked_tokens (jti, expires_at)

@@ -7,8 +7,9 @@ const SENSITIVE_PATH_PATTERNS: RegExp[] = [
   /(^|\/)\.env(\.|$)/i,
   /(^|\/)\.git(\/|$)/i,
   /(^|\/)\.(htaccess|htpasswd|ds_store)$/i,
-  /^\/(data|docs|scripts|scratch|node_modules)(\/|$)/i,
-  /^\/(package\.json|package-lock\.json|tsconfig\.json|next\.config\.(ts|js|mjs)|\.gitignore|\.env\.example)$/i,
+  /^\/(data|docs|scripts|scratch|backups|node_modules|\.vscode|\.vercel)(\/|$)/i,
+  /^\/(package\.json|package-lock\.json|tsconfig(\.[^/]+)?\.json|tsconfig\.tsbuildinfo|next\.config\.(ts|js|mjs)|eslint\.config\.(mjs|js|ts)|postcss\.config\.(mjs|js)|\.gitignore|\.env\.example|Dockerfile(\.[^/]+)?|docker-compose\.yml)$/i,
+  /^\/(SECURITY[^/]*\.md|VULNERABILITIES_REPORT\.md|ANTI_CLONING_REPORT\.md|AGENTS\.md|CLAUDE\.md|README\.md|CHANGELOG\.md|CONTRIBUTING\.md)$/i,
   /^\/(wp-admin|wp-login\.php|xmlrpc\.php|wp-content|wp-includes|phpinfo)(\/|$)/i,
   /\.(sqlite|sqlite3|db|db-wal|db-shm|bak|sql|log|map|yml|yaml|ini|pem|key|crt|pfx|sh|ps1)$/i,
 ];
@@ -34,12 +35,14 @@ const EDGE_API_BURST_MAX = 60;
 const EDGE_BURST_BLOCK_MS = 15_000;
 
 function extractClientIp(request: NextRequest): string {
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
   const vercelIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
-  if (vercelIp) return vercelIp;
+  if (vercelIp) return vercelIp.slice(0, 64);
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp.slice(0, 64);
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp.slice(0, 64);
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return forwarded;
+  if (forwarded) return forwarded.slice(0, 64);
   return "127.0.0.1";
 }
 
@@ -100,16 +103,18 @@ function verifyProxyAdminCookie(rawToken: string | undefined): boolean {
   if (!encoded || !sig) return false;
 
   const envSecret = process.env.SESSION_SECRET?.trim();
-  if (envSecret && envSecret.length >= 16) {
-    const expectedSig = crypto
-      .createHmac("sha256", envSecret)
-      .update(encoded)
-      .digest("base64url");
-    const a = crypto.createHash("sha256").update(sig, "utf8").digest();
-    const b = crypto.createHash("sha256").update(expectedSig, "utf8").digest();
-    if (!crypto.timingSafeEqual(a, b)) {
-      return false;
-    }
+  if (!envSecret || envSecret.length < 16) {
+    return false;
+  }
+
+  const expectedSig = crypto
+    .createHmac("sha256", envSecret)
+    .update(encoded)
+    .digest("base64url");
+  const a = crypto.createHash("sha256").update(sig, "utf8").digest();
+  const b = crypto.createHash("sha256").update(expectedSig, "utf8").digest();
+  if (!crypto.timingSafeEqual(a, b)) {
+    return false;
   }
 
   try {

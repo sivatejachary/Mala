@@ -229,10 +229,20 @@ async function ensureSchema(client: PoolClient): Promise<void> {
   `);
 }
 
-async function getRowCount(client: PoolClient, table: string): Promise<number> {
-  const res = await client.query<{ count: string }>(
-    `SELECT COUNT(*)::text AS count FROM ${table}`,
-  );
+async function getRowCount(
+  client: PoolClient,
+  table: "members" | "donations" | "complaints" | "poll_options",
+): Promise<number> {
+  const sqlByTable: Record<
+    "members" | "donations" | "complaints" | "poll_options",
+    string
+  > = {
+    members: "SELECT COUNT(*)::text AS count FROM members",
+    donations: "SELECT COUNT(*)::text AS count FROM donations",
+    complaints: "SELECT COUNT(*)::text AS count FROM complaints",
+    poll_options: "SELECT COUNT(*)::text AS count FROM poll_options",
+  };
+  const res = await client.query<{ count: string }>(sqlByTable[table]);
   return Number(res.rows[0]?.count ?? 0);
 }
 

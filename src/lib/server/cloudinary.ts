@@ -30,6 +30,7 @@ function isRealSecretValue(value: string | undefined): value is string {
   const trimmed = value.trim();
   if (!trimmed) return false;
   if (
+    /^\*+$/.test(trimmed) ||
     trimmed.includes("<your_api_secret>") ||
     trimmed.includes("your-api-secret") ||
     trimmed === "changeme"

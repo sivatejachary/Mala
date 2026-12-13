@@ -6,6 +6,7 @@ export interface RateLimitPolicy {
   maxAttempts: number;
   windowMs: number;
   blockDurationMs: number;
+  scopeByIp?: boolean;
 }
 
 export interface RateLimitDecision {
@@ -41,10 +42,11 @@ export async function consumeRateLimit(
   subjectKey = "",
 ): Promise<RateLimitDecision> {
   const now = Date.now();
-  const ipHash = hashClientIp(getClientIp(request));
+  const scopePrefix =
+    policy.scopeByIp === false ? "global" : hashClientIp(getClientIp(request));
   const compositeKey = subjectKey
-    ? `${policy.name}:${ipHash}:${subjectKey.toLowerCase().slice(0, 64)}`
-    : `${policy.name}:${ipHash}`;
+    ? `${policy.name}:${scopePrefix}:${subjectKey.toLowerCase().slice(0, 64)}`
+    : `${policy.name}:${scopePrefix}`;
 
   pruneMemoryBuckets(now);
 
@@ -156,30 +158,42 @@ export async function isLoginLocked(
   username: string,
 ): Promise<RateLimitDecision> {
   const now = Date.now();
+  const cleanUser = username.trim().toLowerCase().slice(0, 64);
   const ipHash = hashClientIp(getClientIp(request));
-  const key = `auth-fail:${ipHash}:${username.trim().toLowerCase().slice(0, 64)}`;
+  const ipKey = `auth-fail:${ipHash}:${cleanUser}`;
+  const acctKey = `auth-fail-acct:global:${cleanUser}`;
 
   try {
     const db = await getDb();
     const res = await db.query<{
+      bucket_key: string;
       count: number;
       reset_at: string;
       blocked_until: string;
     }>(
-      "SELECT count, reset_at::text, blocked_until::text FROM rate_limits WHERE bucket_key = $1",
-      [key],
+      "SELECT bucket_key, count, reset_at::text, blocked_until::text FROM rate_limits WHERE bucket_key = $1 OR bucket_key = $2",
+      [ipKey, acctKey],
     );
-    const row = res.rows[0];
 
-    if (row && Number(row.blocked_until) > now) {
+    let maxBlockedUntil = 0;
+    let remaining = 5;
+    for (const row of res.rows) {
+      const blockedUntil = Number(row.blocked_until);
+      if (blockedUntil > now && blockedUntil > maxBlockedUntil) {
+        maxBlockedUntil = blockedUntil;
+      }
+      if (row.bucket_key === ipKey && Number(row.reset_at) > now) {
+        remaining = Math.max(0, 5 - Number(row.count));
+      }
+    }
+
+    if (maxBlockedUntil > now) {
       return {
         allowed: false,
         remaining: 0,
-        retryAfterSec: Math.max(1, Math.ceil((Number(row.blocked_until) - now) / 1000)),
+        retryAfterSec: Math.max(1, Math.ceil((maxBlockedUntil - now) / 1000)),
       };
     }
-    const remaining =
-      row && Number(row.reset_at) > now ? Math.max(0, 5 - Number(row.count)) : 5;
     return { allowed: true, remaining, retryAfterSec: 0 };
   } catch {
     return { allowed: true, remaining: 5, retryAfterSec: 0 };
@@ -190,27 +204,49 @@ export async function recordFailedLoginAttempt(
   request: Request,
   username: string,
 ): Promise<RateLimitDecision> {
-  return consumeRateLimit(
-    request,
-    {
-      name: "auth-fail",
-      maxAttempts: 4,
-      windowMs: 15 * 60 * 1000,
-      blockDurationMs: 15 * 60 * 1000,
-    },
-    username,
-  );
+  const cleanUser = username.trim().toLowerCase().slice(0, 64);
+  const [ipDecision, acctDecision] = await Promise.all([
+    consumeRateLimit(
+      request,
+      {
+        name: "auth-fail",
+        maxAttempts: 4,
+        windowMs: 15 * 60 * 1000,
+        blockDurationMs: 15 * 60 * 1000,
+      },
+      cleanUser,
+    ),
+    consumeRateLimit(
+      request,
+      {
+        name: "auth-fail-acct",
+        maxAttempts: 15,
+        windowMs: 15 * 60 * 1000,
+        blockDurationMs: 15 * 60 * 1000,
+        scopeByIp: false,
+      },
+      cleanUser,
+    ),
+  ]);
+  if (!ipDecision.allowed) return ipDecision;
+  if (!acctDecision.allowed) return acctDecision;
+  return ipDecision;
 }
 
 export async function clearFailedLoginAttempts(
   request: Request,
   username: string,
 ): Promise<void> {
+  const cleanUser = username.trim().toLowerCase().slice(0, 64);
   const ipHash = hashClientIp(getClientIp(request));
-  const key = `auth-fail:${ipHash}:${username.trim().toLowerCase().slice(0, 64)}`;
+  const ipKey = `auth-fail:${ipHash}:${cleanUser}`;
+  const acctKey = `auth-fail-acct:global:${cleanUser}`;
   try {
     const db = await getDb();
-    await db.query("DELETE FROM rate_limits WHERE bucket_key = $1", [key]);
+    await db.query(
+      "DELETE FROM rate_limits WHERE bucket_key = $1 OR bucket_key = $2",
+      [ipKey, acctKey],
+    );
   } catch {
     // ignore transient cleanup failure
   }

@@ -33,12 +33,14 @@ export interface SecurityEventEntry {
 
 /** Extracts the client IP safely from edge/proxy headers without trusting arbitrary arrays. */
 export function getClientIp(request: Request): string {
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
   const vercelIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
-  if (vercelIp) return vercelIp;
+  if (vercelIp) return vercelIp.slice(0, 64);
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp.slice(0, 64);
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp.slice(0, 64);
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return forwarded;
+  if (forwarded) return forwarded.slice(0, 64);
   return "127.0.0.1";
 }
 

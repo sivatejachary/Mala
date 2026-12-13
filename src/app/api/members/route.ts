@@ -18,6 +18,7 @@ import {
 import { consumeRateLimit } from "@/lib/server/rate-limit";
 import {
   createMember,
+  DuplicateAadhaarError,
   findActiveMemberByAadhaar,
   listMembers,
 } from "@/lib/server/repositories";
@@ -118,9 +119,16 @@ export async function POST(request: Request) {
     }
   }
 
-  const member = await createMember({
-    ...check.data,
-    photoDataUrl: resolvedPhotoUrl,
-  });
-  return jsonOk({ member }, 201, { privateNoStore: true });
+  try {
+    const member = await createMember({
+      ...check.data,
+      photoDataUrl: resolvedPhotoUrl,
+    });
+    return jsonOk({ member }, 201, { privateNoStore: true });
+  } catch (err) {
+    if (err instanceof DuplicateAadhaarError) {
+      return jsonError(err.message, 409);
+    }
+    throw err;
+  }
 }

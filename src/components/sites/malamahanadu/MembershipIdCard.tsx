@@ -31,7 +31,7 @@ export function MembershipIdCard({
   const t = getUiCopy(locale).idCard;
   const content = getPortalContent(locale);
   const [side, setSide] = useState<"front" | "back">("front");
-  const [qrSvg, setQrSvg] = useState<string>("");
+  const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
   const localizedDesignation = member.designation
     ? normalizeDesignationForLocale(member.designation, locale)
@@ -108,14 +108,13 @@ export function MembershipIdCard({
         ? `${window.location.origin}/verify/${encodedId}`
         : `https://www.malamahanadu.org/verify/${encodedId}`;
 
-    QRCode.toString(verifyUrl, {
-      type: "svg",
+    QRCode.toDataURL(verifyUrl, {
       margin: 1,
-      width: 112,
+      width: 224,
       color: { dark: "#123a6f", light: "#ffffff" },
     })
-      .then((svg) => setQrSvg(svg))
-      .catch(() => setQrSvg(""));
+      .then((url) => setQrDataUrl(url))
+      .catch(() => setQrDataUrl(""));
   }, [member.memberId]);
 
   const handlePrint = () => {
@@ -371,10 +370,11 @@ export function MembershipIdCard({
               </div>
 
               <div className="shrink-0 flex flex-col items-center gap-1 rounded-lg border border-[#0b4fa2]/30 bg-white p-2 shadow-xs">
-                {qrSvg ? (
-                  <div
-                    className="size-24 sm:size-28 [&>svg]:size-full"
-                    dangerouslySetInnerHTML={{ __html: qrSvg }}
+                {qrDataUrl ? (
+                  <img
+                    src={qrDataUrl}
+                    alt={t.scanVerify}
+                    className="size-24 sm:size-28 object-contain"
                   />
                 ) : (
                   <div className="size-24 sm:size-28 bg-slate-100 animate-pulse rounded" />

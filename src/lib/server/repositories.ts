@@ -298,11 +298,27 @@ export async function findActiveMemberByAadhaar(
   return row ? mapMemberRow(row) : null;
 }
 
+export class DuplicateAadhaarError extends Error {
+  constructor() {
+    super(
+      "An active membership application is already registered with these Aadhaar details.",
+    );
+    this.name = "DuplicateAadhaarError";
+  }
+}
+
 export async function createMember(
   input: Omit<MemberRecord, "id" | "memberId" | "status" | "createdAt">,
 ): Promise<MemberRecord> {
   return withTransaction(async (client) => {
     const seqNum = await allocateNextSequence(client, "members", "members", 1);
+    const dupCheck = await client.query<{ id: string }>(
+      "SELECT id FROM members WHERE aadhaar_number = $1 AND status IN ('pending', 'approved') LIMIT 1",
+      [input.aadhaarNumber.trim()],
+    );
+    if ((dupCheck.rowCount ?? 0) > 0) {
+      throw new DuplicateAadhaarError();
+    }
     const nextSeq = String(seqNum).padStart(4, "0");
     const suffix = Math.floor(100 + Math.random() * 900);
     const stateCode =
