@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import {
   Inter,
   Noto_Sans_Telugu,
@@ -119,6 +120,9 @@ export default function RootLayout({
       className={`${inter.variable} ${poppins.variable} ${notoTelugu.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-white text-[#1a232c]">
+        <Script id="mm-scroll-top-on-refresh" strategy="beforeInteractive">
+          {`(function(){try{if('scrollRestoration'in window.history){window.history.scrollRestoration='manual';}var e=window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];var isReload=e&&e.type==='reload';if(isReload&&window.location.hash){window.history.replaceState(null,'',window.location.pathname+window.location.search);}if(isReload||!window.location.hash){window.scrollTo(0,0);}}catch(_){}})();`}
+        </Script>
         <SeoStructuredData />
         {children}
       </body>

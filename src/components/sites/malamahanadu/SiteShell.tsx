@@ -69,19 +69,44 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
   useEffect(() => {
     recordVisitorSession();
     void bootstrapPublicStore();
-    if (window.sessionStorage.getItem("mm_force_top") === "1") {
-      window.sessionStorage.removeItem("mm_force_top");
-      if ("scrollRestoration" in window.history) {
-        window.history.scrollRestoration = "manual";
-      }
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
     }
+    const navEntry = window.performance?.getEntriesByType?.("navigation")?.[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+    const isReload = navEntry?.type === "reload";
+    const forceTop = window.sessionStorage.getItem("mm_force_top") === "1";
+    if (forceTop) {
+      window.sessionStorage.removeItem("mm_force_top");
+    }
+    if (isReload && window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    let rafId = 0;
+    const snapToTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    };
+    if (forceTop || isReload || !window.location.hash) {
+      snapToTop();
+      rafId = window.requestAnimationFrame(snapToTop);
+    }
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted || isReload || !window.location.hash) {
+        snapToTop();
+      }
+    };
+    window.addEventListener("pageshow", handlePageShow);
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 180);
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("pageshow", handlePageShow);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -238,6 +263,9 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
         window.history.scrollRestoration = "manual";
       }
       if (pathname === "/") {
+        if (window.location.hash) {
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
         window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
         router.refresh();
       } else {
