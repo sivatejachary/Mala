@@ -1629,12 +1629,12 @@ export function HomePortal() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {content.pillarShowcase.map((pillar) => (
             <Link
               key={pillar.id}
               href={pillar.href}
-              className="group relative h-[380px] sm:h-[430px] rounded-xl overflow-hidden border-2 border-[#ed1c24] shadow-md block bg-slate-900"
+              className="group relative h-[260px] sm:h-[420px] rounded-xl overflow-hidden border-2 border-[#ed1c24] shadow-md block bg-slate-900"
             >
               <img
                 src={pillar.image}
@@ -1643,25 +1643,25 @@ export function HomePortal() {
                 decoding="async"
                 className="size-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 via-40% to-transparent p-4 sm:p-5 flex flex-col justify-between text-white">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 via-45% to-transparent p-2.5 sm:p-5 flex flex-col justify-between text-white">
                 <div>
                   <span
                     className={cn(
-                      "inline-flex items-center rounded-md px-2.5 py-1.5 text-[11px] font-bold leading-none tracking-wide text-white shadow-sm",
+                      "inline-flex items-center rounded-md px-2 py-1 sm:px-2.5 sm:py-1.5 text-[10px] sm:text-[11px] font-bold leading-none tracking-wide text-white shadow-sm",
                       pillar.overlayClass,
                     )}
                   >
                     {pillar.subtitle}
                   </span>
                 </div>
-                <div className="space-y-1.5">
-                  <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold leading-snug drop-shadow">
+                <div className="space-y-1 sm:space-y-1.5">
+                  <h3 className="font-[family-name:var(--font-display)] text-[15px] sm:text-xl md:text-2xl font-bold leading-tight sm:leading-snug drop-shadow">
                     {pillar.title}
                   </h3>
-                  <p className="text-xs text-white/95 leading-relaxed line-clamp-2 drop-shadow-sm">
+                  <p className="text-[11px] sm:text-xs text-white/95 leading-snug sm:leading-relaxed line-clamp-2 drop-shadow-sm">
                     {pillar.description}
                   </p>
-                  <span className="inline-flex items-center gap-1 pt-1 text-sm sm:text-base font-bold text-[#ffcb05] group-hover:translate-x-1 transition-transform">
+                  <span className="inline-flex items-center gap-1 pt-0.5 sm:pt-1 text-xs sm:text-base font-bold text-[#ffcb05] group-hover:translate-x-1 transition-transform">
                     {pillar.ctaLabel} &raquo;
                   </span>
                 </div>
