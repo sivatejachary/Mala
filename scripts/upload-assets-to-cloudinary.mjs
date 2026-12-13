@@ -1,0 +1,109 @@
+import fs from "node:fs";
+import path from "node:path";
+import { v2 as cloudinary } from "cloudinary";
+
+const PUBLIC_ASSETS_DIR = path.resolve(
+  process.cwd(),
+  "public",
+  "sites",
+  "malamahanadu",
+);
+
+const ALLOWED_EXTS = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".gif",
+  ".mp4",
+  ".webm",
+]);
+
+function readConfig() {
+  const rawUrl = process.env.CLOUDINARY_URL?.trim();
+  if (rawUrl && rawUrl.startsWith("cloudinary://")) {
+    const parsed = new URL(rawUrl);
+    return {
+      cloud_name: parsed.hostname.trim(),
+      api_key: decodeURIComponent(parsed.username).trim(),
+      api_secret: decodeURIComponent(parsed.password).trim(),
+      secure: true,
+    };
+  }
+
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
+  const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
+  if (!cloudName || !apiKey || !apiSecret) {
+    throw new Error(
+      "Missing CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, or CLOUDINARY_API_SECRET environment variables.",
+    );
+  }
+  return {
+    cloud_name: cloudName,
+    api_key: apiKey,
+    api_secret: apiSecret,
+    secure: true,
+  };
+}
+
+function walkFiles(dir) {
+  const results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFiles(fullPath));
+    } else if (ALLOWED_EXTS.has(path.extname(entry.name).toLowerCase())) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+async function main() {
+  cloudinary.config(readConfig());
+
+  if (!fs.existsSync(PUBLIC_ASSETS_DIR)) {
+    throw new Error(`Directory not found: ${PUBLIC_ASSETS_DIR}`);
+  }
+
+  const files = walkFiles(PUBLIC_ASSETS_DIR);
+  const mapping = {};
+
+  for (const filePath of files) {
+    const relFromPublic =
+      "/" + path.relative(path.resolve(process.cwd(), "public"), filePath).replaceAll("\\", "/");
+    const relAsset = path.relative(PUBLIC_ASSETS_DIR, filePath).replaceAll("\\", "/");
+    const ext = path.extname(filePath).toLowerCase();
+    const isVideo = ext === ".mp4" || ext === ".webm";
+    const publicId = relAsset.slice(0, -ext.length);
+
+    const uploaded = await cloudinary.uploader.upload(filePath, {
+      folder: "malamahanadu/site-assets",
+      public_id: publicId,
+      resource_type: isVideo ? "video" : "image",
+      overwrite: true,
+      invalidate: true,
+    });
+
+    const optimizedUrl = cloudinary.url(uploaded.public_id, {
+      secure: true,
+      resource_type: isVideo ? "video" : "image",
+      type: "upload",
+      version: String(uploaded.version),
+      ...(uploaded.format ? { format: uploaded.format } : {}),
+      fetch_format: "auto",
+      quality: "auto",
+    });
+
+    mapping[relFromPublic] = optimizedUrl;
+    console.log(`Uploaded ${relFromPublic} -> ${optimizedUrl}`);
+  }
+
+  console.log(`\nDone. Uploaded ${Object.keys(mapping).length} site assets.`);
+}
+
+main().catch((err) => {
+  console.error("Cloudinary bulk upload failed:", err instanceof Error ? err.message : err);
+  process.exit(1);
+});

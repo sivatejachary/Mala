@@ -182,25 +182,49 @@ export async function POST(request: Request) {
 
     const filename = `mm-${Date.now()}-${crypto.randomBytes(4).toString("hex")}${ext}`;
     const resolvedMime = MIME_BY_EXT[ext] || "application/octet-stream";
-    await saveUploadedFile({
-      filename,
-      mimeType: resolvedMime,
-      sizeBytes: buffer.length,
-      content: buffer,
-    });
+    const { isCloudinaryConfigured, uploadBufferToCloudinary } = await import(
+      "@/lib/server/cloudinary"
+    );
+
+    let publicUrl = `/api/uploads/${filename}`;
+    let storage: "cloudinary" | "postgres" = "postgres";
+    let cloudinaryPublicId: string | undefined;
+
+    if (isCloudinaryConfigured()) {
+      const uploaded = await uploadBufferToCloudinary({
+        buffer,
+        folder: resolvedIsVideo
+          ? "malamahanadu/admin-videos"
+          : "malamahanadu/admin-images",
+        resourceType: resolvedIsVideo ? "video" : "image",
+        tags: ["malamahanadu", "admin-upload"],
+      });
+      publicUrl = uploaded.url;
+      cloudinaryPublicId = uploaded.publicId;
+      storage = "cloudinary";
+    } else {
+      await saveUploadedFile({
+        filename,
+        mimeType: resolvedMime,
+        sizeBytes: buffer.length,
+        content: buffer,
+      });
+    }
 
     await logSecurityEvent({
       eventType: "ADMIN_ACTION",
       severity: "info",
       route: "/api/upload",
       request,
-      detail: `Uploaded ${filename} (${buffer.length} bytes) by ${auth.username}`,
+      detail: `Uploaded ${cloudinaryPublicId || filename} (${buffer.length} bytes via ${storage}) by ${auth.username}`,
     });
 
     return jsonOk(
       {
-        url: `/api/uploads/${filename}`,
+        url: publicUrl,
         filename,
+        publicId: cloudinaryPublicId,
+        storage,
         mediaType: resolvedIsVideo ? "video" : "image",
         size: entry.size,
       },

@@ -19,6 +19,8 @@ export async function GET(request: Request) {
     listRecentSecurityEvents(60),
   ]);
 
+  const { isCloudinaryConfigured } = await import("@/lib/server/cloudinary");
+
   return jsonOk(
     {
       securityPosture: {
@@ -31,6 +33,7 @@ export async function GET(request: Request) {
         mfaConfigured: isAdminMfaConfigured(),
         databaseConnected,
         databaseEngine: "PostgreSQL",
+        cloudinaryConfigured: isCloudinaryConfigured(),
       },
       events,
     },

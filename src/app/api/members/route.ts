@@ -11,12 +11,17 @@ import {
   requireAdmin,
   requireSameOrigin,
 } from "@/lib/server/http";
+import {
+  isCloudinaryConfigured,
+  uploadDataUrlToCloudinary,
+} from "@/lib/server/cloudinary";
 import { consumeRateLimit } from "@/lib/server/rate-limit";
 import {
   createMember,
   findActiveMemberByAadhaar,
   listMembers,
 } from "@/lib/server/repositories";
+import { logSecurityEvent } from "@/lib/server/security-log";
 import { validateMemberPayload } from "@/lib/server/validators";
 
 export const runtime = "nodejs";
@@ -90,6 +95,32 @@ export async function POST(request: Request) {
     );
   }
 
-  const member = await createMember(check.data);
+  let resolvedPhotoUrl = check.data.photoDataUrl;
+  if (
+    resolvedPhotoUrl.startsWith("data:image/") &&
+    isCloudinaryConfigured()
+  ) {
+    try {
+      const uploaded = await uploadDataUrlToCloudinary({
+        dataUrl: resolvedPhotoUrl,
+        folder: "malamahanadu/members",
+        tags: ["malamahanadu", "member-photo"],
+      });
+      resolvedPhotoUrl = uploaded.url;
+    } catch (error) {
+      await logSecurityEvent({
+        eventType: "ADMIN_ACTION",
+        severity: "warn",
+        route: "/api/members",
+        request,
+        detail: `Cloudinary member photo fallback to DB: ${error instanceof Error ? error.message.slice(0, 120) : "upload failed"}`,
+      });
+    }
+  }
+
+  const member = await createMember({
+    ...check.data,
+    photoDataUrl: resolvedPhotoUrl,
+  });
   return jsonOk({ member }, 201, { privateNoStore: true });
 }
