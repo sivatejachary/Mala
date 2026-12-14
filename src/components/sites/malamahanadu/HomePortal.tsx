@@ -425,6 +425,41 @@ export function HomePortal() {
     content.socialChannels.find((s) => s.id === activeSocialTab) ??
     content.socialChannels[0];
 
+  const socialFeedNews = (scopedNews.length > 0 ? scopedNews : content.newsArticles);
+  const socialFeedPhotos = (
+    scopedGallery.filter((g) => g.type === "image").length > 0
+      ? scopedGallery.filter((g) => g.type === "image")
+      : galleryItems.filter((g) => g.type === "image")
+  );
+  const toArticlePost = (n: (typeof socialFeedNews)[number]) => ({
+    id: n.id,
+    kind: "article" as const,
+    badge: n.category,
+    title: n.title,
+    meta: n.date,
+    summary: n.excerpt,
+    image: n.posterImage || n.image,
+  });
+  const toGalleryPost = (g: (typeof socialFeedPhotos)[number], kind: "media" | "video") => ({
+    id: g.id,
+    kind,
+    badge: g.category,
+    title: g.title,
+    meta: g.date,
+    summary: g.description,
+    image: g.thumbnail,
+  });
+  const socialTabPosts =
+    activeSocialTab === "facebook"
+      ? socialFeedNews.slice(0, 2).map(toArticlePost)
+      : activeSocialTab === "twitter"
+        ? (socialFeedNews.length > 2 ? socialFeedNews.slice(1, 3) : socialFeedNews.slice(0, 2)).map(toArticlePost)
+        : activeSocialTab === "instagram"
+          ? socialFeedPhotos.slice(0, 2).map((g) => toGalleryPost(g, "media"))
+          : videoItems.length > 0
+            ? videoItems.slice(0, 2).map((v) => toGalleryPost(v, "video"))
+            : socialFeedNews.slice(0, 2).map(toArticlePost);
+
   const campaignCards = [
     {
       id: "poster-facts",
@@ -2050,84 +2085,98 @@ export function HomePortal() {
               })}
             </div>
 
-            <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3.5">
               <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <Image
-                    src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 120)}
-                    alt={content.brand.shortName}
-                    width={48}
-                    height={48}
-                    loading="lazy"
-                    decoding="async"
-                    className="size-12 rounded-full border border-slate-200 p-1 object-contain"
-                  />
-                  <div>
-                    <p className="text-sm font-bold text-[#0747a6]">
-                      {activeSocial.label} {t.socialPlatformSuffix}
-                    </p>
-                    <p className="text-xs text-slate-500">{activeSocial.handle}</p>
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Image
+                      src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 120)}
+                      alt={content.brand.shortName}
+                      width={44}
+                      height={44}
+                      loading="lazy"
+                      decoding="async"
+                      className="size-10 sm:size-11 rounded-full border border-slate-200 p-0.5 object-contain shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#0747a6] truncate">
+                        {activeSocial.label} {t.socialPlatformSuffix}
+                      </p>
+                      <p className="text-xs text-slate-500 truncate">{activeSocial.handle}</p>
+                    </div>
                   </div>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  {activeSocial.summary}
-                </p>
-                <a
-                  href={activeSocial.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group block relative rounded-lg overflow-hidden border border-slate-200 h-36"
-                >
-                  <Image
-                    src={optimizeCloudinaryImageUrl(
-                      activeSocial.previewImage || SITE_ASSETS.gathering1,
-                      560,
-                    )}
-                    alt={`${activeSocial.label} — ${activeSocial.handle}`}
-                    width={560}
-                    height={288}
-                    loading="lazy"
-                    decoding="async"
-                    className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded bg-black/75 px-2.5 py-1 text-[10px] font-bold text-white">
-                    <span>{activeSocial.handle}</span>
+                  <a
+                    href={activeSocial.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[#0747a6]/30 bg-[#e5f0ff] px-2.5 py-1 text-[11px] font-bold text-[#0747a6] hover:bg-[#0747a6] hover:text-white transition-colors"
+                  >
+                    <span>{locale === "en" ? "Open Link" : "లింక్"}</span>
                     <ExternalLink className="size-3" />
-                  </span>
-                </a>
+                  </a>
+                </div>
+
+                <div className="space-y-2.5">
+                  {socialTabPosts.map((post) => (
+                    <button
+                      key={`${activeSocial.id}-${post.id}`}
+                      type="button"
+                      onClick={() => {
+                        if (post.kind === "article") {
+                          setActiveArticleId(post.id);
+                        } else {
+                          setLightboxItemId(post.id);
+                        }
+                      }}
+                      className="w-full text-left rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-[#e5f0ff]/60 hover:border-[#0747a6]/40 p-2.5 flex items-start gap-2.5 transition-colors cursor-pointer group"
+                    >
+                      <div className="relative w-20 h-14 shrink-0 rounded-md overflow-hidden bg-white border border-slate-200">
+                        <Image
+                          src={optimizeCloudinaryImageUrl(post.image, 200)}
+                          alt={post.title}
+                          width={160}
+                          height={112}
+                          loading="lazy"
+                          decoding="async"
+                          className="size-full object-cover object-top group-hover:scale-105 transition-transform"
+                        />
+                        {post.kind === "video" && (
+                          <span className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                            <Play className="size-4 text-white fill-white" />
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center justify-between gap-2 text-[10px]">
+                          <span className="font-bold text-[#018141] truncate">{post.badge}</span>
+                          <span className="text-slate-400 shrink-0">{post.meta}</span>
+                        </div>
+                        <p className="text-xs font-bold text-[#1a232c] group-hover:text-[#0747a6] line-clamp-1">
+                          {post.title}
+                        </p>
+                        <p className="text-[11px] text-slate-600 line-clamp-2 leading-snug">
+                          {post.summary}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="space-y-2.5">
-                <a
-                  href={activeSocial.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
-                  style={{ backgroundColor: activeSocial.color }}
-                >
+              <a
+                href={activeSocial.href}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
+                style={{ backgroundColor: activeSocial.color }}
+              >
+                <span>
                   {locale === "en"
-                    ? `${t.socialFollowPrefix} ${activeSocial.label}`
-                    : `${activeSocial.label} ${t.socialFollowPrefix}`}
-                  <ArrowRight className="size-3.5" />
-                </a>
-                <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100">
-                  {content.socialChannels.map((ch) => {
-                    const ChIcon = SOCIAL_ICON_MAP[ch.id] ?? FacebookIcon;
-                    return (
-                      <a
-                        key={ch.id}
-                        href={ch.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded border border-slate-200 px-2 py-1 text-[10.5px] font-semibold text-slate-700 hover:border-[#0747a6] hover:text-[#0747a6] truncate transition-colors"
-                      >
-                        <ChIcon className="size-3 shrink-0" />
-                        <span className="truncate">{ch.handle}</span>
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
+                    ? `${t.socialFollowPrefix} ${activeSocial.label} (${activeSocial.handle})`
+                    : `${activeSocial.label} పేజీ లింక్ తెరవండి (${activeSocial.handle})`}
+                </span>
+                <ExternalLink className="size-3.5 shrink-0" />
+              </a>
             </div>
           </div>
 
