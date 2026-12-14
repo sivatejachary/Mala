@@ -151,6 +151,7 @@ export const PRIMARY_NAV: NavMenuItem[] = [
     label: "మీడియా & గ్యాలరీ",
     href: "/gallery",
     children: [
+      { label: "సోషల్ మీడియా అప్‌డేట్లు", href: "/social-media" },
       { label: "ఫోటో & వీడియో గ్యాలరీ", href: "/gallery" },
       { label: "సమాజ వార్తలు", href: "/#news-bulletins" },
       { label: "మాల అవగాహన & విజ్ఞాన కేంద్రం", href: "/knowledge-centre" },

@@ -115,6 +115,7 @@ export const PRIMARY_NAV_EN: NavMenuItem[] = [
     label: "Media",
     href: "/gallery",
     children: [
+      { label: "Social Media Updates", href: "/social-media" },
       { label: "Photo & Video Gallery", href: "/gallery" },
       { label: "Community News", href: "/#news-bulletins" },
       { label: "Mala Awareness & Knowledge Centre", href: "/knowledge-centre" },

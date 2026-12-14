@@ -371,3 +371,74 @@ export interface CmsOverridesState {
   te: CmsLocaleOverrides;
   en: CmsLocaleOverrides;
 }
+
+export type SocialPlatform = "instagram" | "facebook" | "youtube" | "twitter";
+
+export type SocialMediaType =
+  | "image"
+  | "carousel"
+  | "video"
+  | "reel"
+  | "short"
+  | "text";
+
+export type SocialConnectionStatus =
+  | "connected"
+  | "public_rss"
+  | "embed_only"
+  | "needs_credentials"
+  | "rate_limited"
+  | "disabled"
+  | "error";
+
+export interface SocialAccountRecord {
+  platform: SocialPlatform;
+  profileName: string;
+  handle: string;
+  profileUrl: string;
+  channelId: string;
+  enabled: boolean;
+  connectionStatus: SocialConnectionStatus;
+  syncMode: string;
+  lastSyncAt: string;
+  lastSuccessAt: string;
+  lastError: string;
+  postCount: number;
+  updatedAt: string;
+  apiConfigured?: boolean;
+}
+
+export interface SocialPostRecord {
+  id: string;
+  platform: SocialPlatform;
+  externalPostId: string;
+  authorName: string;
+  caption: string;
+  mediaType: SocialMediaType;
+  mediaUrls: string[];
+  thumbnailUrl: string;
+  originalPostUrl: string;
+  embedUrl: string;
+  publishedAt: string;
+  syncedAt: string;
+  isVisible: boolean;
+  isFeatured: boolean;
+  isPinned: boolean;
+  sourceKind: "api_sync" | "manual_url";
+  deletedUpstream: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SocialSyncLogRecord {
+  id: string;
+  platform: string;
+  triggerType: "auto" | "manual" | "cron";
+  status: "success" | "partial" | "skipped" | "error";
+  fetchedCount: number;
+  upsertedCount: number;
+  removedCount: number;
+  errorMessage: string;
+  durationMs: number;
+  createdAt: string;
+}

@@ -38,6 +38,7 @@ import {
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { GovernmentSchemesBoard } from "@/components/sites/malamahanadu/GovernmentSchemesBoard";
 import { DigitalMovementSection } from "@/components/sites/malamahanadu/DigitalMovementSection";
+import { SocialMediaUpdatesSection } from "@/components/sites/malamahanadu/SocialMediaUpdatesSection";
 import {
   AdBannerFeedSection,
   GoogleFormsEmbedSection,
@@ -2333,6 +2334,9 @@ export function HomePortal() {
           </div>
         </div>
       </section>
+
+      {/* Dedicated Homepage Social Media Updates Section */}
+      <SocialMediaUpdatesSection locale={locale} />
 
       <AdBannerFeedSection ads={midAds} locale={locale} variant="mid_feed" />
 

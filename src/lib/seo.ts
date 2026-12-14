@@ -218,6 +218,17 @@ export const ROUTE_SEO: Record<string, RouteMetadataInput> = {
       "Tank Bund Ambedkar Statue Rally Photos",
     ],
   },
+  "/social-media": {
+    path: "/social-media",
+    title: "సోషల్ మీడియా అప్‌డేట్లు | Social Media Updates — Instagram, Facebook, YouTube & X",
+    description:
+      "అధికారిక మాల మహానాడు Instagram (@malamahanadu_org), Facebook (malamahanadu.org), YouTube (@Malamahanadu-l5d) మరియు X (@malamahanadu5) ప్రత్యక్ష పోస్టులు, వీడియోలు, రీల్స్ మరియు ప్రకటనలు.",
+    keywords: [
+      "Mala Mahanadu Social Media",
+      "Mala Mahanadu YouTube Instagram Facebook X",
+      "మాల మహానాడు సోషల్ మీడియా",
+    ],
+  },
   "/membership": {
     path: "/membership",
     title: "సభ్యత్వ నమోదు & డిజిటల్ ఐడీ కార్డు | Digital Membership Registration (2026–2028)",
@@ -504,7 +515,8 @@ export function buildStructuredDataJsonLd() {
           { "@type": "SiteNavigationElement", position: 5, name: "Knowledge Centre (విజ్ఞాన కేంద్రం)", url: `${siteUrl}/knowledge-centre` },
           { "@type": "SiteNavigationElement", position: 6, name: "24/7 Public Grievance Cell (ఫిర్యాదులు & సేవలు)", url: `${siteUrl}/complaints` },
           { "@type": "SiteNavigationElement", position: 7, name: "Application Tracker (దరఖాస్తు ట్రాకర్)", url: `${siteUrl}/track` },
-          { "@type": "SiteNavigationElement", position: 8, name: "Photo & Video Gallery (గ్యాలరీ)", url: `${siteUrl}/gallery` },
+          { "@type": "SiteNavigationElement", position: 8, name: "Social Media Updates (సోషల్ మీడియా)", url: `${siteUrl}/social-media` },
+          { "@type": "SiteNavigationElement", position: 9, name: "Photo & Video Gallery (గ్యాలరీ)", url: `${siteUrl}/gallery` },
         ],
       },
       {

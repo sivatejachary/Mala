@@ -46,5 +46,13 @@
       },
       "status": 308
     }
-  ]
+  ],
+  "schedules": {
+    "social-media-sync": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/social-sync/cron",
+      "requestMethod": "POST",
+      "jitter": 15
+    }
+  }
 }

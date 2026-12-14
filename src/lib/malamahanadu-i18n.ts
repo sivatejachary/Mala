@@ -1079,6 +1079,7 @@ export const UI_COPY = {
         donations: "విరాళాలు",
         complaints: "ఫిర్యాదులు",
         gallery: "గ్యాలరీ",
+        socialMedia: "సోషల్ మీడియా",
       },
       loginTitle: "అడ్మిన్ లాగిన్",
       loginSub: "మాల మహానాడు సభ్యత్వ నిర్వహణ విభాగం",
@@ -1153,6 +1154,7 @@ export const UI_COPY = {
             { label: "మాల మహానాడు గురించి & చరిత్ర", href: "/about" },
             { label: "ప్రధాన నాయకులు", href: "/key-persons" },
             { label: "జిల్లా అధ్యక్షుల జాబితా", href: "/district-persons" },
+            { label: "సోషల్ మీడియా అప్‌డేట్లు", href: "/social-media" },
             { label: "ఫోటో & వీడియో గ్యాలరీ", href: "/gallery" },
           ],
         },
@@ -1796,6 +1798,7 @@ export const UI_COPY = {
         donations: "Donations",
         complaints: "Complaints",
         gallery: "Gallery",
+        socialMedia: "Social Media",
       },
       loginTitle: "Admin Login",
       loginSub: "Mala Mahanadu Membership Management",
@@ -1870,6 +1873,7 @@ export const UI_COPY = {
             { label: "About & Historical Background", href: "/about" },
             { label: "Key Persons", href: "/key-persons" },
             { label: "District Presidents Directory", href: "/district-persons" },
+            { label: "Social Media Updates", href: "/social-media" },
             { label: "Photo & Video Gallery", href: "/gallery" },
           ],
         },
@@ -1918,6 +1922,11 @@ export function getPageTitle(pathname: string, locale: PortalLocale): string {
   if (pathname.startsWith("/track")) return `${ui.track.bannerTitle} | ${suffix}`;
   if (pathname.startsWith("/key-persons")) return `${ui.keyPersons.bannerTitle} | ${suffix}`;
   if (pathname.startsWith("/district-persons")) return `${ui.districtPersons.bannerTitle} | ${suffix}`;
+  if (pathname.startsWith("/social-media")) {
+    return locale === "en"
+      ? `Social Media Updates | ${suffix}`
+      : `సోషల్ మీడియా అప్‌డేట్లు | ${suffix}`;
+  }
   if (pathname.startsWith("/gallery")) return `${ui.gallery.bannerTitle} | ${suffix}`;
   if (pathname.startsWith("/membership")) return `${ui.membership.bannerTitle} | ${suffix}`;
   if (pathname.startsWith("/donations")) return `${ui.donations.bannerTitle} | ${suffix}`;
@@ -1929,6 +1938,7 @@ export function getPageTitle(pathname: string, locale: PortalLocale): string {
   if (pathname.startsWith("/sitemap")) return `${ui.legal.sitemapTitle} | ${suffix}`;
   if (pathname.startsWith("/admin-login")) return `${ui.admin.loginTitle} | ${suffix}`;
   if (pathname.startsWith("/admin/content")) return `${ui.admin.nav.content} | ${suffix}`;
+  if (pathname.startsWith("/admin/social-media")) return `${ui.admin.nav.socialMedia} | ${suffix}`;
   if (pathname.startsWith("/admin/members")) return `${ui.admin.membersTitle} | ${suffix}`;
   if (pathname.startsWith("/admin/donations")) return `${ui.admin.donationsTitle} | ${suffix}`;
   if (pathname.startsWith("/admin/complaints")) return `${ui.admin.complaintsTitle} | ${suffix}`;

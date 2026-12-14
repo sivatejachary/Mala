@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Share2,
   Users,
   X,
 } from "lucide-react";
@@ -67,6 +68,7 @@ export function AdminShell({
     { label: t.nav.donations, href: "/admin/donations", icon: HeartHandshake },
     { label: t.nav.complaints, href: "/admin/complaints", icon: FileWarning },
     { label: t.nav.gallery, href: "/admin/gallery", icon: Images },
+    { label: t.nav.socialMedia, href: "/admin/social-media", icon: Share2 },
   ];
 
   const handleLogout = async () => {

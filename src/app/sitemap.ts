@@ -50,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ],
     },
     { path: "/district-persons", changeFrequency: "weekly", priority: 0.85 },
+    { path: "/social-media", changeFrequency: "daily", priority: 0.85 },
     {
       path: "/gallery",
       changeFrequency: "weekly",
