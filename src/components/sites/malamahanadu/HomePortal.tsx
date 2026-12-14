@@ -2353,26 +2353,19 @@ export function HomePortal() {
 
       {/* 10. Testimonials + About Mala Mahanadu */}
       <section id="testimonials" className="mx-auto max-w-[1240px] px-4 py-8 space-y-8">
-        <div>
-          <div className="text-center max-w-2xl mx-auto mb-6">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[#0747a6]">
-              {t.testimonialsHeading}
-            </h2>
-            <p className="text-sm text-slate-600 mt-1">
-              {t.testimonialsSubheading}
-            </p>
-          </div>
+        {scopedTestimonials.length > 0 && (
+          <div>
+            <div className="text-center max-w-2xl mx-auto mb-6">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[#0747a6]">
+                {t.testimonialsHeading}
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                {t.testimonialsSubheading}
+              </p>
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {scopedTestimonials.length === 0 ? (
-              <div className="col-span-full rounded-xl border border-dashed border-slate-300 bg-[#fffdf6] p-8 text-center space-y-2">
-                <Quote className="size-6 text-[#0747a6]/60 mx-auto" />
-                <p className="text-sm font-medium text-slate-600">
-                  {t.emptyTestimonials}
-                </p>
-              </div>
-            ) : (
-              scopedTestimonials.map((item) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {scopedTestimonials.map((item) => (
                 <div
                   key={item.id}
                   className="rounded-xl border border-slate-200 bg-[#fffdf6] p-5 shadow-sm flex flex-col justify-between"
@@ -2400,10 +2393,10 @@ export function HomePortal() {
                     </div>
                   </div>
                 </div>
-              ))
-            )}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="rounded-2xl bg-[#1a1f37] text-white p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-6 space-y-3">
