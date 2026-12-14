@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -14,12 +13,12 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "te",
     icons: [
       {
-        src: SITE_ASSETS.favicon,
+        src: "/icon-192.png",
         sizes: "192x192",
         type: "image/png",
       },
       {
-        src: SITE_ASSETS.logo,
+        src: "/icon-512.png",
         sizes: "512x512",
         type: "image/png",
       },

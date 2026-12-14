@@ -15,7 +15,7 @@ const SENSITIVE_PATH_PATTERNS: RegExp[] = [
 ];
 
 const ALLOWLISTED_CRAWLER_RE =
-  /(googlebot|google-inspectiontool|adsbot-google|mediapartners-google|bingbot|duckduckbot|applebot|slurp|yandex|facebookexternalhit|whatsapp|twitterbot|linkedinbot|telegrambot)/i;
+  /(googlebot|google-inspectiontool|google-favicon|adsbot-google|mediapartners-google|bingbot|duckduckbot|applebot|slurp|yandex|facebookexternalhit|whatsapp|twitterbot|linkedinbot|telegrambot)/i;
 
 const AI_CRAWLER_UA_RE =
   /(gptbot|chatgpt-user|ccbot|google-extended|claudebot|anthropic-ai|bytespider|amazonbot|omgilibot|perplexitybot|meta-externalagent|diffbot)/i;
@@ -270,8 +270,13 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  // 3. Cross-site media hotlink protection on public visual & video directories
-  if (HOTLINK_PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+  // 3. Cross-site media hotlink protection on public visual & video directories (keep official logo/favicon accessible)
+  if (
+    !isSearchOrSocialBot &&
+    pathname !== "/sites/malamahanadu/favicon.png" &&
+    pathname !== "/sites/malamahanadu/logo.png" &&
+    HOTLINK_PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+  ) {
     const fetchSite = request.headers.get("sec-fetch-site")?.toLowerCase();
     const fetchMode = request.headers.get("sec-fetch-mode")?.toLowerCase();
     if (
@@ -378,6 +383,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|icon-48\\.png|icon-96\\.png|icon-192\\.png|icon-512\\.png|apple-touch-icon\\.png|manifest\\.webmanifest).*)",
   ],
 };

@@ -383,7 +383,9 @@ export function buildStructuredDataJsonLd() {
         url: siteUrl,
         logo: {
           "@type": "ImageObject",
-          url: toAbsoluteAssetUrl(SITE_ASSETS.logo, siteUrl),
+          url: `${siteUrl}/icon-512.png`,
+          width: 512,
+          height: 512,
         },
         image: toAbsoluteAssetUrl(SITE_ASSETS.heroBanner1, siteUrl),
         description:

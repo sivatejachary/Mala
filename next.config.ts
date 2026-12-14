@@ -62,6 +62,17 @@ const SECURITY_HEADERS = [
   ...NON_CSP_SECURITY_HEADERS,
 ];
 
+const PUBLIC_ICON_HEADERS = [
+  {
+    key: "Cross-Origin-Resource-Policy",
+    value: "cross-origin",
+  },
+  {
+    key: "Cache-Control",
+    value: "public, max-age=86400, stale-while-revalidate=604800",
+  },
+];
+
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
@@ -80,6 +91,42 @@ const nextConfig: NextConfig = {
       {
         source: "/((?!api/uploads/).*)",
         headers: SECURITY_HEADERS,
+      },
+      {
+        source: "/favicon.ico",
+        headers: PUBLIC_ICON_HEADERS,
+      },
+      {
+        source: "/icon-48.png",
+        headers: PUBLIC_ICON_HEADERS,
+      },
+      {
+        source: "/icon-96.png",
+        headers: PUBLIC_ICON_HEADERS,
+      },
+      {
+        source: "/icon-192.png",
+        headers: PUBLIC_ICON_HEADERS,
+      },
+      {
+        source: "/icon-512.png",
+        headers: PUBLIC_ICON_HEADERS,
+      },
+      {
+        source: "/apple-touch-icon.png",
+        headers: PUBLIC_ICON_HEADERS,
+      },
+      {
+        source: "/manifest.webmanifest",
+        headers: PUBLIC_ICON_HEADERS,
+      },
+      {
+        source: "/sites/malamahanadu/favicon.png",
+        headers: PUBLIC_ICON_HEADERS,
+      },
+      {
+        source: "/sites/malamahanadu/logo.png",
+        headers: PUBLIC_ICON_HEADERS,
       },
       {
         source: "/api/uploads/:path*",

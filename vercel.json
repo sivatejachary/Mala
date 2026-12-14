@@ -26,7 +26,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": "(?i)(googlebot|google-inspectiontool|bingbot|adsbot-google|mediapartners-google|duckduckbot|applebot|whatsapp|facebookexternalhit|twitterbot|linkedinbot|telegrambot)"
+          "value": "(?i)(googlebot|google-inspectiontool|google-favicon|bingbot|adsbot-google|mediapartners-google|duckduckbot|applebot|whatsapp|facebookexternalhit|twitterbot|linkedinbot|telegrambot)"
         }
       ],
       "mitigate": {
