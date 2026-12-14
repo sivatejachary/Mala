@@ -211,6 +211,24 @@ function checkEdgeBurstLimit(
 }
 
 export function proxy(request: NextRequest) {
+  const reqHost = (
+    request.headers.get("x-forwarded-host") ||
+    request.headers.get("host") ||
+    request.nextUrl.hostname
+  )
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+
+  // Redirect unauthenticated public mirrors like mala-nu.vercel.app to canonical protected domain
+  if (reqHost === "mala-nu.vercel.app") {
+    const targetUrl = new URL(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      "https://www.malamahanadu.org",
+    );
+    return NextResponse.redirect(targetUrl, 308);
+  }
+
   const pathname = request.nextUrl.pathname;
   const ipHash = hashEdgeIp(extractClientIp(request));
   const userAgent = request.headers.get("user-agent") || "";

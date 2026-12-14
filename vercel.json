@@ -32,6 +32,19 @@
       "mitigate": {
         "action": "deny"
       }
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "mala-nu.vercel.app"
+        }
+      ],
+      "headers": {
+        "Location": "https://www.malamahanadu.org/$1"
+      },
+      "status": 308
     }
   ]
 }

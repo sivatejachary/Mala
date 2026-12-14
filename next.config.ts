@@ -44,6 +44,14 @@ const NON_CSP_SECURITY_HEADERS = [
     key: "X-Permitted-Cross-Domain-Policies",
     value: "none",
   },
+  ...(process.env.VERCEL
+    ? [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=31536000; includeSubDomains",
+        },
+      ]
+    : []),
 ];
 
 const SECURITY_HEADERS = [
