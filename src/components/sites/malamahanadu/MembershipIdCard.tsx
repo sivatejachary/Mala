@@ -102,6 +102,13 @@ export function MembershipIdCard({
         : t.previewIdValue
       : member.memberId;
 
+  const officialPhone =
+    content.contact.phone
+      .replace(/^\+91\s*/, "")
+      .replace(/\s+/g, "")
+      .trim() || "6303977720";
+  const displayMemberPhone = member.phoneNumber?.trim() || "—";
+
   useEffect(() => {
     const encodedId = encodeURIComponent(member.memberId);
     const verifyUrl =
@@ -275,25 +282,30 @@ export function MembershipIdCard({
                 </div>
                 <div className="grid grid-cols-[68px_1fr] sm:grid-cols-[96px_1fr] gap-1 items-start">
                   <span className="font-bold text-[#123a6f]">{t.mobileLabel}</span>
-                  <span className="font-semibold text-slate-800 break-words leading-snug">
-                    {member.phoneNumber}
+                  <span className="font-bold text-slate-900 break-words leading-snug">
+                    {displayMemberPhone}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="relative z-10 px-4 sm:px-6 pb-2.5 flex items-end justify-between">
-              <div className="flex items-center gap-2">
+            <div className="relative z-10 px-4 sm:px-6 pb-2.5 flex items-end justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <Image
                   src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 160)}
                   alt={locale === "en" ? "Mala Mahanadu Emblem" : "మాల మహానాడు ముద్ర"}
                   width={44}
                   height={44}
-                  className="size-9 sm:size-11 object-contain"
+                  className="size-9 sm:size-11 shrink-0 object-contain"
                 />
-                <span className="text-[9px] sm:text-[10px] font-semibold text-slate-600">
-                  {t.regLine}
-                </span>
+                <div className="space-y-0.5 min-w-0">
+                  <span className="block text-[9px] sm:text-[10px] font-semibold text-slate-600">
+                    {t.regLine}
+                  </span>
+                  <span className="block text-[9.5px] sm:text-[11px] font-extrabold text-[#0b4fa2] leading-tight">
+                    {t.officialPhoneLabel} {officialPhone}
+                  </span>
+                </div>
               </div>
 
               <div className="text-center">
@@ -365,10 +377,18 @@ export function MembershipIdCard({
                   </div>
                   <div>
                     <span className="font-bold text-[#123a6f]">
-                      {t.emergencyLabel}{" "}
+                      {t.mobileLabel}{" "}
                     </span>
                     <span className="font-semibold text-slate-900">
-                      {content.contact.phone}
+                      {displayMemberPhone}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#123a6f]">
+                      {t.emergencyLabel}{" "}
+                    </span>
+                    <span className="font-extrabold text-[#0b4fa2]">
+                      {officialPhone}
                     </span>
                   </div>
                 </div>

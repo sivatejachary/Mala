@@ -8,39 +8,9 @@ import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { useGalleryItems, useLocale, useRegion } from "@/lib/malamahanadu-store";
 import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
+import { getVideoEmbedInfo } from "@/lib/video-embed";
 import { filterByRegion, getUiCopy, localizeGalleryItem } from "@/lib/malamahanadu-i18n";
 import { cn } from "@/lib/utils";
-
-function getVideoEmbedInfo(src: string): { isDirectVideo: boolean; embedSrc: string } {
-  const cleaned = src.trim();
-  if (
-    /\.(mp4|webm|ogg)(\?|#|$)/i.test(cleaned) ||
-    cleaned.startsWith("/sites/") ||
-    cleaned.startsWith("/api/uploads/")
-  ) {
-    return { isDirectVideo: true, embedSrc: cleaned };
-  }
-  try {
-    const parsed = new URL(cleaned);
-    if (parsed.hostname.includes("youtube.com") && parsed.searchParams.get("v")) {
-      const vidId = parsed.searchParams.get("v")!;
-      return {
-        isDirectVideo: false,
-        embedSrc: `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1`,
-      };
-    }
-    if (parsed.hostname === "youtu.be" && parsed.pathname.length > 1) {
-      const vidId = parsed.pathname.slice(1).split("/")[0];
-      return {
-        isDirectVideo: false,
-        embedSrc: `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1`,
-      };
-    }
-  } catch {
-    // ignore malformed URL
-  }
-  return { isDirectVideo: false, embedSrc: cleaned };
-}
 
 export default function GalleryPage() {
   const locale = useLocale();

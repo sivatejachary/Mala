@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Download, Eye, Trash2, X } from "lucide-react";
+import { Check, Download, Eye, IdCard, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/sites/malamahanadu/AdminShell";
+import { MembershipIdCard } from "@/components/sites/malamahanadu/MembershipIdCard";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import {
   deleteMemberRecord,
@@ -33,6 +34,7 @@ export default function AdminMembersPage() {
   const [districtFilter, setDistrictFilter] = useState("__ALL__");
   const [mandalFilter, setMandalFilter] = useState("__ALL__");
   const [viewingMember, setViewingMember] = useState<MemberRecord | null>(null);
+  const [showIdCardPreview, setShowIdCardPreview] = useState(false);
   const [actionError, setActionError] = useState("");
 
   useEffect(() => {
@@ -561,10 +563,16 @@ export default function AdminMembersPage() {
                   </div>
                 )}
               </div>
+
+              {showIdCardPreview && (
+                <div className="pt-3 border-t border-slate-200">
+                  <MembershipIdCard member={viewingMember} />
+                </div>
+              )}
             </div>
 
             <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between gap-2">
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => void handleStatus(viewingMember.id, "approved")}
@@ -579,10 +587,29 @@ export default function AdminMembersPage() {
                 >
                   {locale === "en" ? "Reject" : "తిరస్కరించండి"}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setShowIdCardPreview((prev) => !prev)}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#0747a6] bg-white px-3 py-1.5 text-xs font-bold text-[#0747a6] cursor-pointer"
+                >
+                  <IdCard className="size-3.5" />
+                  <span>
+                    {showIdCardPreview
+                      ? locale === "en"
+                        ? "Hide ID Card"
+                        : "ఐడీ కార్డు దాచు"
+                      : locale === "en"
+                        ? "View / Print ID Card"
+                        : "ఐడీ కార్డు చూడు"}
+                  </span>
+                </button>
               </div>
               <button
                 type="button"
-                onClick={() => setViewingMember(null)}
+                onClick={() => {
+                  setViewingMember(null);
+                  setShowIdCardPreview(false);
+                }}
                 className="rounded-md bg-[#0747a6] px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
               >
                 {locale === "en" ? "Close" : "మూసివేయి"}

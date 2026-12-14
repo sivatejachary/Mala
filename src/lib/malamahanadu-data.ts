@@ -86,18 +86,20 @@ export const SOCIAL_CHANNELS = [
   {
     id: "facebook",
     label: "ఫేస్‌బుక్",
-    handle: "@MalaMahanaduOfficial",
-    href: "https://www.facebook.com/",
+    handle: "@malamahanadu.org",
+    href: "https://www.facebook.com/malamahanadu.org",
     color: "#1877F2",
+    previewImage: SITE_ASSETS.bannerCampaign1,
     summary:
       "రోజువారీ సమాజ వార్తలు, అంబేద్కర్ జయంతి ఉత్సవాలు, జిల్లాల సభలు మరియు హైదరాబాద్ కేంద్ర కార్యాలయ ప్రత్యక్ష ప్రకటనలు.",
   },
   {
     id: "twitter",
     label: "ఎక్స్ (X)",
-    handle: "@MalaMahanadu",
-    href: "https://x.com/",
+    handle: "@malamahanadu5",
+    href: "https://x.com/malamahanadu5",
     color: "#111827",
+    previewImage: SITE_ASSETS.heroBannerMahaDharna,
     summary:
       "ఎస్సీ రాజ్యాంగ రక్షణలు, రిజర్వేషన్ల న్యాయం, విద్యార్థి స్కాలర్‌షిప్‌లు మరియు జేఏసీ కార్యక్రమాలపై తక్షణ స్పందనలు.",
   },
@@ -105,19 +107,21 @@ export const SOCIAL_CHANNELS = [
     id: "instagram",
     label: "ఇన్‌స్టాగ్రామ్",
     handle: "@malamahanadu_org",
-    href: "https://www.instagram.com/",
+    href: "https://www.instagram.com/malamahanadu_org/",
     color: "#E4405F",
+    previewImage: SITE_ASSETS.posterMahaDharnaTe,
     summary:
       "తెలంగాణ మరియు ఆంధ్రప్రదేశ్ జిల్లాల సదస్సులు, యువజన నాయకత్వ శిబిరాలు మరియు సేవా కార్యక్రమాల ఫోటో కథనాలు.",
   },
   {
     id: "youtube",
     label: "యూట్యూబ్",
-    handle: "మాల మహానాడు టీవీ",
-    href: "https://www.youtube.com/",
+    handle: "@Malamahanadu-l5d",
+    href: "https://www.youtube.com/@Malamahanadu-l5d",
     color: "#FF0000",
+    previewImage: SITE_ASSETS.chennaiahRanjithRoster,
     summary:
-      "జాతీయ అధ్యక్షులు చెన్నయ్య, డాక్టర్ మంద రంజిత్ కుమార్ ప్రసంగాలు మరియు ప్రజా చైతన్య ప్రసారాలు.",
+      "జాతీయ అధ్యక్షులు జి. చెన్నయ్య, డాక్టర్ మంద రంజిత్ కుమార్ ప్రసంగాలు మరియు ప్రజా చైతన్య వీడియో ప్రసారాలు.",
   },
 ] as const;
 

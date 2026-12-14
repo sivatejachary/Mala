@@ -388,7 +388,7 @@ export default function MembershipPage() {
     bloodGroup: form.bloodGroup || "O+",
     aadhaarNumber: form.aadhaarNumber || "000000000000",
     designation: form.designation || content.designations[0],
-    phoneNumber: form.phoneNumber || "----------",
+    phoneNumber: form.phoneNumber || "98XXXXXXXX",
     emailAddress: form.emailAddress,
     state: form.state || t.stateValue,
     district:

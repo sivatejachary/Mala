@@ -330,23 +330,26 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
           {/* Center-Right Socials & Action Buttons */}
           <div className="flex items-center gap-3 ml-auto">
             <div className="hidden xl:flex items-center gap-2 mr-1">
-              {[
-                { label: "Facebook", href: "https://www.facebook.com/", bg: "bg-[#1877F2]", icon: FacebookIcon },
-                { label: "X", href: "https://x.com/", bg: "bg-[#111827]", icon: XTwitterIcon },
-                { label: "Instagram", href: "https://www.instagram.com/", bg: "bg-[#E4405F]", icon: InstagramIcon },
-                { label: "YouTube", href: "https://www.youtube.com/", bg: "bg-[#FF0000]", icon: YoutubeIcon },
-              ].map((social) => {
-                const Icon = social.icon;
+              {data.socialChannels.map((social) => {
+                const iconMap = {
+                  facebook: { bg: "bg-[#1877F2]", icon: FacebookIcon },
+                  twitter: { bg: "bg-[#111827]", icon: XTwitterIcon },
+                  instagram: { bg: "bg-[#E4405F]", icon: InstagramIcon },
+                  youtube: { bg: "bg-[#FF0000]", icon: YoutubeIcon },
+                } as const;
+                const entry = iconMap[social.id as keyof typeof iconMap] ?? iconMap.facebook;
+                const Icon = entry.icon;
                 return (
                   <a
-                    key={social.label}
+                    key={social.id}
                     href={social.href}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={social.label}
+                    aria-label={`${social.label} (${social.handle})`}
+                    title={`${social.label} — ${social.handle}`}
                     className={cn(
                       "size-8 rounded-full text-white inline-flex items-center justify-center shadow-xs hover:scale-110 transition-transform",
-                      social.bg,
+                      entry.bg,
                     )}
                   >
                     <Icon className="size-4" />
@@ -774,20 +777,22 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               <span className="text-[#ffcb05]">{t.footerBannerBrand}</span>
             </p>
             <div className="flex items-center gap-2.5">
-              {[
-                { label: "Facebook", href: "https://www.facebook.com/", icon: FacebookIcon },
-                { label: "X", href: "https://x.com/", icon: XTwitterIcon },
-                { label: "Instagram", href: "https://www.instagram.com/", icon: InstagramIcon },
-                { label: "YouTube", href: "https://www.youtube.com/", icon: YoutubeIcon },
-              ].map((s) => {
-                const Icon = s.icon;
+              {data.socialChannels.map((s) => {
+                const footerIconMap = {
+                  facebook: FacebookIcon,
+                  twitter: XTwitterIcon,
+                  instagram: InstagramIcon,
+                  youtube: YoutubeIcon,
+                } as const;
+                const Icon = footerIconMap[s.id as keyof typeof footerIconMap] ?? FacebookIcon;
                 return (
                   <a
-                    key={s.label}
+                    key={s.id}
                     href={s.href}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={s.label}
+                    aria-label={`${s.label} (${s.handle})`}
+                    title={`${s.label} — ${s.handle}`}
                     className="size-8 rounded-full border border-white/80 text-white inline-flex items-center justify-center hover:bg-white hover:text-[#018141] transition-colors"
                   >
                     <Icon className="size-4" />

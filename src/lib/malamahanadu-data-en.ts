@@ -50,18 +50,20 @@ export const SOCIAL_CHANNELS_EN = [
   {
     id: "facebook",
     label: "Facebook",
-    handle: "@MalaMahanaduOfficial",
-    href: "https://www.facebook.com/",
+    handle: "@malamahanadu.org",
+    href: "https://www.facebook.com/malamahanadu.org",
     color: "#1877F2",
+    previewImage: SITE_ASSETS.bannerCampaign1,
     summary:
       "Daily community bulletins, Dr. Ambedkar Jayanti observances, district rallies, and Hyderabad headquarters updates.",
   },
   {
     id: "twitter",
     label: "X (Twitter)",
-    handle: "@MalaMahanadu",
-    href: "https://x.com/",
+    handle: "@malamahanadu5",
+    href: "https://x.com/malamahanadu5",
     color: "#111827",
+    previewImage: SITE_ASSETS.heroBannerMahaDharna,
     summary:
       "Immediate responses on SC constitutional safeguards, reservation justice, student scholarships, and JAC programs.",
   },
@@ -69,19 +71,21 @@ export const SOCIAL_CHANNELS_EN = [
     id: "instagram",
     label: "Instagram",
     handle: "@malamahanadu_org",
-    href: "https://www.instagram.com/",
+    href: "https://www.instagram.com/malamahanadu_org/",
     color: "#E4405F",
+    previewImage: SITE_ASSETS.posterMahaDharnaEn,
     summary:
       "Visual dispatches from Telangana & Andhra Pradesh district meetings, youth leadership camps, and welfare drives.",
   },
   {
     id: "youtube",
     label: "YouTube",
-    handle: "Mala Mahanadu TV",
-    href: "https://www.youtube.com/",
+    handle: "@Malamahanadu-l5d",
+    href: "https://www.youtube.com/@Malamahanadu-l5d",
     color: "#FF0000",
+    previewImage: SITE_ASSETS.chennaiahRanjithRoster,
     summary:
-      "Addresses by National President Chennaiah, Dr. Manda Ranjith Kumar, and public awareness broadcasts.",
+      "Addresses by National President G. Chennaiah, Dr. Manda Ranjith Kumar, and official Mala Mahanadu video broadcasts.",
   },
 ] as const;
 

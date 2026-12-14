@@ -15,6 +15,7 @@ import {
   Clock,
   Copy,
   Download,
+  ExternalLink,
   FileText,
   Images,
   Layers,
@@ -42,6 +43,7 @@ import {
   GoogleFormsEmbedSection,
 } from "@/components/sites/malamahanadu/HomeAdsAndForms";
 import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
+import { getVideoEmbedInfo } from "@/lib/video-embed";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import {
   getMembershipDraft,
@@ -72,37 +74,6 @@ import type {
   PortalRegion,
 } from "@/types/malamahanadu";
 import { cn } from "@/lib/utils";
-
-function getVideoEmbedInfo(src: string): { isDirectVideo: boolean; embedSrc: string } {
-  const cleaned = src.trim();
-  if (
-    /\.(mp4|webm|ogg)(\?|#|$)/i.test(cleaned) ||
-    cleaned.startsWith("/sites/") ||
-    cleaned.startsWith("/api/uploads/")
-  ) {
-    return { isDirectVideo: true, embedSrc: cleaned };
-  }
-  try {
-    const parsed = new URL(cleaned);
-    if (parsed.hostname.includes("youtube.com") && parsed.searchParams.get("v")) {
-      const vidId = parsed.searchParams.get("v")!;
-      return {
-        isDirectVideo: false,
-        embedSrc: `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1`,
-      };
-    }
-    if (parsed.hostname === "youtu.be" && parsed.pathname.length > 1) {
-      const vidId = parsed.pathname.slice(1).split("/")[0];
-      return {
-        isDirectVideo: false,
-        embedSrc: `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1`,
-      };
-    }
-  } catch {
-    // ignore malformed URL
-  }
-  return { isDirectVideo: false, embedSrc: cleaned };
-}
 
 const SOCIAL_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   facebook: FacebookIcon,
@@ -1817,6 +1788,21 @@ export function HomePortal() {
                   </p>
                 </div>
               )}
+
+              <a
+                href="https://www.youtube.com/@Malamahanadu-l5d"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[#FF0000] px-3 py-2 text-xs font-bold text-white hover:opacity-90 transition-opacity"
+              >
+                <YoutubeIcon className="size-4 shrink-0" />
+                <span>
+                  {locale === "en"
+                    ? "Watch on YouTube (@Malamahanadu-l5d)"
+                    : "యూట్యూబ్‌లో చూడండి (@Malamahanadu-l5d)"}
+                </span>
+                <ExternalLink className="size-3.5 shrink-0" />
+              </a>
             </div>
           </div>
         </div>
@@ -2086,31 +2072,62 @@ export function HomePortal() {
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                   {activeSocial.summary}
                 </p>
-                <div className="rounded-lg overflow-hidden border border-slate-200 h-36">
+                <a
+                  href={activeSocial.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group block relative rounded-lg overflow-hidden border border-slate-200 h-36"
+                >
                   <Image
-                    src={optimizeCloudinaryImageUrl(SITE_ASSETS.gathering1, 560)}
-                    alt={activeSocial.label}
+                    src={optimizeCloudinaryImageUrl(
+                      activeSocial.previewImage || SITE_ASSETS.gathering1,
+                      560,
+                    )}
+                    alt={`${activeSocial.label} — ${activeSocial.handle}`}
                     width={560}
                     height={288}
                     loading="lazy"
                     decoding="async"
-                    className="size-full object-cover"
+                    className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                </div>
+                  <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded bg-black/75 px-2.5 py-1 text-[10px] font-bold text-white">
+                    <span>{activeSocial.handle}</span>
+                    <ExternalLink className="size-3" />
+                  </span>
+                </a>
               </div>
 
-              <a
-                href={activeSocial.href}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
-                style={{ backgroundColor: activeSocial.color }}
-              >
-                {locale === "en"
-                  ? `${t.socialFollowPrefix} ${activeSocial.label}`
-                  : `${activeSocial.label} ${t.socialFollowPrefix}`}
-                <ArrowRight className="size-3.5" />
-              </a>
+              <div className="space-y-2.5">
+                <a
+                  href={activeSocial.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: activeSocial.color }}
+                >
+                  {locale === "en"
+                    ? `${t.socialFollowPrefix} ${activeSocial.label}`
+                    : `${activeSocial.label} ${t.socialFollowPrefix}`}
+                  <ArrowRight className="size-3.5" />
+                </a>
+                <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100">
+                  {content.socialChannels.map((ch) => {
+                    const ChIcon = SOCIAL_ICON_MAP[ch.id] ?? FacebookIcon;
+                    return (
+                      <a
+                        key={ch.id}
+                        href={ch.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded border border-slate-200 px-2 py-1 text-[10.5px] font-semibold text-slate-700 hover:border-[#0747a6] hover:text-[#0747a6] truncate transition-colors"
+                      >
+                        <ChIcon className="size-3 shrink-0" />
+                        <span className="truncate">{ch.handle}</span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
 

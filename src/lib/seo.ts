@@ -401,6 +401,12 @@ export function buildStructuredDataJsonLd() {
         ],
         identifier: "Regd. No. 2377/1997",
         url: siteUrl,
+        sameAs: [
+          "https://www.facebook.com/malamahanadu.org",
+          "https://www.instagram.com/malamahanadu_org/",
+          "https://www.youtube.com/@Malamahanadu-l5d",
+          "https://x.com/malamahanadu5",
+        ],
         logo: {
           "@type": "ImageObject",
           url: `${siteUrl}/icon-512.png`,

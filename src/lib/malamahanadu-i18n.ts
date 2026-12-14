@@ -677,6 +677,7 @@ export const UI_COPY = {
       stateLabel: "రాష్ట్రం :",
       idNoLabel: "ఐడీ నం :",
       mobileLabel: "మొబైల్ :",
+      officialPhoneLabel: "అధికారిక మాల మహానాడు :",
       defaultDesignation: "సభ్యుడు",
       defaultState: "తెలంగాణ",
       previewIdValue: "మాల-నమూనా-2026",
@@ -686,7 +687,7 @@ export const UI_COPY = {
       fatherLabel: "తండ్రి / భర్త పేరు :",
       addressLabel: "చిరునామా:",
       bloodLabel: "బ్లడ్ గ్రూప్:",
-      emergencyLabel: "అత్యవసర ఫోన్:",
+      emergencyLabel: "అధికారిక మాల మహానాడు:",
       objectiveHeading: "సంస్థ ఉద్దేశ్యం:",
       disclaimer:
         "ఈ ఐడీ కార్డు మాల మహానాడు ఆస్తి. దొరికితే దయచేసి మాల మహానాడు కార్యాలయానికి తిరిగి ఇవ్వండి.",
@@ -1392,6 +1393,7 @@ export const UI_COPY = {
       stateLabel: "State :",
       idNoLabel: "ID No :",
       mobileLabel: "Mobile :",
+      officialPhoneLabel: "Official Mala Mahanadu :",
       defaultDesignation: "Member",
       defaultState: "Telangana",
       previewIdValue: "MM-TS-STATE-PREVIEW",
@@ -1401,7 +1403,7 @@ export const UI_COPY = {
       fatherLabel: "Father's / Spouse Name :",
       addressLabel: "Address:",
       bloodLabel: "Blood Group:",
-      emergencyLabel: "Emergency Contact:",
+      emergencyLabel: "Official Mala Mahanadu:",
       objectiveHeading: "Organization's Objective:",
       disclaimer:
         "This ID card is the property of Mala Mahanadu. If found, please return to Mala Mahanadu Office.",
