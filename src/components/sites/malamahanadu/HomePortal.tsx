@@ -45,6 +45,7 @@ import {
 import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { getVideoEmbedInfo } from "@/lib/video-embed";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
+import type { LiveSocialPostItem, SocialFeedsResponse } from "@/app/api/social-feeds/route";
 import {
   getMembershipDraft,
   saveMembershipDraft,
@@ -124,6 +125,28 @@ export function HomePortal() {
     started: boolean;
   } | null>(null);
   const [activeSocialTab, setActiveSocialTab] = useState<string>("facebook");
+  const [socialFeeds, setSocialFeeds] = useState<SocialFeedsResponse["channels"] | null>(null);
+  const [socialFeedsLoading, setSocialFeedsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/social-feeds")
+      .then((res) => (res.ok ? (res.json() as Promise<SocialFeedsResponse>) : null))
+      .then((payload) => {
+        if (active && payload?.channels) {
+          setSocialFeeds(payload.channels);
+        }
+      })
+      .catch(() => {
+        // Leave empty when social feed request fails cleanly
+      })
+      .finally(() => {
+        if (active) setSocialFeedsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [trackedRegion, setTrackedRegion] = useState<PortalRegion>(region);
   if (trackedRegion !== region) {
@@ -425,40 +448,9 @@ export function HomePortal() {
     content.socialChannels.find((s) => s.id === activeSocialTab) ??
     content.socialChannels[0];
 
-  const socialFeedNews = (scopedNews.length > 0 ? scopedNews : content.newsArticles);
-  const socialFeedPhotos = (
-    scopedGallery.filter((g) => g.type === "image").length > 0
-      ? scopedGallery.filter((g) => g.type === "image")
-      : galleryItems.filter((g) => g.type === "image")
-  );
-  const toArticlePost = (n: (typeof socialFeedNews)[number]) => ({
-    id: n.id,
-    kind: "article" as const,
-    badge: n.category,
-    title: n.title,
-    meta: n.date,
-    summary: n.excerpt,
-    image: n.posterImage || n.image,
-  });
-  const toGalleryPost = (g: (typeof socialFeedPhotos)[number], kind: "media" | "video") => ({
-    id: g.id,
-    kind,
-    badge: g.category,
-    title: g.title,
-    meta: g.date,
-    summary: g.description,
-    image: g.thumbnail,
-  });
-  const socialTabPosts =
-    activeSocialTab === "facebook"
-      ? socialFeedNews.slice(0, 2).map(toArticlePost)
-      : activeSocialTab === "twitter"
-        ? (socialFeedNews.length > 2 ? socialFeedNews.slice(1, 3) : socialFeedNews.slice(0, 2)).map(toArticlePost)
-        : activeSocialTab === "instagram"
-          ? socialFeedPhotos.slice(0, 2).map((g) => toGalleryPost(g, "media"))
-          : videoItems.length > 0
-            ? videoItems.slice(0, 2).map((v) => toGalleryPost(v, "video"))
-            : socialFeedNews.slice(0, 2).map(toArticlePost);
+  const liveSocialItems: LiveSocialPostItem[] = socialFeeds
+    ? socialFeeds[activeSocial.id as keyof SocialFeedsResponse["channels"]]?.items ?? []
+    : [];
 
   const campaignCards = [
     {
@@ -2117,49 +2109,90 @@ export function HomePortal() {
                 </div>
 
                 <div className="space-y-2.5">
-                  {socialTabPosts.map((post) => (
-                    <button
-                      key={`${activeSocial.id}-${post.id}`}
-                      type="button"
-                      onClick={() => {
-                        if (post.kind === "article") {
-                          setActiveArticleId(post.id);
-                        } else {
-                          setLightboxItemId(post.id);
-                        }
-                      }}
-                      className="w-full text-left rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-[#e5f0ff]/60 hover:border-[#0747a6]/40 p-2.5 flex items-start gap-2.5 transition-colors cursor-pointer group"
-                    >
-                      <div className="relative w-20 h-14 shrink-0 rounded-md overflow-hidden bg-white border border-slate-200">
-                        <Image
-                          src={optimizeCloudinaryImageUrl(post.image, 200)}
-                          alt={post.title}
-                          width={160}
-                          height={112}
-                          loading="lazy"
-                          decoding="async"
-                          className="size-full object-cover object-top group-hover:scale-105 transition-transform"
+                  {socialFeedsLoading ? (
+                    <div className="space-y-2.5">
+                      {[0, 1].map((idx) => (
+                        <div
+                          key={idx}
+                          className="h-20 rounded-lg border border-slate-200 bg-slate-50 animate-pulse"
                         />
-                        {post.kind === "video" && (
-                          <span className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                            <Play className="size-4 text-white fill-white" />
-                          </span>
+                      ))}
+                    </div>
+                  ) : liveSocialItems.length > 0 ? (
+                    liveSocialItems.slice(0, 3).map((post) => (
+                      <a
+                        key={`${activeSocial.id}-${post.id}`}
+                        href={post.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="w-full text-left rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-[#e5f0ff]/60 hover:border-[#0747a6]/40 p-2.5 flex items-start gap-2.5 transition-colors group"
+                      >
+                        {post.thumbnail && (
+                          <div className="relative w-20 h-14 shrink-0 rounded-md overflow-hidden bg-white border border-slate-200">
+                            <Image
+                              src={post.thumbnail}
+                              alt={post.title}
+                              width={160}
+                              height={112}
+                              loading="lazy"
+                              decoding="async"
+                              className="size-full object-cover group-hover:scale-105 transition-transform"
+                            />
+                            {activeSocial.id === "youtube" && (
+                              <span className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                                <Play className="size-4 text-white fill-white" />
+                              </span>
+                            )}
+                          </div>
                         )}
-                      </div>
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex items-center justify-between gap-2 text-[10px]">
-                          <span className="font-bold text-[#018141] truncate">{post.badge}</span>
-                          <span className="text-slate-400 shrink-0">{post.meta}</span>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center justify-between gap-2 text-[10px]">
+                            <span className="font-bold text-[#018141] truncate">
+                              {activeSocial.label}
+                            </span>
+                            {post.publishedAt && (
+                              <span className="text-slate-400 shrink-0">{post.publishedAt}</span>
+                            )}
+                          </div>
+                          <p className="text-xs font-bold text-[#1a232c] group-hover:text-[#0747a6] line-clamp-2 leading-snug">
+                            {post.title}
+                          </p>
                         </div>
-                        <p className="text-xs font-bold text-[#1a232c] group-hover:text-[#0747a6] line-clamp-1">
-                          {post.title}
-                        </p>
-                        <p className="text-[11px] text-slate-600 line-clamp-2 leading-snug">
-                          {post.summary}
-                        </p>
-                      </div>
-                    </button>
-                  ))}
+                        <ExternalLink className="size-3.5 text-slate-400 group-hover:text-[#0747a6] shrink-0 mt-0.5" />
+                      </a>
+                    ))
+                  ) : (
+                    (() => {
+                      const ActivePlatformIcon = SOCIAL_ICON_MAP[activeSocial.id] ?? FacebookIcon;
+                      const isVideoChannel = activeSocial.id === "youtube";
+                      return (
+                        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 px-4 py-8 text-center space-y-2.5">
+                          <div
+                            className="size-11 rounded-full mx-auto text-white inline-flex items-center justify-center shadow-xs"
+                            style={{ backgroundColor: activeSocial.color }}
+                          >
+                            <ActivePlatformIcon className="size-5" />
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-sm font-bold text-[#1a232c]">
+                              {locale === "en"
+                                ? isVideoChannel
+                                  ? "No Videos Yet"
+                                  : "No Posts Yet"
+                                : isVideoChannel
+                                  ? "ప్రస్తుతం వీడియోలు లేవు"
+                                  : "ప్రస్తుతం పోస్టులు లేవు"}
+                            </p>
+                            <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
+                              {locale === "en"
+                                ? `No content has been published on ${activeSocial.handle} yet.`
+                                : `${activeSocial.label} (${activeSocial.handle}) ఖాతాలో ఇంకా కంటెంట్ అప్‌లోడ్ కాలేదు.`}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })()
+                  )}
                 </div>
               </div>
 
