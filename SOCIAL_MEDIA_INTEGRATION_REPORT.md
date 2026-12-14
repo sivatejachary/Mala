@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary & Live Sync Status
 
-All four official Mala Mahanadu social media channels have been integrated with a PostgreSQL-backed synchronization engine, responsive homepage showcase (`#social-media-updates`), dedicated `/social-media` feed page, and protected `/admin/social-media` dashboard — using **zero dummy posts, zero hardcoded sample feeds, and zero paid third-party subscriptions**.
+All four official Mala Mahanadu social media channels have been integrated with a PostgreSQL-backed synchronization engine, the homepage sidebar social showcase (paired directly with `/api/social-feeds` and linking to `/social-media`), the dedicated `/social-media` feed page, and the protected `/admin/social-media` dashboard — using **zero dummy posts, zero hardcoded sample feeds, and zero paid third-party subscriptions**.
 
 | Platform | Official Account | Live Production Status | Post Count | Auto-Sync Mechanism | Individual Post Embed Support |
 | --- | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ All four official Mala Mahanadu social media channels have been integrated with 
 | **Instagram** | `https://www.instagram.com/malamahanadu_org/` (`@malamahanadu_org`) | `needs_credentials` | `0` | Instagram Graph API (`IG_USER_ID` + `IG_ACCESS_TOKEN` / `META_PAGE_ACCESS_TOKEN` required by Meta for automated feed pulls) | Supported via Admin manual post/reel URL (`/p/...`, `/reel/...` embedded cleanly via `/embed`) |
 | **Facebook** | `https://www.facebook.com/malamahanadu.org` (`@malamahanadu.org`) | `needs_credentials` | `0` | Meta Graph API (`META_PAGE_ACCESS_TOKEN` + `META_FB_PAGE_ID` required by Meta for Page feed pulls) | Supported via Admin manual post/video URL (`facebook.com/plugins/post.php` / `video.php`) |
 
-Because all four official accounts currently contain zero published posts (or require Meta Graph API credentials), both `#social-media-updates` and `/social-media` render an honest empty state displaying verified links to all four official profiles rather than fabricated placeholder posts.
+Because all four official accounts currently contain zero published posts (or require Meta Graph API credentials), both the homepage Social Media box and `/social-media` render an honest empty state displaying verified links to all four official profiles rather than fabricated placeholder posts.
 
 ---
 
@@ -39,7 +39,8 @@ Because all four official accounts currently contain zero published posts (or re
 - `vercel.json` — Configured Vercel Schedules (`social-media-sync`, `*/15 * * * *`, `POST /api/social-sync/cron`, `jitter: 15`).
 
 ### 2.3 Frontend UI, Navigation & SEO
-- `src/components/sites/malamahanadu/SocialMediaUpdatesSection.tsx` — Homepage `#social-media-updates` section with `All Updates | Facebook | Instagram | YouTube | X` tabs, responsive 3-column desktop / 2-column tablet / 1-column mobile grid, honest empty state, and `View All Updates` button linking to `/social-media`.
+- `src/components/sites/malamahanadu/HomePortal.tsx` — Kept the existing Section 9 Social Media box (`@malamahanadu.org`, `@malamahanadu5`, `@malamahanadu_org`, `@Malamahanadu-l5d`) powered by `/api/social-feeds` + PostgreSQL 15-min auto-sync and added a compact `View All Social Media Updates` link to `/social-media`, avoiding any duplicate full-width homepage social box.
+- `src/components/sites/malamahanadu/SocialMediaUpdatesSection.tsx` — Reusable grid showcase component with `All Updates | Facebook | Instagram | YouTube | X` tabs (superseded on `/` by the existing Section 9 Social Media box per owner UI preference).
 - `src/components/sites/malamahanadu/SocialPostCard.tsx` — Card component displaying platform logo, profile name, formatted Telugu/English date, `aspect-video` image/carousel/video thumbnail, expandable caption (`Read More` toggle), native Share / clipboard copy action, and `View Original Post` external link.
 - `src/components/sites/malamahanadu/SocialMediaModal.tsx` — Accessible lightbox modal with keyboard Escape/Arrow support, multi-image carousel navigation, and embedded video/post iframe preview.
 - `src/app/social-media/page.tsx` & `src/app/social-media/layout.tsx` — Dedicated bilingual `/social-media` page with official channel counter bar, search box, platform filters, media-type filters, and `Load More Updates` pagination.

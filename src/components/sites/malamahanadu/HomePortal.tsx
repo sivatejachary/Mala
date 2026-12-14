@@ -38,7 +38,6 @@ import {
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
 import { GovernmentSchemesBoard } from "@/components/sites/malamahanadu/GovernmentSchemesBoard";
 import { DigitalMovementSection } from "@/components/sites/malamahanadu/DigitalMovementSection";
-import { SocialMediaUpdatesSection } from "@/components/sites/malamahanadu/SocialMediaUpdatesSection";
 import {
   AdBannerFeedSection,
   GoogleFormsEmbedSection,
@@ -2197,20 +2196,33 @@ export function HomePortal() {
                 </div>
               </div>
 
-              <a
-                href={activeSocial.href}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
-                style={{ backgroundColor: activeSocial.color }}
-              >
-                <span>
-                  {locale === "en"
-                    ? `${t.socialFollowPrefix} ${activeSocial.label} (${activeSocial.handle})`
-                    : `${activeSocial.label} పేజీ లింక్ తెరవండి (${activeSocial.handle})`}
-                </span>
-                <ExternalLink className="size-3.5 shrink-0" />
-              </a>
+              <div className="space-y-2">
+                <a
+                  href={activeSocial.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: activeSocial.color }}
+                >
+                  <span>
+                    {locale === "en"
+                      ? `${t.socialFollowPrefix} ${activeSocial.label} (${activeSocial.handle})`
+                      : `${activeSocial.label} పేజీ లింక్ తెరవండి (${activeSocial.handle})`}
+                  </span>
+                  <ExternalLink className="size-3.5 shrink-0" />
+                </a>
+                <Link
+                  href="/social-media"
+                  className="w-full inline-flex items-center justify-center gap-1.5 text-[11px] font-bold text-[#0747a6] hover:text-[#018141] hover:underline py-0.5"
+                >
+                  <span>
+                    {locale === "en"
+                      ? "View All Social Media Updates"
+                      : "అన్ని సోషల్ మీడియా అప్‌డేట్లు చూడండి"}
+                  </span>
+                  <ArrowRight className="size-3" />
+                </Link>
+              </div>
             </div>
           </div>
 
@@ -2334,9 +2346,6 @@ export function HomePortal() {
           </div>
         </div>
       </section>
-
-      {/* Dedicated Homepage Social Media Updates Section */}
-      <SocialMediaUpdatesSection locale={locale} />
 
       <AdBannerFeedSection ads={midAds} locale={locale} variant="mid_feed" />
 
