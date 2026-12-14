@@ -31,12 +31,20 @@ export async function GET() {
         typeof entry.priority === "number"
           ? `\n    <priority>${entry.priority.toFixed(1)}</priority>`
           : "";
+      const imagesXml = Array.isArray(entry.images)
+        ? entry.images
+            .map(
+              (img) =>
+                `\n    <image:image>\n      <image:loc>${escapeXml(String(img))}</image:loc>\n    </image:image>`,
+            )
+            .join("")
+        : "";
 
-      return `  <url>\n    <loc>${escapeXml(entry.url)}</loc>\n    <lastmod>${escapeXml(lastMod)}</lastmod>${changeFreq}${priority}\n  </url>`;
+      return `  <url>\n    <loc>${escapeXml(entry.url)}</loc>\n    <lastmod>${escapeXml(lastMod)}</lastmod>${changeFreq}${priority}${imagesXml}\n  </url>`;
     })
     .join("\n");
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml}\n</urlset>\n`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urlsXml}\n</urlset>\n`;
 
   return new NextResponse(xml, {
     status: 200,

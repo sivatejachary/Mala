@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import {
   GOVERNMENT_SCHEMES,
   REGIONAL_INITIATIVES,
+  SITE_ASSETS,
 } from "@/lib/malamahanadu-data";
 import { getSiteUrl } from "@/lib/seo";
 import { getCmsOverrides } from "@/lib/server/repositories";
@@ -16,14 +17,50 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     path: string;
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
     priority: number;
+    images?: string[];
   }[] = [
-    { path: "", changeFrequency: "daily", priority: 1.0 },
-    { path: "/about", changeFrequency: "weekly", priority: 0.9 },
+    {
+      path: "",
+      changeFrequency: "daily",
+      priority: 1.0,
+      images: [
+        `${siteUrl}/icon-512.png`,
+        SITE_ASSETS.heroBanner1,
+        SITE_ASSETS.heroBannerMahaDharna,
+        SITE_ASSETS.posterMahaDharnaTe,
+      ],
+    },
+    {
+      path: "/about",
+      changeFrequency: "weekly",
+      priority: 0.9,
+      images: [`${siteUrl}/icon-512.png`, SITE_ASSETS.ambedkar, SITE_ASSETS.gathering1],
+    },
     { path: "/membership", changeFrequency: "weekly", priority: 0.9 },
     { path: "/knowledge-centre", changeFrequency: "weekly", priority: 0.9 },
-    { path: "/key-persons", changeFrequency: "weekly", priority: 0.85 },
+    {
+      path: "/key-persons",
+      changeFrequency: "weekly",
+      priority: 0.85,
+      images: [
+        SITE_ASSETS.chennaiah,
+        SITE_ASSETS.venkateswarlu,
+        SITE_ASSETS.ranjithKumar,
+        SITE_ASSETS.pvRao,
+      ],
+    },
     { path: "/district-persons", changeFrequency: "weekly", priority: 0.85 },
-    { path: "/gallery", changeFrequency: "weekly", priority: 0.85 },
+    {
+      path: "/gallery",
+      changeFrequency: "weekly",
+      priority: 0.85,
+      images: [
+        SITE_ASSETS.posterMahaDharnaTe,
+        SITE_ASSETS.posterMahaDharnaEn,
+        SITE_ASSETS.chennaiahRanjithRoster,
+        SITE_ASSETS.gathering2,
+      ],
+    },
     { path: "/complaints", changeFrequency: "weekly", priority: 0.8 },
     { path: "/track", changeFrequency: "weekly", priority: 0.8 },
     { path: "/donations", changeFrequency: "monthly", priority: 0.75 },
@@ -38,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
+    ...(route.images ? { images: route.images } : {}),
   }));
 
   let initiatives = REGIONAL_INITIATIVES;

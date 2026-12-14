@@ -553,8 +553,8 @@ export function HomePortal() {
     <div className="bg-white overflow-x-clip">
       <h1 className="sr-only">
         {locale === "en"
-          ? "Mala Mahanadu — Official Telangana & Andhra Pradesh Digital Membership, Mala Community Data Platform, 24/7 Public Services & Welfare Portal"
-          : "మాల మహానాడు (Mala Mahanadu) — తెలంగాణ మరియు ఆంధ్రప్రదేశ్ అధికారిక డిజిటల్ సభ్యత్వం, మాల జాతి డేటా ప్లాట్‌ఫామ్, 24/7 ప్రజా సేవలు & ప్రభుత్వ సంక్షేమ వేదిక"}
+          ? "Mala Mahanadu (MalaMahanadu / మాల మహానాడు) — Official Telangana & Andhra Pradesh Portal | Digital Membership & Welfare"
+          : "మాల మహానాడు (Mala Mahanadu / MalaMahanadu) — తెలంగాణ మరియు ఆంధ్రప్రదేశ్ అధికారిక డిజిటల్ సభ్యత్వం, మాల జాతి డేటా ప్లాట్‌ఫామ్ & సంక్షేమ వేదిక"}
       </h1>
       {/* 1. YSRCP Breaking News Ticker */}
       <section aria-label={t.breakingLabel} className="bg-[#f4f6f9] border-b border-slate-200 py-2">

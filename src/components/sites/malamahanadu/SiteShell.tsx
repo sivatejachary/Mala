@@ -304,7 +304,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
             <div className="relative size-14 sm:size-20 shrink-0 rounded-full border-2 border-[#0747a6] bg-white p-1 shadow-sm transition-transform group-hover:scale-105">
               <Image
                 src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 160)}
-                alt={data.brand.name}
+                alt={`${data.brand.name} (Mala Mahanadu / MalaMahanadu Official Emblem)`}
                 width={80}
                 height={80}
                 preload
@@ -805,7 +805,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
               <Link href="/" onClick={handleHomeClick} className="flex items-center gap-3 group">
                 <Image
                   src={optimizeCloudinaryImageUrl(SITE_ASSETS.logo, 120)}
-                  alt={data.brand.name}
+                  alt={`${data.brand.name} (Mala Mahanadu Official Emblem)`}
                   width={48}
                   height={48}
                   loading="lazy"

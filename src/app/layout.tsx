@@ -38,13 +38,13 @@ const googleVerificationToken = getGoogleVerificationToken();
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
-  applicationName: "మాల మహానాడు | Mala Mahanadu",
+  applicationName: "Mala Mahanadu (మాల మహానాడు)",
   title: {
-    default: "మాల మహానాడు — సమాజ సాధికారత | Mala Mahanadu Official",
-    template: "%s | మాల మహానాడు (Mala Mahanadu)",
+    default: "మాల మహానాడు — Mala Mahanadu Official | MalaMahanadu",
+    template: "%s | మాల మహానాడు — Mala Mahanadu (MalaMahanadu)",
   },
   description:
-    "మాల మహానాడు (Regd. No. 2377/1997) — గౌరవంతో ఎదుగుదాం, శక్తితో నడిపిద్దాం. జాతీయ అధ్యక్షులు జి. చెన్నయ్య & రాష్ట్ర ప్రధాన కార్యదర్శి డా. రంజిత్ కుమార్ మంద సారథ్యంలో తెలంగాణ & ఆంధ్రప్రదేశ్ మాల జాతి డేటా, డిజిటల్ ఐడీ సభ్యత్వం, 24/7 ఫిర్యాదుల ట్రాకర్ మరియు ప్రభుత్వ సంక్షేమ వేదిక.",
+    "Official Mala Mahanadu (మాల మహానాడు / MalaMahanadu, Regd. No. 2377/1997) portal for Telangana & Andhra Pradesh — Digital Membership ID, SC welfare schemes, G. Chennaiah & Dr. Ranjith Kumar Manda leadership, and 24/7 Mala community support.",
   keywords: CORE_SEO_KEYWORDS,
   authors: [{ name: "Mala Mahanadu", url: getSiteUrl() }],
   creator: "Mala Mahanadu",
@@ -62,11 +62,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "మాల మహానాడు — Mala Mahanadu Official Portal (Telangana & AP)",
+    title: "మాల మహానాడు — Mala Mahanadu Official | MalaMahanadu (TS & AP)",
     description:
-      "Official community portal of Mala Mahanadu (Regd. No. 2377/1997). Digital Aadhaar Membership ID, 24/7 Grievance & Application Tracking, Awareness & Knowledge Centre, and SC Welfare Schemes.",
+      "Official Mala Mahanadu (మాల మహానాడు / MalaMahanadu, Regd. 2377/1997) portal. Digital Membership ID, 24/7 Grievance & Application Tracking, Knowledge Centre, and SC Welfare Schemes across Telangana & Andhra Pradesh.",
     url: "/",
-    siteName: "మాల మహానాడు | Mala Mahanadu",
+    siteName: "Mala Mahanadu (మాల మహానాడు)",
     locale: "te_IN",
     alternateLocale: ["en_IN"],
     type: "website",
@@ -75,15 +75,15 @@ export const metadata: Metadata = {
         url: SITE_ASSETS.heroBanner1,
         width: 1200,
         height: 630,
-        alt: "మాల మహానాడు — Mala Mahanadu Official Banner",
+        alt: "Mala Mahanadu (మాల మహానాడు / MalaMahanadu) Official Banner",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "మాల మహానాడు — Mala Mahanadu Official Portal",
+    title: "మాల మహానాడు — Mala Mahanadu Official | MalaMahanadu",
     description:
-      "Rising With Dignity, Leading With Strength — Digital Membership, Application Tracker & Community Knowledge Centre across Telangana & Andhra Pradesh.",
+      "Official Mala Mahanadu portal — Digital Membership ID, SC Welfare Schemes, Application Tracker & Community Knowledge Centre across Telangana & Andhra Pradesh.",
     images: [SITE_ASSETS.heroBanner1],
   },
   robots: {
