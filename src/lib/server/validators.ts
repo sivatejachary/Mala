@@ -256,7 +256,9 @@ export function validateDonationPayload(
   const paymentMethod = asTrimmedString(
     raw.paymentMethod,
   ) as DonationRecord["paymentMethod"];
-  const amount = Number(raw.amount);
+  const rawAmount = raw.amount;
+  const amountText = typeof rawAmount === "string" ? rawAmount.trim() : String(rawAmount ?? "");
+  const amount = typeof rawAmount === "number" ? rawAmount : Number(amountText);
   const notes = asTrimmedString(raw.notes);
 
   if (!fullName || fullName.length > 150) {
@@ -271,8 +273,13 @@ export function validateDonationPayload(
   if (!PAYMENT_METHODS.has(paymentMethod)) {
     return { ok: false, error: "Invalid payment method." };
   }
-  if (!Number.isFinite(amount) || amount < 1 || amount > 100_000_000) {
-    return { ok: false, error: "Amount must be between ₹1 and ₹10,00,00,000." };
+  if (
+    !Number.isInteger(amount) ||
+    !/^\d{1,9}$/.test(amountText) ||
+    amount < 1 ||
+    amount > 100_000_000
+  ) {
+    return { ok: false, error: "Amount must be a whole integer between ₹1 and ₹10,00,00,000." };
   }
   if (notes.length > 500) {
     return { ok: false, error: "Notes must be 500 characters or fewer." };
@@ -285,7 +292,7 @@ export function validateDonationPayload(
       emailAddress,
       phoneNumber,
       paymentMethod,
-      amount: Math.round(amount),
+      amount,
       notes,
     },
   };
@@ -329,14 +336,42 @@ export function validateComplaintPayload(
   if (!detailedDescription || detailedDescription.length > 4000) {
     return { ok: false, error: "Detailed description is required (max 4000 characters)." };
   }
-  if (
-    attachmentDataUrl &&
-    (attachmentDataUrl.length > 2_200_000 ||
-      !/^data:(image\/(jpeg|jpg|png|webp|gif)|application\/pdf|text\/plain);base64,[A-Za-z0-9+/=]+$/i.test(
+  if (attachmentDataUrl) {
+    const attMatch =
+      /^data:(image\/(?:jpeg|jpg|png|webp|gif)|application\/pdf|text\/plain);base64,([A-Za-z0-9+/=]+)$/i.exec(
         attachmentDataUrl,
-      ))
-  ) {
-    return { ok: false, error: "Attachment file type or size is invalid (max 1.5 MB)." };
+      );
+    if (!attMatch || attachmentDataUrl.length > 2_200_000) {
+      return { ok: false, error: "Attachment file type or size is invalid (max 1.5 MB)." };
+    }
+    const attMime = attMatch[1].toLowerCase();
+    const attBuf = Buffer.from(attMatch[2], "base64");
+    const validMagic =
+      attBuf.length > 0 &&
+      attBuf.length <= 1_600_000 &&
+      ((attMime === "application/pdf" && attBuf.subarray(0, 5).toString("ascii") === "%PDF-") ||
+        ((attMime === "image/jpeg" || attMime === "image/jpg") &&
+          attBuf.length >= 3 &&
+          attBuf[0] === 0xff &&
+          attBuf[1] === 0xd8 &&
+          attBuf[2] === 0xff) ||
+        (attMime === "image/png" &&
+          attBuf.length >= 4 &&
+          attBuf[0] === 0x89 &&
+          attBuf[1] === 0x50 &&
+          attBuf[2] === 0x4e &&
+          attBuf[3] === 0x47) ||
+        (attMime === "image/gif" &&
+          (attBuf.subarray(0, 6).toString("ascii") === "GIF87a" ||
+            attBuf.subarray(0, 6).toString("ascii") === "GIF89a")) ||
+        (attMime === "image/webp" &&
+          attBuf.length >= 12 &&
+          attBuf.subarray(0, 4).toString("ascii") === "RIFF" &&
+          attBuf.subarray(8, 12).toString("ascii") === "WEBP") ||
+        (attMime === "text/plain" && !attBuf.includes(0x00)));
+    if (!validMagic) {
+      return { ok: false, error: "Attachment binary content does not match declared file type." };
+    }
   }
 
   return {

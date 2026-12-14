@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/(\\.env.*|\\.git(?:/.*)?|wp-admin(?:/.*)?|wp-login\\.php|xmlrpc\\.php|phpmyadmin(?:/.*)?|phpinfo(?:\\.php)?)",
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/.*\\.(sqlite|sqlite3|db|db-wal|db-shm|bak|sql|map|yml|yaml|ini|pem|key|crt|pfx)$",
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i)(sqlmap|nikto|gobuster|ffuf|nuclei|dirbuster|masscan|zgrab|nessus|openvas|acunetix|w3af|havij|scrapy|httrack|webcopier|teleport|sitegrabber|blackwidow|gptbot|chatgpt-user|ccbot|google-extended|claudebot|anthropic-ai|bytespider|amazonbot|omgilibot|perplexitybot|meta-externalagent|diffbot)"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i)(googlebot|google-inspectiontool|bingbot|adsbot-google|mediapartners-google|duckduckbot|applebot|whatsapp|facebookexternalhit|twitterbot|linkedinbot|telegrambot)"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    }
+  ]
+}

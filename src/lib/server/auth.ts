@@ -12,6 +12,24 @@ export interface SessionPayload {
   exp: number;
   jti: string;
   ver: string;
+  kind?: "env" | "db";
+}
+
+function isProductionRuntime(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
+const SCRYPT_HASH_RE = /^scrypt[$:]([0-9a-f]{32})[$:]([0-9a-f]{128})$/i;
+
+function isValidScryptHash(encodedHash: string | undefined): boolean {
+  if (!encodedHash) return false;
+  return SCRYPT_HASH_RE.test(encodedHash.trim());
+}
+
+export function isValidTotpSecret(secretBase32: string | undefined): boolean {
+  if (!secretBase32) return false;
+  const clean = secretBase32.toUpperCase().replace(/[\s=-]+/g, "");
+  return clean.length >= 16 && /^[A-Z2-7]+$/.test(clean) && decodeBase32(clean).length >= 10;
 }
 
 declare global {
@@ -38,13 +56,18 @@ export function safeEqualText(a: string, b: string): boolean {
 
 /**
  * Resolves the HMAC-SHA256 signing key from SESSION_SECRET env var.
- * When absent, generates and persists a 256-bit CSPRNG key in PostgreSQL metadata
- * (zero static secrets hardcoded in source code).
+ * In production, fails closed unless SESSION_SECRET (>= 32 chars) is explicitly configured.
+ * In local dev/test mode, falls back cleanly to a persisted CSPRNG key.
  */
 export async function getSessionSecret(): Promise<string> {
   const envSecret = process.env.SESSION_SECRET?.trim();
-  if (envSecret && envSecret.length >= 16) {
+  const minLen = isProductionRuntime() ? 32 : 16;
+  if (envSecret && envSecret.length >= minLen) {
     return envSecret;
+  }
+
+  if (isProductionRuntime()) {
+    throw new Error("Mandatory SESSION_SECRET (>= 32 chars) is not configured.");
   }
 
   if (globalThis.__mmRuntimeEphemeralSecret) {
@@ -88,23 +111,20 @@ export async function getSessionSecret(): Promise<string> {
   }
 }
 
-/** Hashes a password with Node's OWASP-recommended memory-hard scrypt KDF. */
+/** Hashes a password with Node's OWASP-recommended memory-hard scrypt KDF (dotenv-safe ':' delimiter). */
 export function hashPasswordScrypt(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
   const derived = crypto
     .scryptSync(password, Buffer.from(salt, "hex"), 64, { N: 16384, r: 8, p: 1 })
     .toString("hex");
-  return `scrypt$${salt}$${derived}`;
+  return `scrypt:${salt}:${derived}`;
 }
 
-/** Constant-time verification of password against scrypt$<salt>$<hex> hash. */
+/** Constant-time verification of password against scrypt$<salt>$<hex> or scrypt:<salt>:<hex>. */
 export function verifyPasswordScrypt(password: string, encodedHash: string): boolean {
-  const parts = encodedHash.trim().split("$");
-  if (parts.length !== 3 || parts[0] !== "scrypt") return false;
-  const [, saltHex, hashHex] = parts;
-  if (!/^[0-9a-f]{32}$/i.test(saltHex) || !/^[0-9a-f]{128}$/i.test(hashHex)) {
-    return false;
-  }
+  const match = SCRYPT_HASH_RE.exec(encodedHash.trim());
+  if (!match) return false;
+  const [, saltHex, hashHex] = match;
   try {
     const derived = crypto.scryptSync(password, Buffer.from(saltHex, "hex"), 64, {
       N: 16384,
@@ -133,19 +153,48 @@ export function getActiveSessionVersion(): string {
 
 /** Returns whether admin credentials have been configured in server environment. */
 export function isAdminAuthConfigured(): boolean {
+  if (isProductionRuntime()) {
+    const hash = process.env.ADMIN_PASSWORD_HASH?.trim();
+    const secret = process.env.SESSION_SECRET?.trim() || "";
+    const totp = process.env.ADMIN_TOTP_SECRET?.trim();
+    return isValidScryptHash(hash) && secret.length >= 32 && isValidTotpSecret(totp);
+  }
   return Boolean(
     process.env.ADMIN_PASSWORD_HASH?.trim() || process.env.ADMIN_PASSWORD?.trim(),
   );
 }
 
-/** Returns whether admin TOTP 2FA is active via ADMIN_TOTP_SECRET. */
+/** Returns whether admin TOTP 2FA is active via valid Base32 secret. */
 export function isAdminMfaConfigured(): boolean {
-  return Boolean(process.env.ADMIN_TOTP_SECRET?.trim());
+  return isValidTotpSecret(process.env.ADMIN_TOTP_SECRET?.trim());
 }
 
 /** Returns whether one-time admin MFA recovery code hashes are configured. */
 export function hasAdminRecoveryCodesConfigured(): boolean {
   return parseConfiguredRecoveryHashes().length > 0;
+}
+
+export function getProductionSecurityPostureFlags(): {
+  passwordHashConfigured: boolean;
+  sessionSecretConfigured: boolean;
+  mfaConfigured: boolean;
+  recoveryCodesConfigured: boolean;
+  mandatoryProductionConfigReady: boolean;
+} {
+  const passwordHashConfigured = isValidScryptHash(process.env.ADMIN_PASSWORD_HASH?.trim());
+  const sessionSecretConfigured = Boolean(
+    process.env.SESSION_SECRET?.trim() && process.env.SESSION_SECRET.trim().length >= 32,
+  );
+  const mfaConfigured = isAdminMfaConfigured();
+  const recoveryCodesConfigured = hasAdminRecoveryCodesConfigured();
+  return {
+    passwordHashConfigured,
+    sessionSecretConfigured,
+    mfaConfigured,
+    recoveryCodesConfigured,
+    mandatoryProductionConfigReady:
+      passwordHashConfigured && sessionSecretConfigured && mfaConfigured,
+  };
 }
 
 function normalizeRecoveryCode(raw: string): string {
@@ -229,17 +278,17 @@ function decodeBase32(base32: string): Buffer {
   return Buffer.from(bytes);
 }
 
-/** Verifies an RFC 6238 6-digit TOTP code against a Base32 shared secret (+/- 30s skew). */
-export function verifyTotpCode(secretBase32: string, codeRaw: string): boolean {
+function matchTotpWindowStep(secretBase32: string, codeRaw: string): number | null {
   const code = codeRaw.replace(/\s+/g, "").trim();
-  if (!/^\d{6}$/.test(code)) return false;
+  if (!/^\d{6}$/.test(code)) return null;
   const key = decodeBase32(secretBase32);
-  if (key.length === 0) return false;
+  if (key.length < 10) return null;
 
   const currentCounter = Math.floor(Date.now() / 1000 / 30);
   for (const delta of [-1, 0, 1]) {
+    const step = currentCounter + delta;
     const counterBuf = Buffer.alloc(8);
-    counterBuf.writeBigUInt64BE(BigInt(currentCounter + delta));
+    counterBuf.writeBigUInt64BE(BigInt(step));
     const hmac = crypto.createHmac("sha1", key).update(counterBuf).digest();
     const offset = hmac[hmac.length - 1] & 0x0f;
     const binCode =
@@ -249,10 +298,97 @@ export function verifyTotpCode(secretBase32: string, codeRaw: string): boolean {
       (hmac[offset + 3] & 0xff);
     const otp = String(binCode % 1_000_000).padStart(6, "0");
     if (safeEqualText(otp, code)) {
-      return true;
+      return step;
     }
   }
-  return false;
+  return null;
+}
+
+/** Verifies an RFC 6238 6-digit TOTP code against a Base32 shared secret (+/- 30s skew). */
+export function verifyTotpCode(secretBase32: string, codeRaw: string): boolean {
+  return matchTotpWindowStep(secretBase32, codeRaw) !== null;
+}
+
+/**
+ * Verifies a 6-digit TOTP code and atomically marks its time step and digest consumed
+ * in PostgreSQL under an advisory lock so previously used OTPs cannot be replayed.
+ */
+export async function verifyAndConsumeTotpCode(
+  secretBase32: string,
+  codeRaw: string,
+): Promise<boolean> {
+  const matchedStep = matchTotpWindowStep(secretBase32, codeRaw);
+  if (matchedStep === null) return false;
+
+  const cleanCode = codeRaw.replace(/\s+/g, "").trim();
+  const codeDigest = sha256Hex(`${matchedStep}:${cleanCode}`);
+  const currentCounter = Math.floor(Date.now() / 1000 / 30);
+
+  try {
+    return await withTransaction(async (client) => {
+      await client.query("SELECT pg_advisory_xact_lock(23772003)");
+      const res = await client.query<{ payload_json: string }>(
+        "SELECT payload_json FROM site_content WHERE locale = 'global' AND section = 'used_totp_codes' LIMIT 1",
+      );
+
+      let lastStep = -1;
+      let usedEntries: Array<{ step: number; digest: string }> = [];
+      if (res.rows[0]?.payload_json) {
+        try {
+          const parsed = JSON.parse(res.rows[0].payload_json) as {
+            lastStep?: unknown;
+            tokens?: unknown;
+          };
+          if (typeof parsed.lastStep === "number" && Number.isFinite(parsed.lastStep)) {
+            lastStep = parsed.lastStep;
+          }
+          if (Array.isArray(parsed.tokens)) {
+            usedEntries = parsed.tokens.filter(
+              (t): t is { step: number; digest: string } =>
+                Boolean(
+                  t &&
+                    typeof t === "object" &&
+                    typeof (t as { step?: unknown }).step === "number" &&
+                    typeof (t as { digest?: unknown }).digest === "string",
+                ),
+            );
+          }
+        } catch {
+          lastStep = -1;
+          usedEntries = [];
+        }
+      }
+
+      if (
+        matchedStep <= lastStep ||
+        usedEntries.some(
+          (entry) => entry.step === matchedStep || safeEqualText(entry.digest, codeDigest),
+        )
+      ) {
+        return false;
+      }
+
+      const pruned = usedEntries.filter((entry) => entry.step >= currentCounter - 3);
+      pruned.push({ step: matchedStep, digest: codeDigest });
+
+      await client.query(
+        `INSERT INTO site_content (locale, section, payload_json, updated_at)
+         VALUES ('global', 'used_totp_codes', $1, $2)
+         ON CONFLICT (locale, section)
+         DO UPDATE SET payload_json = EXCLUDED.payload_json, updated_at = EXCLUDED.updated_at`,
+        [
+          JSON.stringify({
+            lastStep: Math.max(lastStep, matchedStep),
+            tokens: pruned.slice(-20),
+          }),
+          new Date().toISOString(),
+        ],
+      );
+      return true;
+    });
+  } catch {
+    return false;
+  }
 }
 
 export interface AdminCredentialCheckResult {
@@ -354,8 +490,17 @@ function checkBaseAdminCredentials(
   password: string,
 ): { configured: boolean; baseValid: boolean } {
   const configuredHash = process.env.ADMIN_PASSWORD_HASH?.trim();
-  const configuredPlain = process.env.ADMIN_PASSWORD?.trim();
-  if (!configuredHash && !configuredPlain) {
+  const configuredPlain = isProductionRuntime()
+    ? undefined
+    : process.env.ADMIN_PASSWORD?.trim();
+
+  if (isProductionRuntime()) {
+    const secret = process.env.SESSION_SECRET?.trim() || "";
+    const totp = process.env.ADMIN_TOTP_SECRET?.trim();
+    if (!isValidScryptHash(configuredHash) || secret.length < 32 || !isValidTotpSecret(totp)) {
+      return { configured: false, baseValid: false };
+    }
+  } else if (!configuredHash && !configuredPlain) {
     return { configured: false, baseValid: false };
   }
 
@@ -363,7 +508,7 @@ function checkBaseAdminCredentials(
   const userMatches = safeEqualText(username.trim().toLowerCase(), expectedUser);
 
   let passwordMatches = false;
-  if (configuredHash) {
+  if (configuredHash && isValidScryptHash(configuredHash)) {
     passwordMatches = verifyPasswordScrypt(password, configuredHash);
   } else if (configuredPlain) {
     if (globalThis.__mmCachedPlaintextRef !== configuredPlain) {
@@ -387,14 +532,17 @@ async function verifyMfaStep(
   otpCode: string,
 ): Promise<AdminCredentialCheckResult> {
   const totpSecret = totpSecretRaw?.trim();
-  if (!totpSecret) {
+  if (!isValidTotpSecret(totpSecret)) {
+    if (isProductionRuntime()) {
+      return { configured: false, valid: false };
+    }
     return { configured: true, valid: true };
   }
   const trimmedOtp = otpCode.trim();
   if (!trimmedOtp) {
     return { configured: true, valid: false, mfaRequired: true };
   }
-  if (verifyTotpCode(totpSecret, trimmedOtp)) {
+  if (await verifyAndConsumeTotpCode(totpSecret!, trimmedOtp)) {
     return { configured: true, valid: true, usedRecoveryCode: false };
   }
   if (await consumeRecoveryCode(trimmedOtp)) {
@@ -403,13 +551,20 @@ async function verifyMfaStep(
   return { configured: true, valid: false, mfaRequired: true };
 }
 
-/** Validates admin username, scrypt-verified password (database first, env fallback), and optional TOTP MFA or single-use recovery code. */
+/** Validates admin username, scrypt-verified password (database first, env fallback), and mandatory production TOTP MFA or single-use recovery code. */
 export async function verifyAdminCredentialsWithRecovery(
   username: string,
   password: string,
   otpCode = "",
 ): Promise<AdminCredentialCheckResult> {
   const cleanUser = username.trim().toLowerCase();
+  if (isProductionRuntime()) {
+    const secret = process.env.SESSION_SECRET?.trim() || "";
+    if (secret.length < 32) {
+      return { configured: false, valid: false };
+    }
+  }
+
   let dbUser: AdminUserRow | null = null;
   let dbReachable = true;
 
@@ -420,20 +575,27 @@ export async function verifyAdminCredentialsWithRecovery(
   }
 
   if (dbUser) {
-    const passwordMatches = verifyPasswordScrypt(password, dbUser.password_hash);
-    if (!dbUser.is_active || dbUser.role !== "admin" || !passwordMatches) {
+    if (!dbUser.is_active || dbUser.role !== "admin") {
       return { configured: true, valid: false };
     }
-    return verifyMfaStep(
-      dbUser.totp_secret?.trim() || process.env.ADMIN_TOTP_SECRET,
-      otpCode,
-    );
+    const resolvedTotp = dbUser.totp_secret?.trim() || process.env.ADMIN_TOTP_SECRET;
+    if (isProductionRuntime() && !isValidTotpSecret(resolvedTotp)) {
+      return { configured: false, valid: false };
+    }
+    const passwordMatches = verifyPasswordScrypt(password, dbUser.password_hash);
+    if (!passwordMatches) {
+      return { configured: true, valid: false };
+    }
+    return verifyMfaStep(resolvedTotp, otpCode);
   }
 
   const base = checkBaseAdminCredentials(username, password);
   if (!base.configured) {
     const hasDbAdmins = dbReachable ? (await countActiveDatabaseAdmins()) > 0 : false;
-    return { configured: hasDbAdmins, valid: false };
+    return {
+      configured: !isProductionRuntime() && hasDbAdmins,
+      valid: false,
+    };
   }
   if (!base.baseValid) {
     return { configured: true, valid: false };
@@ -480,6 +642,7 @@ async function signData(encodedPayload: string): Promise<string> {
 /** Issues an HMAC-SHA256 signed admin session token with unique JTI & password version. */
 export async function createSessionToken(username: string): Promise<string> {
   const cleanUser = username.trim().toLowerCase();
+  const dbUser = await findAdminUserByUsername(cleanUser).catch(() => null);
   const ver = await resolveActiveSessionVersion(cleanUser);
   if (!ver) {
     throw new Error("Cannot issue session token for inactive or unknown admin user.");
@@ -492,6 +655,7 @@ export async function createSessionToken(username: string): Promise<string> {
     exp: nowSec + SESSION_MAX_AGE_SECONDS,
     jti: crypto.randomBytes(16).toString("hex"),
     ver,
+    kind: dbUser ? "db" : "env",
   };
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url",
@@ -609,4 +773,48 @@ export async function getSessionFromRequest(
 
 export function getSessionMaxAgeSeconds(): number {
   return SESSION_MAX_AGE_SECONDS;
+}
+
+/** Signs a poll vote cookie payload with HMAC-SHA256 to prevent cookie tampering. */
+export async function signPollVoteCookie(
+  pollVersion: number | string,
+  optionId: string,
+): Promise<string> {
+  const payload = `${pollVersion}:${optionId}`;
+  const sig = await signData(`poll:${payload}`);
+  return `${payload}.${sig}`;
+}
+
+/** Verifies signed (or legacy) poll vote cookie tokens against the active poll version. */
+export async function verifyPollVoteCookie(
+  rawCookie: string | undefined,
+  pollVersionRaw: number | string | undefined,
+  validOptionIds: Set<string>,
+): Promise<string | null> {
+  if (!rawCookie) return null;
+  const pollVersion = String(pollVersionRaw ?? 1);
+
+  const dotIdx = rawCookie.lastIndexOf(".");
+  if (dotIdx > 0) {
+    const payload = rawCookie.slice(0, dotIdx);
+    const sig = rawCookie.slice(dotIdx + 1);
+    const expectedSig = await signData(`poll:${payload}`);
+    if (!safeEqualText(sig, expectedSig)) {
+      return null;
+    }
+    const colonIdx = payload.indexOf(":");
+    if (colonIdx <= 0) return null;
+    if (payload.slice(0, colonIdx) !== pollVersion) return null;
+    const optionId = payload.slice(colonIdx + 1);
+    return validOptionIds.has(optionId) ? optionId : null;
+  }
+
+  if (rawCookie.includes(":")) {
+    const colonIdx = rawCookie.indexOf(":");
+    if (rawCookie.slice(0, colonIdx) !== pollVersion) return null;
+    const optionId = rawCookie.slice(colonIdx + 1);
+    return validOptionIds.has(optionId) ? optionId : null;
+  }
+
+  return null;
 }

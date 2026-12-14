@@ -27,7 +27,8 @@ function isAllowedCrossSiteAssetReferer(refererRaw: string | null): boolean {
     return (
       host === "malamahanadu.org" ||
       host === "www.malamahanadu.org" ||
-      host.endsWith(".vercel.app") ||
+      host === "mala-nu.vercel.app" ||
+      /^mala-[a-z0-9-]+-shiva-s-projects27\.vercel\.app$/.test(host) ||
       host === "localhost" ||
       host === "127.0.0.1" ||
       host.endsWith("google.com") ||

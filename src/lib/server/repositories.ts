@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import type { PoolClient } from "pg";
 import { revalidateTag, unstable_cache } from "next/cache";
 import {
@@ -265,7 +266,7 @@ export function maskPhone(phone: string): string {
   return `******${phone.slice(-4)}`;
 }
 
-/** Projects only public verification fields so sensitive PII stays protected on public lookups. */
+/** Projects only necessary public verification fields so sensitive PII stays protected on public lookups. */
 export function toPublicVerifiedMember(member: MemberRecord): MemberRecord {
   return {
     id: member.id,
@@ -276,7 +277,7 @@ export function toPublicVerifiedMember(member: MemberRecord): MemberRecord {
     dateOfBirth: "",
     caste: "",
     bloodGroup: member.bloodGroup,
-    aadhaarNumber: maskAadhaar(member.aadhaarNumber),
+    aadhaarNumber: "",
     designation: member.designation,
     phoneNumber: maskPhone(member.phoneNumber),
     emailAddress: "",
@@ -351,7 +352,11 @@ export async function createMember(
       throw new DuplicateAadhaarError();
     }
     const nextSeq = String(seqNum).padStart(4, "0");
-    const suffix = Math.floor(100 + Math.random() * 900);
+    const suffix = crypto.randomInt(100, 1000);
+    const alphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+    const antiEnumCode = Array.from(crypto.randomBytes(4))
+      .map((b) => alphabet[b % alphabet.length])
+      .join("");
     const stateCode =
       input.state === "ఆంధ్రప్రదేశ్" || input.state === "Andhra Pradesh"
         ? "AP"
@@ -360,7 +365,7 @@ export async function createMember(
       ...input,
       photoDataUrl: input.photoDataUrl || "",
       id: `mem-${Date.now()}-${suffix}`,
-      memberId: `MM-${stateCode}-STATE-${nextSeq}`,
+      memberId: `MM-${stateCode}-STATE-${nextSeq}-${antiEnumCode}`,
       status: "pending",
       createdAt: new Date().toISOString(),
     };

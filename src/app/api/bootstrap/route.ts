@@ -3,30 +3,13 @@ import {
   isAdminMfaConfigured,
   parseCookies,
   POLL_COOKIE_NAME,
+  verifyPollVoteCookie,
 } from "@/lib/server/auth";
 import { jsonOk } from "@/lib/server/http";
 import { getPublicBootstrapSnapshot } from "@/lib/server/repositories";
-import type { PollConfigState } from "@/types/malamahanadu";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function resolveVotedOptionFromCookie(
-  rawCookie: string | undefined,
-  poll: PollConfigState,
-): string | null {
-  if (!rawCookie) return null;
-  const pollVersion = String(poll.version ?? 1);
-  let optionId = rawCookie;
-  if (rawCookie.includes(":")) {
-    const colonIdx = rawCookie.indexOf(":");
-    if (rawCookie.slice(0, colonIdx) !== pollVersion) return null;
-    optionId = rawCookie.slice(colonIdx + 1);
-  } else if (pollVersion !== "1") {
-    return null;
-  }
-  return poll.options.some((o) => o.id === optionId) ? optionId : null;
-}
 
 /**
  * Combined public portal bootstrap endpoint so first-load state (gallery, poll,
@@ -41,9 +24,10 @@ export async function GET(request: Request) {
     getSessionFromRequest(request),
     getPublicBootstrapSnapshot(trackVisit),
   ]);
-  const votedOption = resolveVotedOptionFromCookie(
+  const votedOption = await verifyPollVoteCookie(
     cookies[POLL_COOKIE_NAME],
-    snapshot.poll,
+    snapshot.poll.version ?? 1,
+    new Set(snapshot.poll.options.map((o) => o.id)),
   );
 
   return jsonOk(

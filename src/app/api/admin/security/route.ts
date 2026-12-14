@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import {
   countActiveDatabaseAdmins,
-  hasAdminRecoveryCodesConfigured,
+  getProductionSecurityPostureFlags,
   isAdminAuthConfigured,
-  isAdminMfaConfigured,
 } from "@/lib/server/auth";
 import { checkDatabaseHealth } from "@/lib/server/db";
 import { jsonOk, requireAdmin } from "@/lib/server/http";
@@ -23,20 +22,19 @@ export async function GET(request: Request) {
   ]);
 
   const { isCloudinaryConfigured } = await import("@/lib/server/cloudinary");
+  const flags = getProductionSecurityPostureFlags();
 
   return jsonOk(
     {
       securityPosture: {
         adminCredentialsConfigured: isAdminAuthConfigured() || dbAdminCount > 0,
         databaseAdminUsersCount: dbAdminCount,
-        passwordHashConfigured:
-          Boolean(process.env.ADMIN_PASSWORD_HASH?.trim()) || dbAdminCount > 0,
-        sessionSecretConfigured: Boolean(
-          process.env.SESSION_SECRET?.trim() &&
-            process.env.SESSION_SECRET.trim().length >= 32,
-        ),
-        mfaConfigured: isAdminMfaConfigured(),
-        recoveryCodesConfigured: hasAdminRecoveryCodesConfigured(),
+        passwordHashConfigured: flags.passwordHashConfigured || dbAdminCount > 0,
+        sessionSecretConfigured: flags.sessionSecretConfigured,
+        mfaConfigured: flags.mfaConfigured,
+        recoveryCodesConfigured: flags.recoveryCodesConfigured,
+        mandatoryProductionConfigReady: flags.mandatoryProductionConfigReady,
+        paymentWebhookSecretConfigured: Boolean(process.env.PAYMENT_WEBHOOK_SECRET?.trim()),
         databaseConnected,
         databaseEngine: "PostgreSQL",
         cloudinaryConfigured: isCloudinaryConfigured(),

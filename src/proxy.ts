@@ -9,13 +9,16 @@ const SENSITIVE_PATH_PATTERNS: RegExp[] = [
   /(^|\/)\.(htaccess|htpasswd|ds_store)$/i,
   /^\/(data|docs|scripts|scratch|backups|node_modules|\.vscode|\.vercel)(\/|$)/i,
   /^\/(package\.json|package-lock\.json|tsconfig(\.[^/]+)?\.json|tsconfig\.tsbuildinfo|next\.config\.(ts|js|mjs)|eslint\.config\.(mjs|js|ts)|postcss\.config\.(mjs|js)|\.gitignore|\.env\.example|Dockerfile(\.[^/]+)?|docker-compose\.yml)$/i,
-  /^\/(SECURITY[^/]*\.md|VULNERABILITIES_REPORT\.md|ANTI_CLONING_REPORT\.md|PERFORMANCE_REPORT\.md|API_TEST_RESULTS\.md|PRODUCTION_READINESS\.md|AGENTS\.md|CLAUDE\.md|README\.md|CHANGELOG\.md|CONTRIBUTING\.md)$/i,
+  /^\/(SECURITY[^/]*\.md|FINAL_SECURITY[^/]*\.md|SECRET_ROTATION[^/]*\.md|FIREWALL_CONFIGURATION\.md|AUTHENTICATION_TEST_REPORT\.md|DATA_PRIVACY_REPORT\.md|FINAL_DEPLOYMENT_REPORT\.md|VULNERABILITIES_REPORT\.md|ANTI_CLONING_REPORT\.md|PERFORMANCE_REPORT\.md|API_TEST_RESULTS\.md|PRODUCTION_READINESS\.md|AGENTS\.md|CLAUDE\.md|README\.md|CHANGELOG\.md|CONTRIBUTING\.md)$/i,
   /^\/(wp-admin|wp-login\.php|xmlrpc\.php|wp-content|wp-includes|phpinfo)(\/|$)/i,
   /\.(sqlite|sqlite3|db|db-wal|db-shm|bak|sql|log|map|yml|yaml|ini|pem|key|crt|pfx|sh|ps1)$/i,
 ];
 
 const ALLOWLISTED_CRAWLER_RE =
   /(googlebot|google-inspectiontool|adsbot-google|mediapartners-google|bingbot|duckduckbot|applebot|slurp|yandex|facebookexternalhit|whatsapp|twitterbot|linkedinbot|telegrambot)/i;
+
+const AI_CRAWLER_UA_RE =
+  /(gptbot|chatgpt-user|ccbot|google-extended|claudebot|anthropic-ai|bytespider|amazonbot|omgilibot|perplexitybot|meta-externalagent|diffbot)/i;
 
 const SCANNER_OR_CLONER_UA_RE =
   /(sqlmap|nikto|gobuster|ffuf|nuclei|dirbuster|masscan|zgrab|nessus|openvas|acunetix|w3af|havij|scrapy|httrack|webcopier|teleport|offline explorer|sitegrabber|blackwidow)/i;
@@ -77,7 +80,8 @@ function isAllowedHotlinkReferer(refererRaw: string | null): boolean {
     return (
       host === "malamahanadu.org" ||
       host === "www.malamahanadu.org" ||
-      host.endsWith(".vercel.app") ||
+      host === "mala-nu.vercel.app" ||
+      /^mala-[a-z0-9-]+-shiva-s-projects27\.vercel\.app$/.test(host) ||
       host === "localhost" ||
       host === "127.0.0.1" ||
       host.endsWith("google.com") ||
@@ -95,6 +99,18 @@ function isAllowedHotlinkReferer(refererRaw: string | null): boolean {
   }
 }
 
+function getExpectedEdgeSessionVersion(): string {
+  const envVer = process.env.ADMIN_SESSION_VERSION?.trim() || "1";
+  const credSource =
+    process.env.ADMIN_PASSWORD_HASH?.trim() ||
+    (process.env.NODE_ENV === "production" ? "unconfigured" : process.env.ADMIN_PASSWORD?.trim() || "unconfigured");
+  return crypto
+    .createHash("sha256")
+    .update(`${envVer}:${credSource}`, "utf8")
+    .digest("hex")
+    .slice(0, 16);
+}
+
 function verifyProxyAdminCookie(rawToken: string | undefined): boolean {
   if (!rawToken) return false;
   const parts = rawToken.split(".");
@@ -103,7 +119,8 @@ function verifyProxyAdminCookie(rawToken: string | undefined): boolean {
   if (!encoded || !sig) return false;
 
   const envSecret = process.env.SESSION_SECRET?.trim();
-  if (!envSecret || envSecret.length < 16) {
+  const minLen = process.env.NODE_ENV === "production" ? 32 : 16;
+  if (!envSecret || envSecret.length < minLen) {
     return false;
   }
 
@@ -125,15 +142,27 @@ function verifyProxyAdminCookie(rawToken: string | undefined): boolean {
       role?: string;
       exp?: number;
       jti?: string;
+      ver?: string;
+      kind?: "env" | "db";
     };
     const nowSec = Math.floor(Date.now() / 1000);
-    return (
-      Boolean(decoded.sub) &&
-      decoded.role === "admin" &&
-      Boolean(decoded.jti) &&
-      typeof decoded.exp === "number" &&
-      decoded.exp > nowSec
-    );
+    if (
+      !decoded.sub ||
+      decoded.role !== "admin" ||
+      !decoded.jti ||
+      !decoded.ver ||
+      typeof decoded.exp !== "number" ||
+      decoded.exp <= nowSec
+    ) {
+      return false;
+    }
+    if (decoded.kind !== "db") {
+      const expectedVer = getExpectedEdgeSessionVersion();
+      const verA = crypto.createHash("sha256").update(String(decoded.ver), "utf8").digest();
+      const verB = crypto.createHash("sha256").update(expectedVer, "utf8").digest();
+      return crypto.timingSafeEqual(verA, verB);
+    }
+    return /^[0-9a-f]{16}$/i.test(decoded.ver);
   } catch {
     return false;
   }
@@ -205,8 +234,8 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  // 2. Automated vulnerability scanner & bulk copier detection (preserve search/social crawlers)
-  if (!isSearchOrSocialBot && SCANNER_OR_CLONER_UA_RE.test(userAgent)) {
+  // 2. Automated vulnerability scanner, AI training crawler & bulk copier detection (preserve search/social crawlers)
+  if (!isSearchOrSocialBot && (SCANNER_OR_CLONER_UA_RE.test(userAgent) || AI_CRAWLER_UA_RE.test(userAgent))) {
     emitProxySecurityLog(
       "SCRAPING_BOT_BLOCKED",
       "high",

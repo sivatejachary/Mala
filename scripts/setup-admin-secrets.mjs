@@ -30,12 +30,18 @@ function hashPasswordScrypt(password) {
       p: 1,
     })
     .toString("hex");
-  return `scrypt$${salt}$${derived}`;
+  return `scrypt:${salt}:${derived}`;
 }
 
 const args = process.argv.slice(2);
 const passArg = args.find((a) => a.startsWith("--password="));
-const withMfa = args.includes("--with-mfa");
+const userArg = args.find((a) => a.startsWith("--user="));
+const mfaOnly = args.includes("--mfa-only");
+const withMfa = args.includes("--with-mfa") || mfaOnly;
+const username =
+  (userArg ? userArg.slice("--user=".length).trim() : "") ||
+  process.env.ADMIN_USERNAME ||
+  "admin";
 
 const password =
   (passArg ? passArg.slice("--password=".length) : "") ||
@@ -43,14 +49,16 @@ const password =
   crypto.randomBytes(18).toString("base64url");
 
 const generatedTempPassword = !passArg && !process.env.ADMIN_PASSWORD_INPUT;
-const sessionSecret = crypto.randomBytes(32).toString("hex");
-const passwordHash = hashPasswordScrypt(password);
 
 console.log("# Copy these values into .env.local or Vercel Project Environment Variables:");
-console.log(`ADMIN_USERNAME=${process.env.ADMIN_USERNAME || "admin"}`);
-console.log(`ADMIN_PASSWORD_HASH=${passwordHash}`);
-console.log(`SESSION_SECRET=${sessionSecret}`);
-console.log("ADMIN_SESSION_VERSION=1");
+if (!mfaOnly) {
+  const sessionSecret = crypto.randomBytes(32).toString("hex");
+  const passwordHash = hashPasswordScrypt(password);
+  console.log(`ADMIN_USERNAME=${username}`);
+  console.log(`ADMIN_PASSWORD_HASH=${passwordHash}`);
+  console.log(`SESSION_SECRET=${sessionSecret}`);
+  console.log("ADMIN_SESSION_VERSION=2");
+}
 
 if (withMfa) {
   const totpSecret = encodeBase32(crypto.randomBytes(20));
@@ -65,7 +73,7 @@ if (withMfa) {
   console.log(`ADMIN_TOTP_SECRET=${totpSecret}`);
   console.log(`ADMIN_RECOVERY_CODES_HASHES=${recoveryHashes.join(",")}`);
   console.log(
-    `# Authenticator URI: otpauth://totp/MalaMahanadu:admin?secret=${totpSecret}&issuer=MalaMahanadu`,
+    `# Authenticator URI: otpauth://totp/MalaMahanadu:${encodeURIComponent(username)}?secret=${totpSecret}&issuer=MalaMahanadu`,
   );
   console.log("# One-time MFA Recovery Codes (store securely offline; never commit):");
   recoveryPlain.forEach((code, idx) => {
@@ -73,6 +81,6 @@ if (withMfa) {
   });
 }
 
-if (generatedTempPassword) {
+if (!mfaOnly && generatedTempPassword) {
   console.log(`# Generated one-time initial password (store securely, never commit): ${password}`);
 }

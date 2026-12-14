@@ -73,15 +73,30 @@ export async function POST(request: Request) {
       severity: "critical",
       route: "/api/auth/login",
       request,
-      detail: "Admin login attempted while ADMIN_PASSWORD_HASH / ADMIN_PASSWORD is unset",
+      detail: "Admin login blocked: mandatory production auth/TOTP/session secret config incomplete",
     });
     return jsonError(
-      "Admin authentication is not configured on the server.",
+      "Admin security / MFA configuration is incomplete on the server.",
       503,
     );
   }
 
   if (result.mfaRequired) {
+    const submittedOtp = otpCode.trim().length > 0;
+    if (submittedOtp) {
+      const attemptState = await recordFailedLoginAttempt(request, normalizedUser);
+      await logSecurityEvent({
+        eventType: "AUTH_FAILURE",
+        severity: attemptState.allowed ? "high" : "critical",
+        route: "/api/auth/login",
+        request,
+        detail: `Failed MFA/TOTP verification attempt for '${normalizedUser}'`,
+      });
+      return NextResponseMfaPrompt(
+        "Invalid, expired, or previously used authenticator / recovery code.",
+      );
+    }
+
     await logSecurityEvent({
       eventType: "AUTH_MFA_REQUIRED",
       severity: "warn",
@@ -89,7 +104,7 @@ export async function POST(request: Request) {
       request,
       detail: `MFA challenge triggered for admin '${normalizedUser}'`,
     });
-    return NextResponseMfaPrompt();
+    return NextResponseMfaPrompt("Authenticator 6-digit verification code is required.");
   }
 
   if (!result.valid) {
@@ -144,10 +159,10 @@ export async function POST(request: Request) {
   return response;
 }
 
-function NextResponseMfaPrompt() {
+function NextResponseMfaPrompt(message: string) {
   return NextResponse.json(
     {
-      error: "Authenticator 6-digit verification code is required.",
+      error: message,
       mfaRequired: true,
     },
     { status: 401, headers: { "Cache-Control": "no-store" } },

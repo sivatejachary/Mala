@@ -11,9 +11,9 @@ export async function GET(
 ) {
   const limit = await consumeRateLimit(request, {
     name: "member-verify",
-    maxAttempts: 25,
+    maxAttempts: 12,
     windowMs: 60 * 1000,
-    blockDurationMs: 5 * 60 * 1000,
+    blockDurationMs: 10 * 60 * 1000,
   });
   if (!limit.allowed) {
     return jsonError("Too many verification lookups. Please wait a moment.", 429, {
@@ -34,12 +34,32 @@ export async function GET(
 
   const member = await findMemberByVerifyId(decodedId);
   if (!member) {
-    return jsonOk({ verified: false, member: null }, 404, { privateNoStore: true });
+    return jsonOk(
+      { verified: false, memberStatus: null, verifiedId: null, member: null },
+      404,
+      { privateNoStore: true },
+    );
+  }
+
+  // Strictly suppress ALL personal data (name, father, photo, location, phone) for unapproved IDs.
+  if (member.status !== "approved") {
+    return jsonOk(
+      {
+        verified: false,
+        memberStatus: member.status,
+        verifiedId: member.memberId,
+        member: null,
+      },
+      200,
+      { privateNoStore: true },
+    );
   }
 
   return jsonOk(
     {
-      verified: member.status === "approved",
+      verified: true,
+      memberStatus: member.status,
+      verifiedId: member.memberId,
       member: toPublicVerifiedMember(member),
     },
     200,

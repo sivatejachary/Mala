@@ -1,5 +1,11 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { parseCookies, POLL_COOKIE_NAME } from "@/lib/server/auth";
+import {
+  parseCookies,
+  POLL_COOKIE_NAME,
+  signPollVoteCookie,
+  verifyPollVoteCookie,
+} from "@/lib/server/auth";
 import {
   buildCookieOptions,
   jsonError,
@@ -22,28 +28,18 @@ import type { PollConfigState } from "@/types/malamahanadu";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function resolveVotedOptionFromCookie(
+async function resolveVotedOptionFromCookie(
   rawCookie: string | undefined,
   poll: PollConfigState,
-): string | null {
-  if (!rawCookie) return null;
-  const pollVersion = String(poll.version ?? 1);
-  let optionId = rawCookie;
-  if (rawCookie.includes(":")) {
-    const colonIdx = rawCookie.indexOf(":");
-    const cookieVer = rawCookie.slice(0, colonIdx);
-    if (cookieVer !== pollVersion) return null;
-    optionId = rawCookie.slice(colonIdx + 1);
-  } else if (pollVersion !== "1") {
-    return null;
-  }
-  return poll.options.some((o) => o.id === optionId) ? optionId : null;
+): Promise<string | null> {
+  const validIds = new Set(poll.options.map((o) => o.id));
+  return verifyPollVoteCookie(rawCookie, poll.version ?? 1, validIds);
 }
 
 export async function GET(request: Request) {
   const cookies = parseCookies(request);
   const poll = await getPollState();
-  const votedOption = resolveVotedOptionFromCookie(
+  const votedOption = await resolveVotedOptionFromCookie(
     cookies[POLL_COOKIE_NAME],
     poll,
   );
@@ -62,9 +58,14 @@ export async function POST(request: Request) {
   const csrfErr = await requireSameOrigin(request);
   if (csrfErr) return csrfErr;
 
+  const userAgent = (request.headers.get("user-agent") || "").trim();
+  if (!userAgent) {
+    return jsonError("Invalid request client.", 400);
+  }
+
   const rl = await consumeRateLimit(request, {
     name: "poll-vote",
-    maxAttempts: 15,
+    maxAttempts: 12,
     windowMs: 60_000,
     blockDurationMs: 5 * 60_000,
   });
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
   }
 
   const cookies = parseCookies(request);
-  const existingVote = resolveVotedOptionFromCookie(
+  const existingVote = await resolveVotedOptionFromCookie(
     cookies[POLL_COOKIE_NAME],
     poll,
   );
@@ -93,6 +94,37 @@ export async function POST(request: Request) {
       },
       200,
       { privateNoStore: true },
+    );
+  }
+
+  // Server-side per-client fingerprint + poll version limit to stop cookie-cleared bot vote manipulation
+  const uaFingerprint = crypto
+    .createHash("sha256")
+    .update(userAgent.toLowerCase())
+    .digest("hex")
+    .slice(0, 12);
+  const voteGuard = await consumeRateLimit(
+    request,
+    {
+      name: `poll-cast-v${poll.version ?? 1}`,
+      maxAttempts: 2,
+      windowMs: 24 * 60 * 60_000,
+      blockDurationMs: 24 * 60 * 60_000,
+    },
+    uaFingerprint,
+  );
+  if (!voteGuard.allowed) {
+    await logSecurityEvent({
+      eventType: "RATE_LIMIT_EXCEEDED",
+      severity: "warn",
+      route: "/api/poll",
+      request,
+      detail: `Blocked repeated vote attempt for poll v${poll.version ?? 1}`,
+    });
+    return jsonError(
+      "A vote from this device or network has already been recorded for this poll.",
+      429,
+      { "Retry-After": String(voteGuard.retryAfterSec) },
     );
   }
 
@@ -110,7 +142,7 @@ export async function POST(request: Request) {
   }
 
   const nextState = await getPollState();
-  const cookieVal = `${nextState.version ?? 1}:${chosenId}`;
+  const cookieVal = await signPollVoteCookie(nextState.version ?? 1, chosenId);
   const response = jsonOk(
     {
       ...nextState,

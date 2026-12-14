@@ -21,6 +21,7 @@ import {
   DuplicateAadhaarError,
   findActiveMemberByAadhaar,
   listMembers,
+  maskAadhaar,
 } from "@/lib/server/repositories";
 import { logSecurityEvent } from "@/lib/server/security-log";
 import { validateMemberPayload } from "@/lib/server/validators";
@@ -124,7 +125,16 @@ export async function POST(request: Request) {
       ...check.data,
       photoDataUrl: resolvedPhotoUrl,
     });
-    return jsonOk({ member }, 201, { privateNoStore: true });
+    return jsonOk(
+      {
+        member: {
+          ...member,
+          aadhaarNumber: maskAadhaar(member.aadhaarNumber),
+        },
+      },
+      201,
+      { privateNoStore: true },
+    );
   } catch (err) {
     if (err instanceof DuplicateAadhaarError) {
       return jsonError(err.message, 409);

@@ -7,7 +7,7 @@ import { SiteShell } from "@/components/sites/malamahanadu/SiteShell";
 import { PageBanner } from "@/components/sites/malamahanadu/PageBanner";
 import { MembershipIdCard } from "@/components/sites/malamahanadu/MembershipIdCard";
 import {
-  fetchMemberByVerifyId,
+  fetchMemberVerification,
   useHydrated,
   useLocale,
 } from "@/lib/malamahanadu-store";
@@ -16,7 +16,7 @@ import {
   getUiCopy,
   localizeMemberRecord,
 } from "@/lib/malamahanadu-i18n";
-import type { MemberRecord } from "@/types/malamahanadu";
+import type { MemberRecord, MemberStatus } from "@/types/malamahanadu";
 
 export default function VerifyMemberResultPage({
   params,
@@ -37,13 +37,20 @@ export default function VerifyMemberResultPage({
   const [lookup, setLookup] = useState<{
     resolvedId: string;
     member: MemberRecord | null;
-  }>({ resolvedId: "", member: null });
+    memberStatus: MemberStatus | null;
+    verifiedId: string | null;
+  }>({ resolvedId: "", member: null, memberStatus: null, verifiedId: null });
 
   useEffect(() => {
     let active = true;
-    void fetchMemberByVerifyId(decodedId).then((found) => {
+    void fetchMemberVerification(decodedId).then((found) => {
       if (active) {
-        setLookup({ resolvedId: decodedId, member: found });
+        setLookup({
+          resolvedId: decodedId,
+          member: found.member,
+          memberStatus: found.memberStatus,
+          verifiedId: found.verifiedId,
+        });
       }
     });
     return () => {
@@ -53,6 +60,8 @@ export default function VerifyMemberResultPage({
 
   const loading = !hydrated || lookup.resolvedId !== decodedId;
   const rawMember = lookup.resolvedId === decodedId ? lookup.member : null;
+  const nonApprovedStatus = lookup.resolvedId === decodedId ? lookup.memberStatus : null;
+  const nonApprovedId = lookup.resolvedId === decodedId ? lookup.verifiedId : null;
   const member = rawMember ? localizeMemberRecord(rawMember, locale) : undefined;
 
   const isVerified = Boolean(member && member.status === "approved");
@@ -140,14 +149,14 @@ export default function VerifyMemberResultPage({
               {t.notFoundHeading}
             </h2>
             <p className="text-sm text-slate-700">
-              {member
-                ? member.status === "pending"
+              {nonApprovedStatus && nonApprovedId
+                ? nonApprovedStatus === "pending"
                   ? locale === "en"
-                    ? `ID ${member.memberId} is currently '${formatMemberStatus(member.status, locale)}' — ${t.pendingNote}`
-                    : `ఐడీ ${member.memberId} ప్రస్తుతం '${formatMemberStatus(member.status, locale)}' స్థితిలో ఉంది — ${t.pendingNote}`
+                    ? `ID ${nonApprovedId} is currently '${formatMemberStatus(nonApprovedStatus, locale)}' — ${t.pendingNote}`
+                    : `ఐడీ ${nonApprovedId} ప్రస్తుతం '${formatMemberStatus(nonApprovedStatus, locale)}' స్థితిలో ఉంది — ${t.pendingNote}`
                   : locale === "en"
-                    ? `ID ${member.memberId} is marked as '${formatMemberStatus(member.status, locale)}' and is not active for verification.`
-                    : `ఐడీ ${member.memberId} ప్రస్తుతం '${formatMemberStatus(member.status, locale)}' స్థితిలో ఉన్నందున ధృవీకరణకు చెల్లుబాటు కాదు.`
+                    ? `ID ${nonApprovedId} is marked as '${formatMemberStatus(nonApprovedStatus, locale)}' and is not active for verification.`
+                    : `ఐడీ ${nonApprovedId} ప్రస్తుతం '${formatMemberStatus(nonApprovedStatus, locale)}' స్థితిలో ఉన్నందున ధృవీకరణకు చెల్లుబాటు కాదు.`
                 : t.notFoundEmpty}
             </p>
           </div>

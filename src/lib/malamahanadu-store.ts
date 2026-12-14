@@ -448,20 +448,43 @@ export function getMembers(): MemberRecord[] {
   return getCachedRead<MemberRecord[]>(KEYS.members, SEED_MEMBERS);
 }
 
-export async function fetchMemberByVerifyId(
+export interface MemberVerificationLookup {
+  member: MemberRecord | null;
+  memberStatus: MemberStatus | null;
+  verifiedId: string | null;
+}
+
+export async function fetchMemberVerification(
   queryId: string,
-): Promise<MemberRecord | null> {
+): Promise<MemberVerificationLookup> {
   try {
     const res = await fetch(
       `/api/members/verify/${encodeURIComponent(queryId.trim())}`,
       { credentials: "same-origin" },
     );
-    if (!res.ok) return null;
-    const data = (await res.json()) as { member: MemberRecord | null };
-    return data.member;
+    if (!res.ok) {
+      return { member: null, memberStatus: null, verifiedId: null };
+    }
+    const data = (await res.json()) as {
+      member: MemberRecord | null;
+      memberStatus?: MemberStatus | null;
+      verifiedId?: string | null;
+    };
+    return {
+      member: data.member ?? null,
+      memberStatus: data.memberStatus ?? data.member?.status ?? null,
+      verifiedId: data.verifiedId ?? data.member?.memberId ?? null,
+    };
   } catch {
-    return findMemberByVerifyIdFromList(getMembers(), queryId) ?? null;
+    return { member: null, memberStatus: null, verifiedId: null };
   }
+}
+
+export async function fetchMemberByVerifyId(
+  queryId: string,
+): Promise<MemberRecord | null> {
+  const res = await fetchMemberVerification(queryId);
+  return res.member;
 }
 
 export async function addMemberApplication(
