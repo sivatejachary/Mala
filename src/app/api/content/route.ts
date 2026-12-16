@@ -25,6 +25,7 @@ const ALLOWED_SECTIONS = new Set<CmsSectionKey>([
   "tickerHeadlines",
   "heroSlides",
   "keyLeaders",
+  "importantPersons",
   "districtPresidents",
   "visionMission",
   "digitalMovement",

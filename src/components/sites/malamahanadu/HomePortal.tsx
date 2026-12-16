@@ -104,10 +104,7 @@ export function HomePortal() {
   const pollOptions =
     livePollConfig.options.length > 0 ? livePollConfig.options : storePollOptions;
   const votedOption = usePollVotedOption();
-  const [selectedPollOption, setSelectedPollOption] = useState<string>("");
-  const effectiveSelectedOption = pollOptions.some((o) => o.id === selectedPollOption)
-    ? selectedPollOption
-    : (pollOptions[0]?.id ?? "");
+  const [pollSubmittingId, setPollSubmittingId] = useState<string | null>(null);
 
   const rawGalleryItems = useGalleryItems();
   const galleryItems = rawGalleryItems.map((item) => localizeGalleryItem(item, locale));
@@ -234,12 +231,12 @@ export function HomePortal() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [lightboxItemId, activeArticleId]);
 
-  const handlePollSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (votedOption || !effectiveSelectedOption || !isPollOpen) return;
+  const handlePollOptionSelect = async (optionId: string) => {
+    if (votedOption || pollSubmittingId || !optionId || !isPollOpen) return;
     setPollError("");
+    setPollSubmittingId(optionId);
     try {
-      await voteInPoll(effectiveSelectedOption);
+      await voteInPoll(optionId);
     } catch (err) {
       setPollError(
         err instanceof Error
@@ -248,6 +245,8 @@ export function HomePortal() {
             ? "Could not submit your vote. Please retry."
             : "మీ ఓటును నమోదు చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.",
       );
+    } finally {
+      setPollSubmittingId(null);
     }
   };
 
@@ -554,7 +553,7 @@ export function HomePortal() {
           ? "Mala Mahanadu (MalaMahanadu / మాల మహానాడు) — Official Telangana & Andhra Pradesh Portal | Digital Membership & Welfare"
           : "మాల మహానాడు (Mala Mahanadu / MalaMahanadu) — తెలంగాణ మరియు ఆంధ్రప్రదేశ్ అధికారిక డిజిటల్ సభ్యత్వం, మాల జాతి డేటా ప్లాట్‌ఫామ్ & సంక్షేమ వేదిక"}
       </h1>
-      {/* 1. YSRCP Breaking News Ticker */}
+      {/* 1. Mala Mahanadu Breaking News Ticker */}
       <section aria-label={t.breakingLabel} className="bg-[#f4f6f9] border-b border-slate-200 py-2">
         <div className="mx-auto max-w-[1240px] px-4 flex items-center gap-3">
           <span className="shrink-0 inline-flex items-center rounded bg-[#ed1c24] px-2.5 py-1.5 text-[11px] font-extrabold leading-none tracking-wider text-white">
@@ -1027,7 +1026,7 @@ export function HomePortal() {
             </div>
           </div>
 
-          {/* Center Column: TDP Gold-framed Stacked News Cards */}
+          {/* Center Column: Gold-framed Stacked News Cards */}
           <div className="lg:col-span-4 rounded-xl border border-[#ffcb05] bg-[#ffcb05]/25 shadow-sm overflow-hidden flex flex-col">
             <div className="bg-[#ed1c24] text-white px-4 py-2.5 flex items-center justify-between">
               <h2 className="text-base font-bold tracking-wide">{t.recentHeading}</h2>
@@ -1225,7 +1224,11 @@ export function HomePortal() {
                 </div>
 
                 <Link
-                  href="/key-persons"
+                  href={
+                    activeLeader
+                      ? `/key-persons?leader=${encodeURIComponent(activeLeader.id)}`
+                      : "/key-persons"
+                  }
                   className="inline-flex items-center gap-1.5 rounded-md bg-[#0747a6] hover:bg-[#018141] px-3.5 py-2 text-xs font-bold text-white transition-colors shrink-0 ml-auto"
                 >
                   {t.leadersDetailBtn}
@@ -1483,7 +1486,7 @@ export function HomePortal() {
       {/* 3.8 Mala Community Digital Data & Development Platform Charter */}
       <DigitalMovementSection />
 
-      {/* 4. TDP Row 2: Regional & Welfare 3-Column Sand Surface (#D7D0B6) */}
+      {/* 4. Regional & Welfare 3-Column Sand Surface (#D7D0B6) */}
       <section className="mx-auto max-w-[1240px] px-4 py-4">
         <div className="rounded-xl bg-[#d7d0b6]/65 border border-[#d7d0b6] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-5">
           {regionalColumns.map((col) => (
@@ -1541,7 +1544,7 @@ export function HomePortal() {
         </div>
       </section>
 
-      {/* 5. YSRCP Vision/Mission + Radial-Blue Poll + Broadcast Spotlight */}
+      {/* 5. Vision/Mission + Radial-Blue Poll + Broadcast Spotlight */}
       <section className="mx-auto max-w-[1240px] px-4 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-4 space-y-4">
@@ -1641,13 +1644,15 @@ export function HomePortal() {
                     </p>
                   )}
 
-                  <form onSubmit={handlePollSubmit} className="space-y-3 mt-3">
+                  <div role="radiogroup" aria-label={activePollQuestion} className="space-y-3 mt-3">
                     {pollOptions.map((option) => {
                       const pct =
                         totalVotes > 0
                           ? Math.round((option.votes / totalVotes) * 100)
                           : 0;
                       const isChosen = votedOption === option.id;
+                      const isSubmittingThis = pollSubmittingId === option.id;
+                      const isDisabled = Boolean(votedOption) || Boolean(pollSubmittingId) || !isPollOpen;
                       const localizedLabel =
                         locale === "en"
                           ? (option.labelEn ||
@@ -1669,8 +1674,9 @@ export function HomePortal() {
                         <label
                           key={option.id}
                           className={cn(
-                            "block rounded-lg border p-3 transition-colors cursor-pointer",
-                            isChosen || effectiveSelectedOption === option.id
+                            "block rounded-lg border p-3 transition-colors",
+                            isDisabled ? "cursor-default" : "cursor-pointer",
+                            isChosen || isSubmittingThis
                               ? "border-[#ffcb05] bg-white/15"
                               : "border-white/25 bg-white/5 hover:bg-white/10",
                           )}
@@ -1680,9 +1686,9 @@ export function HomePortal() {
                               type="radio"
                               name="community-poll"
                               value={option.id}
-                              checked={(votedOption ?? effectiveSelectedOption) === option.id}
-                              disabled={Boolean(votedOption) || !isPollOpen}
-                              onChange={() => setSelectedPollOption(option.id)}
+                              checked={isChosen || isSubmittingThis}
+                              disabled={isDisabled}
+                              onChange={() => void handlePollOptionSelect(option.id)}
                               className="mt-0.5 accent-[#ffcb05]"
                             />
                             <span className="flex-1 flex items-center justify-between gap-2">
@@ -1723,25 +1729,28 @@ export function HomePortal() {
                       </p>
                     )}
 
-                    <div className="pt-2 flex items-center justify-between gap-2">
-                      <button
-                        type="submit"
-                        disabled={Boolean(votedOption) || !isPollOpen}
-                        className="rounded-md bg-[#2caaa6] hover:bg-[#238f8b] disabled:bg-white/20 px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
-                      >
-                        {!isPollOpen
-                          ? locale === "en"
-                            ? "Poll Closed"
-                            : "పోలింగ్ ముగిసింది"
-                          : votedOption
-                            ? t.votedBtn
-                            : t.voteSubmitBtn}
-                      </button>
-                      <span className="text-xs text-blue-100">
+                    <div className="pt-2 flex items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#ffcb05]">
+                        {!isPollOpen ? (
+                          <span>{locale === "en" ? "Poll Closed" : "పోలింగ్ ముగిసింది"}</span>
+                        ) : pollSubmittingId ? (
+                          <span>{locale === "en" ? "Recording vote..." : "ఓటు నమోదవుతోంది..."}</span>
+                        ) : votedOption ? (
+                          <>
+                            <CheckCircle2 className="size-3.5 shrink-0 text-[#ffcb05]" />
+                            <span>{t.votedBtn}</span>
+                          </>
+                        ) : (
+                          <span className="text-blue-100 font-normal">
+                            {locale === "en" ? "Click Yes or No to vote instantly" : "ఓటు వేయడానికి Yes లేదా No నొక్కండి"}
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-blue-100 shrink-0">
                         {t.totalResponsesPrefix} {totalVotes} {t.totalResponsesSuffix}
                       </span>
                     </div>
-                  </form>
+                  </div>
                 </>
               )}
             </div>
@@ -1835,7 +1844,7 @@ export function HomePortal() {
         </div>
       </section>
 
-      {/* 6. TDP #1e0881d Archival Monochrome Founder & Inspiration Tribute Banner */}
+      {/* 6. Founder & Constitutional Inspiration Tribute Banner */}
       <section className="mx-auto max-w-[1240px] px-4 py-8">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm space-y-6">
           <div className="max-w-3xl space-y-2">
@@ -1901,7 +1910,7 @@ export function HomePortal() {
         </div>
       </section>
 
-      {/* 7. TDP 4-Column Portrait Showcase (Original Natural Photography + Clean Bottom Scrim) */}
+      {/* 7. 4-Column Community Pillars Showcase (Natural Photography + Clean Bottom Scrim) */}
       <section className="mx-auto max-w-[1240px] px-4 py-6">
         <div className="mb-5">
           <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-[#1a232c]">
@@ -1956,7 +1965,7 @@ export function HomePortal() {
         </div>
       </section>
 
-      {/* 8. YSRCP Horizontal Photo & Video Gallery Carousel */}
+      {/* 8. Horizontal Photo & Video Gallery Carousel */}
       <section className="mx-auto max-w-[1240px] px-4 py-6">
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="bg-gradient-to-r from-[#0747a6] to-[#018141] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
@@ -2048,7 +2057,7 @@ export function HomePortal() {
         </div>
       </section>
 
-      {/* 9. TDP #71fbe328: 33% Social Media Tabs + 67% Quick Membership Gateway */}
+      {/* 9. 33% Social Media Tabs + 67% Quick Membership Gateway */}
       <section className="mx-auto max-w-[1240px] px-4 py-6">
         <div className="rounded-xl bg-[#d7d0b6]/65 border border-[#d7d0b6] border-b-4 border-b-[#ffcb05] p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">

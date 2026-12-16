@@ -343,6 +343,7 @@ export type CmsSectionKey =
   | "tickerHeadlines"
   | "heroSlides"
   | "keyLeaders"
+  | "importantPersons"
   | "districtPresidents"
   | "visionMission"
   | "digitalMovement"
@@ -358,6 +359,7 @@ export type CmsLocaleOverrides = Partial<{
   tickerHeadlines: TickerHeadlineItem[];
   heroSlides: HeroSlideItem[];
   keyLeaders: KeyLeader[];
+  importantPersons: KeyLeader[];
   districtPresidents: DistrictPresident[];
   visionMission: VisionMissionData;
   digitalMovement: DigitalMovementCharter;

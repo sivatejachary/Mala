@@ -185,7 +185,18 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
     ).map((l) => ({
       title: l.name,
       subtitle: l.role,
-      href: "/key-persons",
+      href: `/key-persons?leader=${encodeURIComponent(l.id)}`,
+    }));
+
+    const importantMatches = data.importantPersons.filter(
+      (l) =>
+        l.name.toLowerCase().includes(q) ||
+        l.role.toLowerCase().includes(q) ||
+        l.snippet.toLowerCase().includes(q),
+    ).map((l) => ({
+      title: l.name,
+      subtitle: l.role,
+      href: `/important-persons?leader=${encodeURIComponent(l.id)}`,
     }));
 
     const districtMatches = data.districtPresidents.filter(
@@ -244,6 +255,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
       ...schemeMatches,
       ...knowledgeMatches,
       ...leaderMatches,
+      ...importantMatches,
       ...districtMatches,
       ...articleMatches,
     ].slice(0, 10);
@@ -296,7 +308,7 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
         </div>
       </div>
 
-      {/* 2. TDP + YSRCP Branding Midbar */}
+      {/* 2. Mala Mahanadu Branding Midbar */}
       <header className="no-print bg-gradient-to-r from-[#fffdf6] via-white to-[#eef5ff] border-b border-slate-200">
         <div className="mx-auto max-w-[1240px] px-4 py-3 md:py-4 flex flex-wrap items-center justify-between gap-4">
           {/* Left Emblem + Title */}

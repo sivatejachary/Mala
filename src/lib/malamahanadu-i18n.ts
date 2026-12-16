@@ -28,6 +28,7 @@ import {
   GOOGLE_FORMS,
   HERO_SLIDES,
   HISTORICAL_ACCORDIONS,
+  IMPORTANT_PERSONS,
   INITIAL_GALLERY_ITEMS,
   INITIAL_POLL,
   KEY_ELEMENTS,
@@ -70,6 +71,7 @@ import {
   GOOGLE_FORMS_EN,
   HERO_SLIDES_EN,
   HISTORICAL_ACCORDIONS_EN,
+  IMPORTANT_PERSONS_EN,
   INITIAL_GALLERY_ITEMS_EN,
   INITIAL_POLL_EN,
   KEY_ELEMENTS_EN,
@@ -111,6 +113,7 @@ export function getPortalContent(
           heroSlides: HERO_SLIDES_EN,
           newsArticles: NEWS_ARTICLES_EN,
           keyLeaders: KEY_LEADERS_EN,
+          importantPersons: IMPORTANT_PERSONS_EN,
           districtPresidents: DISTRICT_PRESIDENTS_EN,
           visionMission: VISION_MISSION_EN,
           coreActivities: CORE_ACTIVITIES_EN,
@@ -158,6 +161,7 @@ export function getPortalContent(
           heroSlides: HERO_SLIDES,
           newsArticles: NEWS_ARTICLES,
           keyLeaders: KEY_LEADERS,
+          importantPersons: IMPORTANT_PERSONS,
           districtPresidents: DISTRICT_PRESIDENTS,
           visionMission: VISION_MISSION,
           coreActivities: CORE_ACTIVITIES,
@@ -205,6 +209,7 @@ export function getPortalContent(
     heroSlides: custom.heroSlides ?? base.heroSlides,
     newsArticles: custom.newsArticles ?? base.newsArticles,
     keyLeaders: custom.keyLeaders ?? base.keyLeaders,
+    importantPersons: custom.importantPersons ?? base.importantPersons,
     districtPresidents: custom.districtPresidents ?? base.districtPresidents,
     visionMission: custom.visionMission ?? base.visionMission,
     coreActivities: custom.coreActivities ?? base.coreActivities,
@@ -520,6 +525,7 @@ export const UI_COPY = {
         { label: "మాల మహానాడు గురించి", href: "/about" },
         { label: "మాల అవగాహన & విజ్ఞాన కేంద్రం", href: "/knowledge-centre" },
         { label: "ప్రధాన నాయకులు", href: "/key-persons" },
+        { label: "ముఖ్య నాయకులు (విభాగాలు)", href: "/important-persons" },
         { label: "జిల్లా అధ్యక్షులు", href: "/district-persons" },
         { label: "ఫోటో & వీడియో గ్యాలరీ", href: "/gallery" },
         { label: "సభ్యత్వ నమోదు", href: "/membership" },
@@ -723,6 +729,18 @@ export const UI_COPY = {
       msgQuote:
         "“మాల సమాజంలోని ప్రతి ఒక్కరికీ విద్య, వైద్యం మరియు ఆర్థిక అవకాశాలు అందేలా మా నాయకత్వ బృందం అంకితభావంతో పనిచేస్తోంది. ఐక్యతతో మనం మరింత బలమైన, ఉజ్వలమైన భవిష్యత్తును నిర్మిస్తున్నాము.”",
       msgAuthor: "— మాల మహానాడు నాయకత్వ బృందం",
+      closeLabel: "మూసివేయండి",
+    },
+    importantPersons: {
+      bannerTitle: "ముఖ్య నాయకులు & విభాగాల అధ్యక్షులు",
+      bannerSub: "యువజన మరియు మహిళా విభాగాల ద్వారా సమాజ చైతన్యం, సేవ మరియు సాధికారతకు సారథ్యం వహిస్తున్న నాయకులు",
+      breadcrumb: "ముఖ్య నాయకులు",
+      badge: "విభాగాల అధ్యక్షులు",
+      detailsBtn: "పూర్తి వివరాలు & సంప్రదింపు",
+      msgTitle: "విభాగాల నాయకత్వ సందేశం",
+      msgQuote:
+        "“యువత శక్తి మరియు మహిళా నాయకత్వం మాల మహానాడు ఉద్యమానికి బలమైన పునాదులు. విద్య, ఉపాధి, ఆత్మగౌరవం మరియు సామాజిక న్యాయం కోసం మా విభాగాలు నిరంతరం పనిచేస్తున్నాయి.”",
+      msgAuthor: "— మాల మహానాడు విభాగాల నాయకత్వం",
       closeLabel: "మూసివేయండి",
     },
     districtPersons: {
@@ -1153,6 +1171,7 @@ export const UI_COPY = {
             { label: "హోమ్", href: "/" },
             { label: "మాల మహానాడు గురించి & చరిత్ర", href: "/about" },
             { label: "ప్రధాన నాయకులు", href: "/key-persons" },
+            { label: "ముఖ్య నాయకులు (విభాగాలు)", href: "/important-persons" },
             { label: "జిల్లా అధ్యక్షుల జాబితా", href: "/district-persons" },
             { label: "సోషల్ మీడియా అప్‌డేట్లు", href: "/social-media" },
             { label: "ఫోటో & వీడియో గ్యాలరీ", href: "/gallery" },
@@ -1237,6 +1256,7 @@ export const UI_COPY = {
         { label: "About Mala Mahanadu", href: "/about" },
         { label: "Mala Awareness & Knowledge Centre", href: "/knowledge-centre" },
         { label: "Key Persons", href: "/key-persons" },
+        { label: "Important Persons", href: "/important-persons" },
         { label: "District Presidents", href: "/district-persons" },
         { label: "Photo & Video Gallery", href: "/gallery" },
         { label: "Become a Member", href: "/membership" },
@@ -1441,6 +1461,18 @@ export const UI_COPY = {
       msgQuote:
         "\"Our leadership team is committed to serving the Mala community with dedication, integrity, and passion. We work tirelessly to ensure that every community member has access to education, healthcare, and economic opportunities. Together, we are building a stronger, more prosperous future for our community.\"",
       msgAuthor: "— Mala Mahanadu Leadership Team",
+      closeLabel: "Close",
+    },
+    importantPersons: {
+      bannerTitle: "Important Persons & Wing Presidents",
+      bannerSub: "Dedicated wing leaders driving youth mobilization, women's empowerment, and grassroots community upliftment",
+      breadcrumb: "Important Persons",
+      badge: "Wing Leadership",
+      detailsBtn: "Full Biography & Contact",
+      msgTitle: "Wing Leadership Message",
+      msgQuote:
+        "\"Youth energy and women's leadership are vital pillars of Mala Mahanadu. Through organized wings across districts and campuses, we advance education, dignity, employment justice, and community solidarity.\"",
+      msgAuthor: "— Mala Mahanadu Wing Leadership",
       closeLabel: "Close",
     },
     districtPersons: {
@@ -1872,6 +1904,7 @@ export const UI_COPY = {
             { label: "Home", href: "/" },
             { label: "About & Historical Background", href: "/about" },
             { label: "Key Persons", href: "/key-persons" },
+            { label: "Important Persons (Wing Leaders)", href: "/important-persons" },
             { label: "District Presidents Directory", href: "/district-persons" },
             { label: "Social Media Updates", href: "/social-media" },
             { label: "Photo & Video Gallery", href: "/gallery" },
@@ -1921,6 +1954,7 @@ export function getPageTitle(pathname: string, locale: PortalLocale): string {
   if (pathname.startsWith("/knowledge-centre")) return `${ui.knowledgeCentre.bannerTitle} | ${suffix}`;
   if (pathname.startsWith("/track")) return `${ui.track.bannerTitle} | ${suffix}`;
   if (pathname.startsWith("/key-persons")) return `${ui.keyPersons.bannerTitle} | ${suffix}`;
+  if (pathname.startsWith("/important-persons")) return `${ui.importantPersons.bannerTitle} | ${suffix}`;
   if (pathname.startsWith("/district-persons")) return `${ui.districtPersons.bannerTitle} | ${suffix}`;
   if (pathname.startsWith("/social-media")) {
     return locale === "en"

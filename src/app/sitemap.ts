@@ -46,7 +46,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         SITE_ASSETS.chennaiah,
         SITE_ASSETS.venkateswarlu,
         SITE_ASSETS.ranjithKumar,
+        SITE_ASSETS.koteswaraRao,
+        SITE_ASSETS.bhaindlaSrinivas,
         SITE_ASSETS.pvRao,
+      ],
+    },
+    {
+      path: "/important-persons",
+      changeFrequency: "weekly",
+      priority: 0.85,
+      images: [
+        SITE_ASSETS.vSudhakar,
+        SITE_ASSETS.mSarla,
       ],
     },
     { path: "/district-persons", changeFrequency: "weekly", priority: 0.85 },

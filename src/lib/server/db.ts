@@ -7,6 +7,7 @@ import {
   GOOGLE_FORMS,
   GOVERNMENT_SCHEMES,
   HERO_SLIDES,
+  IMPORTANT_PERSONS,
   INITIAL_GALLERY_ITEMS,
   INITIAL_POLL,
   KEY_LEADERS,
@@ -28,6 +29,7 @@ import {
   GOOGLE_FORMS_EN,
   GOVERNMENT_SCHEMES_EN,
   HERO_SLIDES_EN,
+  IMPORTANT_PERSONS_EN,
   KEY_LEADERS_EN,
   KNOWLEDGE_CENTRE_ARTICLES_EN,
   NEWS_ARTICLES_EN,
@@ -691,6 +693,7 @@ async function seedDatabase(client: PoolClient): Promise<void> {
         { locale: "te", section: "heroSlides", payload: HERO_SLIDES },
         { locale: "te", section: "newsArticles", payload: NEWS_ARTICLES },
         { locale: "te", section: "keyLeaders", payload: KEY_LEADERS },
+        { locale: "te", section: "importantPersons", payload: IMPORTANT_PERSONS },
         { locale: "te", section: "districtPresidents", payload: DISTRICT_PRESIDENTS },
         { locale: "te", section: "visionMission", payload: VISION_MISSION },
         { locale: "te", section: "digitalMovement", payload: DIGITAL_MOVEMENT_CHARTER },
@@ -704,6 +707,7 @@ async function seedDatabase(client: PoolClient): Promise<void> {
         { locale: "en", section: "heroSlides", payload: HERO_SLIDES_EN },
         { locale: "en", section: "newsArticles", payload: NEWS_ARTICLES_EN },
         { locale: "en", section: "keyLeaders", payload: KEY_LEADERS_EN },
+        { locale: "en", section: "importantPersons", payload: IMPORTANT_PERSONS_EN },
         { locale: "en", section: "districtPresidents", payload: DISTRICT_PRESIDENTS_EN },
         { locale: "en", section: "visionMission", payload: VISION_MISSION_EN },
         { locale: "en", section: "digitalMovement", payload: DIGITAL_MOVEMENT_CHARTER_EN },
@@ -801,6 +805,111 @@ async function seedDatabase(client: PoolClient): Promise<void> {
        ON CONFLICT (key) DO UPDATE SET value = 1`,
     );
 
+    const bhaindlaSyncCheck = await client.query<{ value: string }>(
+      `SELECT value::text FROM site_metrics WHERE key = 'bhaindla_srinivas_bio_v1'`,
+    );
+    if (bhaindlaSyncCheck.rowCount === 0) {
+      const defaultsByLocale: Array<{
+        locale: "te" | "en";
+        leaders: typeof KEY_LEADERS;
+      }> = [
+        { locale: "te", leaders: KEY_LEADERS },
+        { locale: "en", leaders: KEY_LEADERS_EN },
+      ];
+      for (const entry of defaultsByLocale) {
+        const canonical = entry.leaders.find((l) => l.id === "bhaindla-srinivas");
+        if (!canonical) continue;
+        const rowRes = await client.query<{ payload_json: string }>(
+          `SELECT payload_json FROM site_content WHERE locale = $1 AND section = 'keyLeaders'`,
+          [entry.locale],
+        );
+        if ((rowRes.rowCount ?? 0) > 0) {
+          try {
+            const parsed = JSON.parse(rowRes.rows[0].payload_json) as Array<{
+              id?: string;
+              image?: string;
+            }>;
+            if (Array.isArray(parsed)) {
+              const targetIdx = parsed.findIndex((l) => l.id === "bhaindla-srinivas");
+              if (targetIdx >= 0 && !parsed[targetIdx]?.image) {
+                const updated = [...parsed];
+                updated[targetIdx] = canonical;
+                await client.query(
+                  `UPDATE site_content SET payload_json = $1, updated_at = $2 WHERE locale = $3 AND section = 'keyLeaders'`,
+                  [JSON.stringify(updated), seedTs, entry.locale],
+                );
+              } else if (targetIdx === -1) {
+                await client.query(
+                  `UPDATE site_content SET payload_json = $1, updated_at = $2 WHERE locale = $3 AND section = 'keyLeaders'`,
+                  [JSON.stringify([...parsed, canonical]), seedTs, entry.locale],
+                );
+              }
+            }
+          } catch {
+            // Keep existing malformed row untouched
+          }
+        }
+      }
+      await client.query(
+        `INSERT INTO site_metrics (key, value) VALUES ('bhaindla_srinivas_bio_v1', 1)
+         ON CONFLICT (key) DO UPDATE SET value = 1`,
+      );
+    }
+
+    const wingSyncCheck = await client.query<{ value: string }>(
+      `SELECT value::text FROM site_metrics WHERE key = 'important_persons_v1'`,
+    );
+    if (wingSyncCheck.rowCount === 0) {
+      const syncLocales: Array<{
+        locale: "te" | "en";
+        leaders: typeof KEY_LEADERS;
+        important: typeof IMPORTANT_PERSONS;
+      }> = [
+        { locale: "te", leaders: KEY_LEADERS, important: IMPORTANT_PERSONS },
+        { locale: "en", leaders: KEY_LEADERS_EN, important: IMPORTANT_PERSONS_EN },
+      ];
+      for (const entry of syncLocales) {
+        const canonicalKoteswara = entry.leaders.find((l) => l.id === "p-koteswara-rao");
+        if (canonicalKoteswara) {
+          const rowRes = await client.query<{ payload_json: string }>(
+            `SELECT payload_json FROM site_content WHERE locale = $1 AND section = 'keyLeaders'`,
+            [entry.locale],
+          );
+          if ((rowRes.rowCount ?? 0) > 0) {
+            try {
+              const parsed = JSON.parse(rowRes.rows[0].payload_json) as Array<{
+                id?: string;
+                image?: string;
+              }>;
+              if (Array.isArray(parsed)) {
+                const idx = parsed.findIndex((l) => l.id === "p-koteswara-rao");
+                if (idx >= 0 && !parsed[idx]?.image) {
+                  const updated = [...parsed];
+                  updated[idx] = canonicalKoteswara;
+                  await client.query(
+                    `UPDATE site_content SET payload_json = $1, updated_at = $2 WHERE locale = $3 AND section = 'keyLeaders'`,
+                    [JSON.stringify(updated), seedTs, entry.locale],
+                  );
+                }
+              }
+            } catch {
+              // Keep existing malformed row untouched
+            }
+          }
+        }
+        await client.query(
+          `INSERT INTO site_content (locale, section, payload_json, updated_at)
+           VALUES ($1, 'importantPersons', $2, $3)
+           ON CONFLICT (locale, section) DO NOTHING`,
+          [entry.locale, JSON.stringify(entry.important), seedTs],
+        );
+      }
+      await client.query(
+        `INSERT INTO site_metrics (key, value) VALUES ('important_persons_v1', 1)
+         ON CONFLICT (key) DO UPDATE SET value = 1`,
+      );
+    }
+
     await client.query("COMMIT");
   } catch (err) {
     await client.query("ROLLBACK");
@@ -818,9 +927,9 @@ export async function getDb(): Promise<Pool> {
     globalThis.__mmPgInitPromise = (async () => {
       try {
         const fastReady = await pool.query<{ count: string }>(
-          "SELECT COUNT(*)::text AS count FROM site_metrics WHERE key IN ('cloudinary_assets_and_text_v1', 'admin_users_schema_v1', 'social_media_schema_v1') AND value = 1",
+          "SELECT COUNT(*)::text AS count FROM site_metrics WHERE key IN ('cloudinary_assets_and_text_v1', 'admin_users_schema_v1', 'social_media_schema_v1', 'bhaindla_srinivas_bio_v1', 'important_persons_v1') AND value = 1",
         );
-        if (Number(fastReady.rows[0]?.count ?? 0) >= 3) {
+        if (Number(fastReady.rows[0]?.count ?? 0) >= 5) {
           return;
         }
       } catch {

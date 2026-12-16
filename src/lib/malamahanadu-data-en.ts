@@ -107,6 +107,7 @@ export const PRIMARY_NAV_EN: NavMenuItem[] = [
     href: "/key-persons",
     children: [
       { label: "Key Persons", href: "/key-persons" },
+      { label: "Important Persons", href: "/important-persons" },
       { label: "District Presidents", href: "/district-persons" },
       { label: "73 Designations", href: "/membership#designations" },
     ],
@@ -624,29 +625,29 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
   {
     id: "p-koteswara-rao",
     name: "P. Koteswara Rao",
-    role: "National Employees Association President",
-    shortRole: "Employees Assoc. President",
-    image: "",
+    role: "President – Govt. Employees Association, Mala Mahanadu",
+    shortRole: "Govt. Employees Assoc. President",
+    image: SITE_ASSETS.koteswaraRao,
     snippet:
-      "Representing and advocating for public and private sector employee rights, roster safeguards, and welfare at the national level.",
+      "Representing and advocating for government and public-sector employee rights, roster safeguards, promotion parity, and welfare.",
     cardSummary:
-      "Representing and advocating for employee rights and welfare at national level.",
-    location: "Hyderabad & New Delhi Coordination",
+      "Representing and advocating for government employee rights, roster safeguards, and welfare.",
+    location: "Hyderabad, Telangana",
     phone: "+91 63039 77720",
     email: "info@malamahanadu.org",
     region: "central",
     modalSections: [
       {
-        heading: "Employee Rights & Representation",
+        heading: "Government Employee Rights & Representation",
         paragraphs: [
-          "P. Koteswara Rao unites national and state government, PSU, banking, and railway employees under the Mala Mahanadu National Employees Association banner.",
+          "P. Koteswara Rao unites central and state government, PSU, banking, and railway employees under the Mala Mahanadu Govt. Employees Association banner.",
         ],
       },
       {
         heading: "Key Priorities",
         bullets: [
           "Safeguarding constitutional reservation rosters in recruitment and promotions.",
-          "Providing service-rule advisory and legal assistance for employee members.",
+          "Providing service-rule advisory and legal assistance for government employee members.",
           "Supporting rural student scholarships and hostel welfare through employee chapters.",
         ],
       },
@@ -655,33 +656,115 @@ export const KEY_LEADERS_EN: KeyLeader[] = [
   {
     id: "bhaindla-srinivas",
     name: "Bhaindla Srinivas",
-    role: "Greater Hyderabad President",
+    role: "President – Greater Hyderabad, Mala Mahanadu",
     shortRole: "Greater Hyderabad President",
-    image: "",
+    image: SITE_ASSETS.bhaindlaSrinivas,
     snippet:
-      "Leading Hyderabad region initiatives, division-level grievance outreach, and community welfare from Banjara Hills.",
+      "Born on 12 December 1981 in the heart of Hyderabad, Bhaindla Srinivas (B.A.) is a leader shaped by struggle, compassion, and an unshakable commitment to the SC Mala community.",
     cardSummary:
-      "Leading Hyderabad region initiatives and community development programs.",
+      "From Division President and Greater Hyderabad Vice President to President – Greater Hyderabad, protecting the rights, voices, and dreams of thousands.",
     location: "Banjara Hills, Hyderabad",
     email: "hyderabad@malamahanadu.org",
     region: "telangana",
     modalSections: [
       {
-        heading: "Early Life & Education",
+        heading: "Early Life & Roots",
         paragraphs: [
-          "Born on 12 December 1981 in Hyderabad, Bhaindla Srinivas holds a B.A. degree and carries the strength and dignity of the SC Mala community with pride.",
+          "Bhaindla Srinivas, born on 12 December 1981 in the heart of Hyderabad, is a leader shaped by struggle, compassion, and an unshakable commitment to his community. Rising from humble beginnings, he carries the strength and dignity of the SC Mala community with pride, transforming every challenge into a stepping stone for collective upliftment.",
+          "With a B.A. qualification and a life rooted in the values of justice and self-respect, he has dedicated himself to the service of people.",
         ],
       },
       {
         heading: "Leadership Journey",
         paragraphs: [
-          "Rising from Division President to Greater Hyderabad Vice President and now President of Greater Hyderabad Mala Mahanadu, he actively advocates for thousands of families across the capital region.",
+          "His journey through roles such as Division President, Greater Hyderabad Vice President, and now President of Greater Hyderabad Mala Mahanadu, reflects not just leadership — but a heartfelt mission to protect the rights, voices, and dreams of thousands.",
+        ],
+        bullets: [
+          "Date of Birth: 12 December 1981 • Birthplace: Hyderabad (Banjara Hills)",
+          "Qualification: B.A.",
+          "Height: 5.6 ft • Blood Group: O+Ve",
+          "Leadership Path: Division President → Greater Hyderabad Vice President → President – Greater Hyderabad, Mala Mahanadu",
         ],
       },
       {
-        heading: "Community Impact & Vision",
+        heading: "Banjara Hills Pride & Community Spirit",
         paragraphs: [
-          "A proud son of Banjara Hills (O+Ve blood group), he serves as a voice for the voiceless and fights tirelessly for dignity, equality, and opportunity.",
+          "A proud son of Banjara Hills, standing 5.6 ft tall with an unwavering spirit, Srinivas believes in lifting others as he climbs. His O+Ve blood group mirrors the positivity he carries into every struggle, every movement, and every community cause.",
+        ],
+      },
+      {
+        heading: "Torchbearer of Mala Self-Respect & Unity",
+        intro: "To many, he is not just a leader —",
+        bullets: [
+          "He is a symbol of hope.",
+          "He is a voice for the voiceless.",
+          "A strength for the oppressed.",
+          "A torchbearer of Mala self-respect and unity.",
+        ],
+        closing:
+          "With courage in his heart and service in his soul, Bhaindla Srinivas continues to fight for dignity, equality, and a brighter future for every Mala family.",
+      },
+    ],
+  },
+];
+
+export const IMPORTANT_PERSONS_EN: KeyLeader[] = [
+  {
+    id: "v-sudhakar",
+    name: "V. Sudhakar",
+    role: "President – Youth Wing, Mala Mahanadu",
+    shortRole: "Youth Wing President",
+    image: SITE_ASSETS.vSudhakar,
+    snippet:
+      "Leading Mala Mahanadu's Youth Wing to mobilize students and young leaders for education access, employment justice, and community upliftment.",
+    cardSummary:
+      "Leading youth mobilization, career awareness, and constitutional rights advocacy.",
+    location: "Hyderabad, Telangana",
+    email: "info@malamahanadu.org",
+    region: "central",
+    modalSections: [
+      {
+        heading: "Youth Wing Leadership",
+        paragraphs: [
+          "V. Sudhakar serves as President of the Mala Mahanadu Youth Wing, inspiring students, young professionals, and grassroots youth activists under Dr. B. R. Ambedkar's ideals.",
+        ],
+      },
+      {
+        heading: "Key Initiatives",
+        bullets: [
+          "Organizing youth awareness drives on employment, competitive exams, and skill development.",
+          "Mobilizing youth solidarity for constitutional safeguards and reservation roster parity.",
+          "Strengthening Youth Wing coordination across mandals, districts, and campuses.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "m-sarla",
+    name: "M. Sarla",
+    role: "President – Women's Wing, Mala Mahanadu",
+    shortRole: "Women's Wing President",
+    image: SITE_ASSETS.mSarla,
+    snippet:
+      "Leading Mala Mahanadu's Women's Wing with commitment to women's dignity, education, self-reliance, and social justice across communities.",
+    cardSummary:
+      "Championing women's empowerment, safety, education, and welfare outreach.",
+    location: "Hyderabad, Telangana",
+    email: "info@malamahanadu.org",
+    region: "central",
+    modalSections: [
+      {
+        heading: "Women's Wing Leadership",
+        paragraphs: [
+          "M. Sarla serves as President of the Mala Mahanadu Women's Wing, advancing women's leadership participation, legal awareness, education, and family welfare across the community.",
+        ],
+      },
+      {
+        heading: "Key Initiatives",
+        bullets: [
+          "Conducting awareness programs on women's rights, safety, and self-respect.",
+          "Connecting families with self-help groups, livelihood support, and SC welfare schemes.",
+          "Promoting girls' education, community health camps, and women's leadership solidarity.",
         ],
       },
     ],

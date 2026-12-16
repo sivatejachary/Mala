@@ -437,6 +437,7 @@ const ARRAY_CMS_SECTIONS = new Set<CmsSectionKey>([
   "tickerHeadlines",
   "heroSlides",
   "keyLeaders",
+  "importantPersons",
   "districtPresidents",
   "coreActivities",
   "knowledgeCentre",

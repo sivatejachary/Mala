@@ -1578,6 +1578,7 @@ export function BannersAndTickerEditor({
 
 export function LeadersAndDistrictsEditor({
   keyLeaders,
+  importantPersons,
   districtPresidents,
   locale,
   saving,
@@ -1585,9 +1586,11 @@ export function LeadersAndDistrictsEditor({
   onResetSection,
 }: ListEditorCommonProps & {
   keyLeaders: KeyLeader[];
+  importantPersons: KeyLeader[];
   districtPresidents: DistrictPresident[];
 }) {
   const [editingLeader, setEditingLeader] = useState<KeyLeader | null>(null);
+  const [editingLeaderSection, setEditingLeaderSection] = useState<"keyLeaders" | "importantPersons">("keyLeaders");
   const [isNewLeader, setIsNewLeader] = useState(false);
 
   const [editingDistrict, setEditingDistrict] =
@@ -1609,11 +1612,13 @@ export function LeadersAndDistrictsEditor({
   const handleSaveLeader = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingLeader || !editingLeader.name.trim()) return;
+    const targetList =
+      editingLeaderSection === "importantPersons" ? importantPersons : keyLeaders;
     const next = isNewLeader
-      ? [...keyLeaders, editingLeader]
-      : keyLeaders.map((l) => (l.id === editingLeader.id ? editingLeader : l));
+      ? [...targetList, editingLeader]
+      : targetList.map((l) => (l.id === editingLeader.id ? editingLeader : l));
     const ok = await onSaveSection(
-      "keyLeaders",
+      editingLeaderSection,
       next,
       locale === "en" ? "Leader saved!" : "నాయకుని వివరాలు సేవ్ చేయబడ్డాయి!",
     );
@@ -1636,131 +1641,192 @@ export function LeadersAndDistrictsEditor({
     if (ok) setEditingDistrict(null);
   };
 
+  const leaderSections: Array<{
+    section: "keyLeaders" | "importantPersons";
+    list: KeyLeader[];
+    headingEn: string;
+    headingTe: string;
+    resetConfirmEn: string;
+    resetConfirmTe: string;
+    addLabelEn: string;
+    addLabelTe: string;
+  }> = [
+    {
+      section: "keyLeaders",
+      list: keyLeaders,
+      headingEn: `Key Leaders (${keyLeaders.length})`,
+      headingTe: `ప్రధాన నాయకులు (${keyLeaders.length})`,
+      resetConfirmEn: "Reset key leaders to default?",
+      resetConfirmTe: "ప్రధాన నాయకులను డిఫాల్ట్‌కు మార్చాలా?",
+      addLabelEn: "Add Key Leader",
+      addLabelTe: "కొత్త ప్రధాన నాయకుడు",
+    },
+    {
+      section: "importantPersons",
+      list: importantPersons,
+      headingEn: `Important Persons / Wing Leaders (${importantPersons.length})`,
+      headingTe: `ముఖ్య నాయకులు & విభాగాల అధ్యక్షులు (${importantPersons.length})`,
+      resetConfirmEn: "Reset important persons to default?",
+      resetConfirmTe: "ముఖ్య నాయకులను డిఫాల్ట్‌కు మార్చాలా?",
+      addLabelEn: "Add Important Person",
+      addLabelTe: "కొత్త ముఖ్య నాయకుడు",
+    },
+  ];
+
   return (
     <div className="space-y-8">
-      {/* Key Leaders */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-[#0747a6]">
-            {locale === "en"
-              ? `Key Leaders (${keyLeaders.length})`
-              : `ప్రధాన నాయకులు (${keyLeaders.length})`}
-          </h2>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => {
-                if (
-                  window.confirm(
-                    locale === "en"
-                      ? "Reset key leaders to default?"
-                      : "ప్రధాన నాయకులను డిఫాల్ట్‌కు మార్చాలా?",
-                  )
-                ) {
-                  void onResetSection(
-                    "keyLeaders",
-                    locale === "en" ? "Leaders reset." : "నాయకులు డిఫాల్ట్‌కు మారారు.",
-                  );
-                }
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 disabled:opacity-60 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
-            >
-              <RotateCcw className="size-3.5" />
-              <span>{locale === "en" ? "Reset" : "డిఫాల్ట్"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsNewLeader(true);
-                setEditingLeader({
-                  id: `leader-${Date.now()}`,
-                  name: "",
-                  role: "",
-                  shortRole: "",
-                  image: "",
-                  snippet: "",
-                  cardSummary: "",
-                  location: "",
-                  phone: "+91 63039 77720",
-                  email: "info@malamahanadu.org",
-                  region: "central",
-                  modalSections: [],
-                });
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#018141] px-4 py-2 text-xs font-bold text-white cursor-pointer"
-            >
-              <Plus className="size-4" />
-              <span>{locale === "en" ? "Add Leader" : "కొత్త నాయకుడు"}</span>
-            </button>
+      {leaderSections.map((group) => (
+        <div key={group.section} className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-bold text-[#0747a6]">
+              {locale === "en" ? group.headingEn : group.headingTe}
+            </h2>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      locale === "en" ? group.resetConfirmEn : group.resetConfirmTe,
+                    )
+                  ) {
+                    void onResetSection(
+                      group.section,
+                      locale === "en" ? "Leaders reset." : "నాయకులు డిఫాల్ట్‌కు మారారు.",
+                    );
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 disabled:opacity-60 bg-white px-3 py-2 text-xs font-bold cursor-pointer"
+              >
+                <RotateCcw className="size-3.5" />
+                <span>{locale === "en" ? "Reset" : "డిఫాల్ట్"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsNewLeader(true);
+                  setEditingLeaderSection(group.section);
+                  setEditingLeader({
+                    id: `leader-${Date.now()}`,
+                    name: "",
+                    role: "",
+                    shortRole: "",
+                    image: "",
+                    snippet: "",
+                    cardSummary: "",
+                    location: "",
+                    phone: "+91 63039 77720",
+                    email: "info@malamahanadu.org",
+                    region: "central",
+                    modalSections: [],
+                  });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#018141] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+              >
+                <Plus className="size-4" />
+                <span>{locale === "en" ? group.addLabelEn : group.addLabelTe}</span>
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {keyLeaders.map((leader) => (
-            <div
-              key={leader.id}
-              className="rounded-xl border border-slate-200 bg-white p-3.5 flex items-center justify-between gap-3"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                {leader.image ? (
-                  <Image
-                    src={leader.image}
-                    alt={leader.name}
-                    width={96}
-                    height={96}
-                    className="size-12 rounded-full object-cover object-top bg-slate-100 shrink-0"
-                  />
-                ) : (
-                  <div className="size-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 shrink-0">
-                    <User className="size-5" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {group.list.map((leader, idx) => (
+              <div
+                key={leader.id}
+                className="rounded-xl border border-slate-200 bg-white p-3.5 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  {leader.image ? (
+                    <Image
+                      src={leader.image}
+                      alt={leader.name}
+                      width={96}
+                      height={96}
+                      className="size-12 rounded-full object-cover object-top bg-slate-100 shrink-0"
+                    />
+                  ) : (
+                    <div className="size-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 shrink-0">
+                      <User className="size-5" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#1a232c] truncate">
+                      {leader.name}
+                    </p>
+                    <p className="text-xs text-[#0747a6] truncate">{leader.shortRole}</p>
                   </div>
-                )}
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#1a232c] truncate">
-                    {leader.name}
-                  </p>
-                  <p className="text-xs text-[#0747a6] truncate">{leader.shortRole}</p>
+                </div>
+                <div className="flex gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={idx === 0 || saving}
+                    onClick={() =>
+                      void onSaveSection(
+                        group.section,
+                        reorderList(group.list, idx, -1),
+                        locale === "en" ? "Leader order updated." : "నాయకుల క్రమం మార్చబడింది.",
+                      )
+                    }
+                    className="rounded border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                    title="Move Up"
+                  >
+                    <ArrowUp className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === group.list.length - 1 || saving}
+                    onClick={() =>
+                      void onSaveSection(
+                        group.section,
+                        reorderList(group.list, idx, 1),
+                        locale === "en" ? "Leader order updated." : "నాయకుల క్రమం మార్చబడింది.",
+                      )
+                    }
+                    className="rounded border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                    title="Move Down"
+                  >
+                    <ArrowDown className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsNewLeader(false);
+                      setEditingLeaderSection(group.section);
+                      setEditingLeader(leader);
+                    }}
+                    className="rounded bg-[#0747a6] p-1.5 text-white cursor-pointer"
+                  >
+                    <Edit3 className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          locale === "en"
+                            ? `Remove leader "${leader.name}"?`
+                            : `"${leader.name}" నాయకుడిని తొలగించాలా?`,
+                        )
+                      ) {
+                        void onSaveSection(
+                          group.section,
+                          group.list.filter((x) => x.id !== leader.id),
+                          locale === "en" ? "Leader removed." : "నాయకుడు తొలగించబడ్డారు.",
+                        );
+                      }
+                    }}
+                    className="rounded bg-[#d71920] disabled:opacity-60 p-1.5 text-white cursor-pointer"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
                 </div>
               </div>
-              <div className="flex gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsNewLeader(false);
-                    setEditingLeader(leader);
-                  }}
-                  className="rounded bg-[#0747a6] p-1.5 text-white cursor-pointer"
-                >
-                  <Edit3 className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        locale === "en"
-                          ? `Remove leader "${leader.name}"?`
-                          : `"${leader.name}" నాయకుడిని తొలగించాలా?`,
-                      )
-                    ) {
-                      void onSaveSection(
-                        "keyLeaders",
-                        keyLeaders.filter((x) => x.id !== leader.id),
-                        locale === "en" ? "Leader removed." : "నాయకుడు తొలగించబడ్డారు.",
-                      );
-                    }
-                  }}
-                  className="rounded bg-[#d71920] disabled:opacity-60 p-1.5 text-white cursor-pointer"
-                >
-                  <Trash2 className="size-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      ))}
 
       {/* District Presidents */}
       <div className="space-y-4">

@@ -356,6 +356,7 @@ function AdminContentWorkspace() {
             <LeadersAndDistrictsEditor
               key={`leaders-${editLocale}`}
               keyLeaders={editedContent.keyLeaders}
+              importantPersons={editedContent.importantPersons}
               districtPresidents={editedContent.districtPresidents}
               locale={editLocale}
               saving={saving}
