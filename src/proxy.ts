@@ -383,6 +383,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|icon-48\\.png|icon-96\\.png|icon-192\\.png|icon-512\\.png|apple-touch-icon\\.png|manifest\\.webmanifest).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|icon-16\\.png|icon-32\\.png|icon-48\\.png|icon-96\\.png|icon-144\\.png|icon-192\\.png|icon-512\\.png|icon-maskable-512\\.png|apple-touch-icon\\.png|manifest\\.webmanifest).*)",
   ],
 };

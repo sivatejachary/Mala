@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import {
   Inter,
@@ -36,6 +36,10 @@ const notoTelugu = Noto_Sans_Telugu({
 
 const googleVerificationToken = getGoogleVerificationToken();
 
+export const viewport: Viewport = {
+  themeColor: "#0747a6",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   applicationName: "Mala Mahanadu (మాల మహానాడు)",
@@ -53,6 +57,8 @@ export const metadata: Metadata = {
   other: {
     copyright: "© 1997–2026 Mala Mahanadu (Regd. No. 2377/1997). All Rights Reserved.",
     "content-owner": "Mala Mahanadu National Committee",
+    "msapplication-TileColor": "#0747a6",
+    "msapplication-TileImage": "/icon-144.png",
   },
   alternates: {
     canonical: "/",
@@ -102,27 +108,14 @@ export const metadata: Metadata = {
     : {}),
   icons: {
     icon: [
-      {
-        url: "/icon-48.png",
-        type: "image/png",
-        sizes: "48x48",
-      },
-      {
-        url: "/icon-96.png",
-        type: "image/png",
-        sizes: "96x96",
-      },
-      {
-        url: "/icon-192.png",
-        type: "image/png",
-        sizes: "192x192",
-      },
-      {
-        url: "/icon-512.png",
-        type: "image/png",
-        sizes: "512x512",
-      },
       { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-48.png", type: "image/png", sizes: "48x48" },
+      { url: "/icon-96.png", type: "image/png", sizes: "96x96" },
+      { url: "/icon-144.png", type: "image/png", sizes: "144x144" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+      { url: "/icon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/icon-16.png", type: "image/png", sizes: "16x16" },
     ],
     shortcut: "/favicon.ico",
     apple: [

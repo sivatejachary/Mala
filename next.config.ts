@@ -73,6 +73,22 @@ const PUBLIC_ICON_HEADERS = [
   },
 ];
 
+const PUBLIC_ICON_PATHS = [
+  "/favicon.ico",
+  "/icon-16.png",
+  "/icon-32.png",
+  "/icon-48.png",
+  "/icon-96.png",
+  "/icon-144.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png",
+  "/apple-touch-icon.png",
+  "/manifest.webmanifest",
+  "/sites/malamahanadu/favicon.png",
+  "/sites/malamahanadu/logo.png",
+];
+
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
@@ -92,42 +108,10 @@ const nextConfig: NextConfig = {
         source: "/((?!api/uploads/).*)",
         headers: SECURITY_HEADERS,
       },
-      {
-        source: "/favicon.ico",
+      ...PUBLIC_ICON_PATHS.map((source) => ({
+        source,
         headers: PUBLIC_ICON_HEADERS,
-      },
-      {
-        source: "/icon-48.png",
-        headers: PUBLIC_ICON_HEADERS,
-      },
-      {
-        source: "/icon-96.png",
-        headers: PUBLIC_ICON_HEADERS,
-      },
-      {
-        source: "/icon-192.png",
-        headers: PUBLIC_ICON_HEADERS,
-      },
-      {
-        source: "/icon-512.png",
-        headers: PUBLIC_ICON_HEADERS,
-      },
-      {
-        source: "/apple-touch-icon.png",
-        headers: PUBLIC_ICON_HEADERS,
-      },
-      {
-        source: "/manifest.webmanifest",
-        headers: PUBLIC_ICON_HEADERS,
-      },
-      {
-        source: "/sites/malamahanadu/favicon.png",
-        headers: PUBLIC_ICON_HEADERS,
-      },
-      {
-        source: "/sites/malamahanadu/logo.png",
-        headers: PUBLIC_ICON_HEADERS,
-      },
+      })),
       {
         source: "/api/uploads/:path*",
         headers: NON_CSP_SECURITY_HEADERS,
