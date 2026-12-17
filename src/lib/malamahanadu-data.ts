@@ -55,23 +55,25 @@ export const SITE_ASSETS = {
   pillarFarmer: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162734/malamahanadu/site-assets/pillar-farmer.jpg",
   pillarWomen: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162736/malamahanadu/site-assets/pillar-women.jpg",
   pillarYouth: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162737/malamahanadu/site-assets/pillar-youth.jpg",
-  bannerCampaign1: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162555/malamahanadu/site-assets/hero-banner-1.png",
   bannerFounderTribute: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162548/malamahanadu/site-assets/banner-founder-tribute.jpg",
-  heroBanner1: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162555/malamahanadu/site-assets/hero-banner-1.png",
-  heroBanner2: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162556/malamahanadu/site-assets/hero-banner-2.png",
-  heroBanner3: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162557/malamahanadu/site-assets/hero-banner-3.png",
-  heroBanner4: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162559/malamahanadu/site-assets/hero-banner-4.png",
-  heroBannerTs: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162593/malamahanadu/site-assets/hero-banner-ts.png",
-  heroBannerAp: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162559/malamahanadu/site-assets/hero-banner-ap.png",
-  heroBannerMahaDharna: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162591/malamahanadu/site-assets/hero-banner-maha-dharna.png",
-  heroBannerRosterCampaignTe: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162592/malamahanadu/site-assets/hero-banner-roster-campaign-te.png",
-  heroBannerDemandsCampaignTe: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162561/malamahanadu/site-assets/hero-banner-demands-campaign-te.png",
-  posterMahaDharnaTe: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162698/malamahanadu/site-assets/maha-dharna-poster-te.png",
-  posterMahaDharnaEn: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162695/malamahanadu/site-assets/maha-dharna-poster-en.png",
-  posterRosterFactsTe: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162704/malamahanadu/site-assets/maha-dharna-roster-facts-te.png",
-  posterRosterFactsEn: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162701/malamahanadu/site-assets/maha-dharna-roster-facts-en.png",
-  posterRosterDemandsTe: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162693/malamahanadu/site-assets/maha-dharna-demands-te.png",
-  posterRosterDemandsEn: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162691/malamahanadu/site-assets/maha-dharna-demands-en.png",
+  heroBannerPrimary: "/sites/malamahanadu/maha-dharna-banner-wide.webp",
+  heroBannerLeadersWide: "/sites/malamahanadu/maha-dharna-banner-leaders-wide.webp",
+  heroBannerEmblem: "/sites/malamahanadu/maha-dharna-banner-emblem.webp",
+  posterCredentials: "/sites/malamahanadu/maha-dharna-poster-credentials.webp",
+  posterGoldenCrowd: "/sites/malamahanadu/maha-dharna-poster-golden-crowd.webp",
+  posterTricolorRally: "/sites/malamahanadu/maha-dharna-poster-tricolor-rally.webp",
+  posterChaloIndiraPark: "/sites/malamahanadu/maha-dharna-poster-chalo-indira-park.webp",
+  posterBrushstroke: "/sites/malamahanadu/maha-dharna-poster-brushstroke.webp",
+  posterRoyalBlue: "/sites/malamahanadu/maha-dharna-poster-royal-blue.webp",
+  heroBannerPrimaryEn: "/sites/malamahanadu/maha-dharna-banner-wide-en.webp",
+  heroBannerLeadersWideEn: "/sites/malamahanadu/maha-dharna-banner-leaders-wide-en.webp",
+  heroBannerEmblemEn: "/sites/malamahanadu/maha-dharna-banner-emblem-en.webp",
+  posterCredentialsEn: "/sites/malamahanadu/maha-dharna-poster-credentials-en.webp",
+  posterGoldenCrowdEn: "/sites/malamahanadu/maha-dharna-poster-golden-crowd-en.webp",
+  posterTricolorRallyEn: "/sites/malamahanadu/maha-dharna-poster-tricolor-rally-en.webp",
+  posterChaloIndiraParkEn: "/sites/malamahanadu/maha-dharna-poster-chalo-indira-park-en.webp",
+  posterBrushstrokeEn: "/sites/malamahanadu/maha-dharna-poster-brushstroke-en.webp",
+  posterRoyalBlueEn: "/sites/malamahanadu/maha-dharna-poster-royal-blue-en.webp",
   chennaiahRanjithRoster: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162707/malamahanadu/site-assets/media/chennaiah-ranjith-roster-call.jpg",
 } as const;
 
@@ -93,7 +95,7 @@ export const SOCIAL_CHANNELS = [
     handle: "@malamahanadu.org",
     href: "https://www.facebook.com/malamahanadu.org",
     color: "#1877F2",
-    previewImage: SITE_ASSETS.bannerCampaign1,
+    previewImage: SITE_ASSETS.heroBannerPrimary,
     summary:
       "రోజువారీ సమాజ వార్తలు, అంబేద్కర్ జయంతి ఉత్సవాలు, జిల్లాల సభలు మరియు హైదరాబాద్ కేంద్ర కార్యాలయ ప్రత్యక్ష ప్రకటనలు.",
   },
@@ -103,7 +105,7 @@ export const SOCIAL_CHANNELS = [
     handle: "@malamahanadu5",
     href: "https://x.com/malamahanadu5",
     color: "#111827",
-    previewImage: SITE_ASSETS.heroBannerMahaDharna,
+    previewImage: SITE_ASSETS.heroBannerLeadersWide,
     summary:
       "ఎస్సీ రాజ్యాంగ రక్షణలు, రిజర్వేషన్ల న్యాయం, విద్యార్థి స్కాలర్‌షిప్‌లు మరియు జేఏసీ కార్యక్రమాలపై తక్షణ స్పందనలు.",
   },
@@ -113,7 +115,7 @@ export const SOCIAL_CHANNELS = [
     handle: "@malamahanadu_org",
     href: "https://www.instagram.com/malamahanadu_org/",
     color: "#E4405F",
-    previewImage: SITE_ASSETS.posterMahaDharnaTe,
+    previewImage: SITE_ASSETS.posterCredentials,
     summary:
       "తెలంగాణ మరియు ఆంధ్రప్రదేశ్ జిల్లాల సదస్సులు, యువజన నాయకత్వ శిబిరాలు మరియు సేవా కార్యక్రమాల ఫోటో కథనాలు.",
   },
@@ -247,69 +249,75 @@ export const TICKER_HEADLINES: {
 
 export const HERO_SLIDES: HeroSlideItem[] = [
   {
-    id: "banner-maha-dharna-roster",
+    id: "banner-maha-dharna-wide",
     title:
-      "మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో తీవ్ర అన్యాయం! మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు కేటాయించాలి! — మాలల మహా ధర్నా (డిసెంబర్ 27, 2026)",
-    image: SITE_ASSETS.heroBannerRosterCampaignTe,
+      "హలో మాల – చలో ఇందిరా పార్క్! మాలల మహా ధర్నా (27 డిసెంబర్ 2026 | ఆదివారం) — మొదటి 20 రోస్టర్ పాయింట్లలో రెండు పాయింట్లు కేటాయించాలి!",
+    image: SITE_ASSETS.heroBannerPrimary,
     href: "/#news-bulletins",
-    region: "telangana",
+    region: "central",
   },
   {
-    id: "banner-maha-dharna",
+    id: "banner-maha-dharna-leaders",
     title:
-      "మహా ధర్నా (డిసెంబర్ 27, 2026 | ఇందిరా పార్క్, హైదరాబాద్) — మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో జరిగిన అన్యాయాన్ని సరిదిద్దాలి! మొదటి 20 రోస్టర్ పాయింట్లలో 2 పాయింట్లు కేటాయించాలి!",
-    image: SITE_ASSETS.heroBannerMahaDharna,
-    href: "/#news-bulletins",
-    region: "telangana",
-  },
-  {
-    id: "banner-maha-dharna-demands",
-    title:
-      "మా హక్కులు అడుగుతున్నాం… అన్యాయం వద్దంటున్నాం! — 5 ప్రధాన డిమాండ్లు & డిసెంబర్ 27 ఇందిరా పార్క్ మహా ధర్నా పిలుపు",
-    image: SITE_ASSETS.heroBannerDemandsCampaignTe,
+      "మొదటి 20 రోస్టర్ పాయింట్లలో రెండు పాయింట్లు కేటాయించాలనే ప్రధాన డిమాండ్‌తో మాలల మహా ధర్నా — జి. చెన్నయ్య, బూరుగుల వెంకటేశ్వర్లు & డా. మంద రంజిత్ కుమార్",
+    image: SITE_ASSETS.heroBannerLeadersWide,
     href: "/#social-campaign-kit",
-    region: "telangana",
+    region: "central",
   },
   {
-    id: "banner-1",
-    title: "మాల మహానాడు — 2026–28 డిజిటల్ ఐడీ సభ్యత్వ నమోదు కార్యక్రమం",
-    image: SITE_ASSETS.heroBanner1,
+    id: "banner-maha-dharna-credentials",
+    title:
+      "హలో మాల – చలో ఇందిరా పార్క్! అందరూ ఆహ్వానితులే — 27 డిసెంబర్ 2026, ఇందిరా పార్క్, హైదరాబాద్",
+    image: SITE_ASSETS.posterCredentials,
+    href: "/#dec27-poll",
+    region: "central",
+  },
+  {
+    id: "banner-maha-dharna-emblem",
+    title:
+      "మాలల మహా ధర్నా — జై భీమ్! జై మాల! మొదటి 20 రోస్టర్ పాయింట్లలో రెండు పాయింట్లు",
+    image: SITE_ASSETS.heroBannerEmblem,
+    href: "/#news-bulletins",
+    region: "central",
+  },
+  {
+    id: "banner-maha-dharna-golden-crowd",
+    title:
+      "హలో మాల – చలో ఇందిరా పార్క్! జై భీమ్! జై మాల! — మాలల మహా ధర్నా ప్రచార పోస్టర్",
+    image: SITE_ASSETS.posterGoldenCrowd,
+    href: "/#social-campaign-kit",
+    region: "central",
+  },
+  {
+    id: "banner-maha-dharna-tricolor-rally",
+    title:
+      "జై భీమ్! జై మాల! — 27 డిసెంబర్ 2026 ఇందిరా పార్క్, హైదరాబాద్ మహా ధర్నా పిలుపు",
+    image: SITE_ASSETS.posterTricolorRally,
     href: "/membership",
     region: "central",
   },
   {
-    id: "banner-ts",
-    title: "తెలంగాణ మాల మహానాడు — 33 జిల్లాల సాధికారత & సంక్షేమ ప్రస్థానం",
-    image: SITE_ASSETS.heroBannerTs,
-    href: "/district-persons",
-    region: "telangana",
+    id: "banner-maha-dharna-chalo-indira",
+    title:
+      "చలో ఇందిరా పార్క్! మాలల మహా ధర్నా — మొదటి 20 రోస్టర్ పాయింట్లలో రెండు పాయింట్లు కేటాయించాలనే ప్రధాన డిమాండ్‌తో...",
+    image: SITE_ASSETS.posterChaloIndiraPark,
+    href: "/#dec27-upcoming-event",
+    region: "central",
   },
   {
-    id: "banner-ap",
-    title: "ఆంధ్రప్రదేశ్ మాల మహానాడు — కోస్తా & రాయలసీమ ఐక్యతా సదస్సు",
-    image: SITE_ASSETS.heroBannerAp,
-    href: "/district-persons",
-    region: "andhra_pradesh",
-  },
-  {
-    id: "banner-2",
-    title: "దళిత ఐక్యత — సమాన హక్కులు & రాజ్యాంగ పరిరక్షణ",
-    image: SITE_ASSETS.heroBanner2,
+    id: "banner-maha-dharna-brushstroke",
+    title:
+      "నిర్వహణ: మాల మహానాడు — 27 డిసెంబర్ 2026 (ఆదివారం) ఇందిరా పార్క్, హైదరాబాద్ మహా ధర్నా",
+    image: SITE_ASSETS.posterBrushstroke,
     href: "/key-persons",
     region: "central",
   },
   {
-    id: "banner-3",
-    title: "విద్య, వ్యవసాయం, మహిళా శక్తి & యువత ఉపాధి ప్రగతి",
-    image: SITE_ASSETS.heroBanner3,
+    id: "banner-maha-dharna-royal-blue",
+    title:
+      "హలో మాల – చలో ఇందిరా పార్క్! మాలల మహా ధర్నా — 27 డిసెంబర్ 2026 | మాల మహానాడు",
+    image: SITE_ASSETS.posterRoyalBlue,
     href: "/about",
-    region: "central",
-  },
-  {
-    id: "banner-4",
-    title: "వ్యవస్థాపక స్ఫూర్తి పి.వి. రావు — ప్రజా సేవా, విరాళాలు & ఐడీ తనిఖీ",
-    image: SITE_ASSETS.heroBanner4,
-    href: "/donations",
     region: "central",
   },
 ];
@@ -323,8 +331,8 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "మహా ధర్నా • ప్రధాన వార్త",
     categoryColor: "red",
     date: "డిసెంబర్ 27, 2026 | ఆదివారం",
-    image: SITE_ASSETS.heroBannerRosterCampaignTe,
-    posterImage: SITE_ASSETS.posterRosterFactsTe,
+    image: SITE_ASSETS.heroBannerPrimary,
+    posterImage: SITE_ASSETS.posterCredentials,
     excerpt:
       "తెలంగాణ SC వర్గీకరణ రోస్టర్ విధానంలో 7వ పాయింట్ గ్రూప్–I, 2 & 16వ పాయింట్లు గ్రూప్–II, 22వ పాయింట్ గ్రూప్–III — అంటే మొదటి 20లో మాలలకు ఒక్క అవకాశం కూడా లేదు! డిసెంబర్ 27న ఇందిరా పార్క్, హైదరాబాద్ వద్ద మాలల మహా ధర్నా.",
     body: [
@@ -347,8 +355,8 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     category: "5 ప్రధాన డిమాండ్లు",
     categoryColor: "gold",
     date: "డిసెంబర్ 27, 2026 | ఆదివారం",
-    image: SITE_ASSETS.heroBannerDemandsCampaignTe,
-    posterImage: SITE_ASSETS.posterRosterDemandsTe,
+    image: SITE_ASSETS.heroBannerLeadersWide,
+    posterImage: SITE_ASSETS.posterGoldenCrowd,
     excerpt:
       "మాలల ఆత్మగౌరవం కోసం, విద్యార్థుల భవిష్యత్తు కోసం, నిరుద్యోగ యువత ఉద్యోగాల కోసం ఇందిరా పార్క్, హైదరాబాద్‌లో డిసెంబర్ 27న జరిగే మహా ధర్నా డిమాండ్ల పత్రం.",
     body: [
@@ -1301,8 +1309,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     title:
       "రోస్టర్ పాయింట్ల అన్యాయంపై ప్రచార పోస్టర్ (జి. చెన్నయ్య & డా. రంజిత్ కుమార్) — మొదటి 20లో గ్రూప్–IIIకి 0 అవకాశాలు!",
     category: "సభలు",
-    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162592/malamahanadu/site-assets/hero-banner-roster-campaign-te.png",
-    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162704/malamahanadu/site-assets/maha-dharna-roster-facts-te.png",
+    thumbnail: SITE_ASSETS.posterGoldenCrowd,
+    src: SITE_ASSETS.posterGoldenCrowd,
     date: "డిసెంబర్ 27, 2026 | ఆదివారం",
     description:
       "7వ పాయింట్ గ్రూప్–I, 2 & 16 గ్రూప్–II, 22వ పాయింట్ గ్రూప్–III — మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు కేటాయించాలని డిమాండ్ చేస్తూ ఇందిరా పార్క్ మహా ధర్నా ప్రచార పోస్టర్.",
@@ -1312,13 +1320,13 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     id: "gal-roster-demands-poster-2026",
     type: "image",
     title:
-      "మాలల మహా ధర్నా 4 సమస్యలు & 5 ప్రధాన డిమాండ్ల పోస్టర్ — డిసెంబర్ 27, 2026 | ఇందిరా పార్క్, హైదరాబాద్",
+      "మాలల మహా ధర్నా జై భీమ్! జై మాల! ప్రచార పోస్టర్ — డిసెంబర్ 27, 2026 | ఇందిరా పార్క్, హైదరాబాద్",
     category: "సభలు",
-    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162561/malamahanadu/site-assets/hero-banner-demands-campaign-te.png",
-    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162693/malamahanadu/site-assets/maha-dharna-demands-te.png",
+    thumbnail: SITE_ASSETS.posterTricolorRally,
+    src: SITE_ASSETS.posterTricolorRally,
     date: "డిసెంబర్ 27, 2026 | ఆదివారం",
     description:
-      "మా హక్కులు అడుగుతున్నాం… అన్యాయం వద్దంటున్నాం! విద్యార్థుల భవిష్యత్తు & నిరుద్యోగ యువత ఉద్యోగాల కోసం 5 ప్రధాన డిమాండ్లు.",
+      "మా హక్కులు అడుగుతున్నాం… అన్యాయం వద్దంటున్నాం! విద్యార్థుల భవిష్యత్తు & నిరుద్యోగ యువత ఉద్యోగాల కోసం మాలల మహా ధర్నా పిలుపు.",
     region: "central",
   },
   {
@@ -1340,8 +1348,8 @@ export const INITIAL_GALLERY_ITEMS: GalleryMediaItem[] = [
     title:
       "మహా ధర్నా అధికారిక పోస్టర్ (27 డిసెంబర్ 2026 • ఇందిరా పార్క్, హైదరాబాద్) — మొదటి 20 రోస్టర్ పాయింట్లలో మాలలకు 2 పాయింట్లు!",
     category: "సభలు",
-    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162591/malamahanadu/site-assets/hero-banner-maha-dharna.png",
-    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162698/malamahanadu/site-assets/maha-dharna-poster-te.png",
+    thumbnail: SITE_ASSETS.posterCredentials,
+    src: SITE_ASSETS.posterCredentials,
     date: "27 డిసెంబర్ 2026 | ఆదివారం",
     description:
       "మాలలకు రోస్టర్ పాయింట్ల కేటాయింపులో జరిగిన అన్యాయాన్ని సరిదిద్దాలి! మా హక్కులు – మా వాటా – మా ఆత్మగౌరవం!",

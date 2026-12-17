@@ -1,49 +1,37 @@
-# Contributing
+# Contributing to Mala Mahanadu Portal
 
-Thanks for your interest in improving the **AI Website Cloner Template**! This guide covers how to contribute to the template itself.
+Thank you for helping improve the **Mala Mahanadu (`sivatejachary/Mala`)** civic portal.
 
-> **Note:** This repository is a *template*. If you just want to clone a website, don't open a PR here — click **Use this template** to make your own copy and work there (see the [README](README.md#quick-start)). Pull requests should improve the template: the `/clone-website` skill, support for the four documented agents, the scaffold, or the docs.
+## Ways to Contribute
 
-## Ways to contribute
+- **Portal UI & Bilingual Content** — Improve Telugu/English accessibility, responsiveness, and page components under `src/components/sites/malamahanadu/`.
+- **Backend APIs & Sync** — Enhance PostgreSQL queries, validation, social media sync connectors, or admin controls under `src/lib/server/` and `src/app/api/`.
+- **Security & Testing** — Strengthen input validation, rate limiting, and Playwright verification suites.
+- **Documentation** — Keep `README.md`, `AGENTS.md`, `.env.example`, and technical reports up to date.
 
-- **Improve the `/clone-website` skill** — sharper extraction, better prompts, new behaviors to detect
-- **Improve agent support** — fixes for Claude Code, Codex, Cursor, or OpenCode
-- **Fix bugs** in the Next.js scaffold
-- **Improve documentation** — the README, `AGENTS.md`, or the skill references
+Browse [open issues](https://github.com/sivatejachary/Mala/issues) for existing tasks or open a new issue before starting large architectural changes.
 
-Browse the [open issues](https://github.com/JCodesMore/ai-website-cloner-template/issues) for something to pick up. For substantial or potentially breaking changes, consider opening an issue first so we can align on the approach before significant work begins.
+## Development Setup
 
-## Development setup
-
-**Prerequisites:** [Node.js](https://nodejs.org/) 24+.
+**Prerequisites:** [Node.js](https://nodejs.org/) `24+` and a staging PostgreSQL database.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/ai-website-cloner-template.git
-cd ai-website-cloner-template
+git clone https://github.com/sivatejachary/Mala.git
+cd Mala
 npm ci
 ```
 
-Before opening a PR, make sure the project is green:
+Copy `.env.example` to `.env.local` and configure test credentials (`node scripts/setup-admin-secrets.mjs`). Never insert dummy records into the production database or commit `.env.local`.
+
+Before opening a pull request, confirm all checks pass:
 
 ```bash
 npm run check   # lint + typecheck + build
 ```
 
-## Source-of-truth files
+## Submitting a Pull Request
 
-Project instructions live in `AGENTS.md`. The canonical cloning workflow lives in `.agents/skills/clone-website/` and is read directly by Codex, Cursor, and OpenCode. Claude Code enters through `.claude/commands/clone-website.md`, which must remain a thin bridge rather than a second workflow copy.
-
-Edit the canonical skill and its references directly. There is no generation or synchronization step.
-
-## Submitting a pull request
-
-1. **Fork** the repo and create a branch off `master` (e.g. `fix/skill-hover-extraction` or `docs/clarify-setup`).
-2. Make your focused change in the appropriate source-of-truth file.
-3. Run `npm run check` and make sure it passes.
-4. Write a clear commit message that describes the change. Prefixes such as `fix:`, `feat:`, or `docs:` are welcome but not required.
-5. Open a PR against `master`, fill out the PR template, and link a relevant issue when one exists (for example, `Closes #123`).
-6. Keep PRs focused — one logical change per PR is much easier to review and merge.
-
-## Questions
-
-Ask in the [Discord community](https://discord.gg/hrTSX5yTpB) — happy to help you get started.
+1. Create a focused branch from `main` (for example, `fix/social-sync` or `feat/district-directory`).
+2. Keep changes scoped and avoid exposing secrets or local asset dumps (`images/`).
+3. Run `npm run check` (`eslint`, `tsc --noEmit`, `next build`) and ensure zero errors.
+4. Open a pull request against `main`, fill out the PR checklist, and reference related issues.

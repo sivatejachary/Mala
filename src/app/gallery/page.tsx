@@ -118,7 +118,14 @@ export default function GalleryPage() {
                 onClick={() => setSelectedItemId(item.id)}
                 className="group text-left rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:border-[#0747a6] hover:shadow-md transition-all cursor-pointer"
               >
-                <div className="relative h-56 bg-slate-900 overflow-hidden">
+                <div
+                  className={cn(
+                    "relative h-56 overflow-hidden",
+                    item.id.includes("poster-2026")
+                      ? "bg-[#071530]"
+                      : "bg-slate-900",
+                  )}
+                >
                   <Image
                     src={optimizeCloudinaryImageUrl(item.thumbnail, 560)}
                     alt={item.title}
@@ -126,7 +133,12 @@ export default function GalleryPage() {
                     height={360}
                     loading={idx < 6 ? "eager" : "lazy"}
                     decoding="async"
-                    className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className={cn(
+                      "size-full group-hover:scale-105 transition-transform duration-300",
+                      item.id.includes("poster-2026")
+                        ? "object-contain"
+                        : "object-cover",
+                    )}
                   />
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1.5 text-[11px] font-bold leading-none text-white">
                     {item.type === "video" ? (

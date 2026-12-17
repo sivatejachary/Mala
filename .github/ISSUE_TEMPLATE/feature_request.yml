@@ -36,11 +36,12 @@ body:
     attributes:
       label: Category
       options:
-        - Cloning pipeline
-        - Asset extraction
-        - Component generation
-        - Documentation
-        - Developer experience
+        - Frontend UI & Pages
+        - Social Media Integration
+        - PostgreSQL & APIs
+        - Admin Dashboard
+        - Security & Authentication
+        - SEO & Documentation
         - Other
 
   - type: textarea

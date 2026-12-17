@@ -59,13 +59,7 @@ export const metadata: Metadata = {
     "content-owner": "Mala Mahanadu National Committee",
     "msapplication-TileColor": "#0747a6",
     "msapplication-TileImage": "/icon-144.png",
-  },
-  alternates: {
-    canonical: "/",
-    languages: {
-      "te-IN": "/",
-      "en-IN": "/",
-    },
+    "msapplication-config": "/browserconfig.xml",
   },
   openGraph: {
     title: "మాల మహానాడు — Mala Mahanadu Official | MalaMahanadu (TS & AP)",
@@ -78,10 +72,16 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: SITE_ASSETS.heroBanner1,
-        width: 1200,
-        height: 630,
+        url: SITE_ASSETS.heroBannerPrimary,
+        width: 1024,
+        height: 576,
         alt: "Mala Mahanadu (మాల మహానాడు / MalaMahanadu) Official Banner",
+      },
+      {
+        url: "/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "Mala Mahanadu (మాల మహానాడు) Official Logo",
       },
     ],
   },
@@ -90,7 +90,7 @@ export const metadata: Metadata = {
     title: "మాల మహానాడు — Mala Mahanadu Official | MalaMahanadu",
     description:
       "Official Mala Mahanadu portal — Digital Membership ID, SC Welfare Schemes, Application Tracker & Community Knowledge Centre across Telangana & Andhra Pradesh.",
-    images: [SITE_ASSETS.heroBanner1],
+    images: [SITE_ASSETS.heroBannerPrimary],
   },
   robots: {
     index: true,
@@ -121,6 +121,11 @@ export const metadata: Metadata = {
     apple: [
       {
         url: "/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+      {
+        url: "/apple-touch-icon-precomposed.png",
         sizes: "180x180",
         type: "image/png",
       },

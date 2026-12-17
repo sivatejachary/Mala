@@ -939,7 +939,7 @@ async function fetchPublicBootstrapFromDb(): Promise<PublicBootstrapSnapshot> {
 
 const getNextCachedPublicBootstrap = unstable_cache(
   async () => fetchPublicBootstrapFromDb(),
-  ["mm-public-bootstrap-v2"],
+  ["mm-public-bootstrap-v4"],
   {
     tags: [BOOTSTRAP_CACHE_TAG],
     revalidate: 60,

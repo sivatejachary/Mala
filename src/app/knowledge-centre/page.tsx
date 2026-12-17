@@ -1,8 +1,7 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
@@ -19,13 +18,22 @@ import type { KnowledgeCentreArticle } from "@/types/malamahanadu";
 
 type TopicFilter = "all" | KnowledgeCentreArticle["category"];
 
-function KnowledgeCentreContent() {
+function subscribeNoop(): () => void {
+  return () => {};
+}
+
+export default function KnowledgeCentrePage() {
   const locale = useLocale();
-  const searchParams = useSearchParams();
   const content = usePortalContent();
   const t = getUiCopy(locale).knowledgeCentre;
 
-  const [query, setQuery] = useState(() => searchParams.get("q")?.trim() ?? "");
+  const urlQuery = useSyncExternalStore(
+    subscribeNoop,
+    () => new URLSearchParams(window.location.search).get("q")?.trim() ?? "",
+    () => "",
+  );
+  const [queryOverride, setQueryOverride] = useState<string | null>(null);
+  const query = queryOverride ?? urlQuery;
   const [topic, setTopic] = useState<TopicFilter>("all");
 
   const filteredArticles = useMemo(() => {
@@ -59,7 +67,7 @@ function KnowledgeCentreContent() {
             <input
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => setQueryOverride(e.target.value)}
               placeholder={t.searchPlaceholder}
               className="w-full rounded-lg border border-slate-300 pl-10 pr-4 py-2.5 text-sm focus:border-[#0747a6] focus:outline-none"
             />
@@ -215,13 +223,5 @@ function KnowledgeCentreContent() {
         </section>
       </div>
     </SiteShell>
-  );
-}
-
-export default function KnowledgeCentrePage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-white" />}>
-      <KnowledgeCentreContent />
-    </Suspense>
   );
 }

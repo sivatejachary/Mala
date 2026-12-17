@@ -1,8 +1,7 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Building2,
@@ -51,16 +50,27 @@ function formatTrackingDate(raw: string, locale: "te" | "en"): string {
   );
 }
 
-function TrackApplicationContent() {
+function subscribeNoop(): () => void {
+  return () => {};
+}
+
+export default function TrackApplicationPage() {
   const locale = useLocale();
-  const searchParams = useSearchParams();
   const ui = getUiCopy(locale);
   const t = ui.track;
   const complaintCategories = ui.complaints.categories;
 
-  const [referenceId, setReferenceId] = useState(
-    () => searchParams.get("ref")?.trim().toUpperCase() ?? "",
+  const urlRef = useSyncExternalStore(
+    subscribeNoop,
+    () =>
+      new URLSearchParams(window.location.search)
+        .get("ref")
+        ?.trim()
+        .toUpperCase() ?? "",
+    () => "",
   );
+  const [referenceIdOverride, setReferenceIdOverride] = useState<string | null>(null);
+  const referenceId = referenceIdOverride ?? urlRef;
   const [phoneNumber, setPhoneNumber] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -123,7 +133,7 @@ function TrackApplicationContent() {
                     type="text"
                     required
                     value={referenceId}
-                    onChange={(e) => setReferenceId(e.target.value)}
+                    onChange={(e) => setReferenceIdOverride(e.target.value)}
                     placeholder={t.refPlaceholder}
                     className="w-full rounded-lg border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm font-mono uppercase focus:border-[#0747a6] focus:outline-none"
                   />
@@ -343,13 +353,5 @@ function TrackApplicationContent() {
         </div>
       </div>
     </SiteShell>
-  );
-}
-
-export default function TrackApplicationPage() {
-  return (
-    <Suspense fallback={null}>
-      <TrackApplicationContent />
-    </Suspense>
   );
 }

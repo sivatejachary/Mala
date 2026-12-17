@@ -30,12 +30,12 @@ const KEYS = {
   members: "mm_portal_members_v3",
   donations: "mm_portal_donations_v3",
   complaints: "mm_portal_complaints_v3",
-  gallery: "mm_portal_gallery_v4",
+  gallery: "mm_portal_gallery_v6",
   poll: "mm_portal_poll_v3",
   pollConfig: "mm_portal_poll_cfg_v1",
   pollVoted: "mm_portal_poll_voted_v3",
   visitorCount: "mm_portal_visitors_v3",
-  cmsOverrides: "mm_portal_cms_v1",
+  cmsOverrides: "mm_portal_cms_v3",
   membershipDraft: "membership_form_te",
   locale: "mm_portal_lang_v1",
   region: "mm_portal_region_v1",
@@ -299,7 +299,7 @@ export function useAdminMfaEnabled(): boolean {
 
 let adminBootstrapped = false;
 let publicBootstrapPromise: Promise<void> | null = null;
-const BOOTSTRAP_FRESH_KEY = "mm_portal_boot_ts_v1";
+const BOOTSTRAP_FRESH_KEY = "mm_portal_boot_ts_v3";
 const BOOTSTRAP_FRESH_MS = 30_000;
 
 /** Syncs public gallery, poll, session status, CMS overrides & visitor count in ONE request. */

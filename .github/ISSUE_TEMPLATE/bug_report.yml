@@ -23,9 +23,9 @@ body:
       label: Steps to Reproduce
       description: Step-by-step instructions to reproduce the behavior.
       placeholder: |
-        1. Run `/clone-website https://example.com`
-        2. Wait for agents to finish
-        3. See error in terminal...
+        1. Open https://www.malamahanadu.org/ (or affected route)
+        2. Perform the action
+        3. Observe error or unexpected behavior...
     validations:
       required: true
 
@@ -48,9 +48,9 @@ body:
   - type: input
     id: target-url
     attributes:
-      label: Target URL
-      description: The website URL you were trying to clone (if applicable).
-      placeholder: https://example.com
+      label: Affected Page or Endpoint
+      description: The portal route or API endpoint where the bug occurs.
+      placeholder: https://www.malamahanadu.org/membership
 
   - type: dropdown
     id: os

@@ -53,7 +53,7 @@ export const SOCIAL_CHANNELS_EN = [
     handle: "@malamahanadu.org",
     href: "https://www.facebook.com/malamahanadu.org",
     color: "#1877F2",
-    previewImage: SITE_ASSETS.bannerCampaign1,
+    previewImage: SITE_ASSETS.heroBannerPrimaryEn,
     summary:
       "Daily community bulletins, Dr. Ambedkar Jayanti observances, district rallies, and Hyderabad headquarters updates.",
   },
@@ -63,7 +63,7 @@ export const SOCIAL_CHANNELS_EN = [
     handle: "@malamahanadu5",
     href: "https://x.com/malamahanadu5",
     color: "#111827",
-    previewImage: SITE_ASSETS.heroBannerMahaDharna,
+    previewImage: SITE_ASSETS.heroBannerLeadersWideEn,
     summary:
       "Immediate responses on SC constitutional safeguards, reservation justice, student scholarships, and JAC programs.",
   },
@@ -73,7 +73,7 @@ export const SOCIAL_CHANNELS_EN = [
     handle: "@malamahanadu_org",
     href: "https://www.instagram.com/malamahanadu_org/",
     color: "#E4405F",
-    previewImage: SITE_ASSETS.posterMahaDharnaEn,
+    previewImage: SITE_ASSETS.posterCredentialsEn,
     summary:
       "Visual dispatches from Telangana & Andhra Pradesh district meetings, youth leadership camps, and welfare drives.",
   },
@@ -207,69 +207,75 @@ export const TICKER_HEADLINES_EN: {
 
 export const HERO_SLIDES_EN: HeroSlideItem[] = [
   {
-    id: "banner-maha-dharna-roster",
+    id: "banner-maha-dharna-wide",
     title:
-      "Severe Injustice to Malas in Roster Allocation! Allocate 2 Points in First 20 Roster Points! — Mala Maha Dharna (Dec 27, 2026)",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162588/malamahanadu/site-assets/hero-banner-en-roster-campaign.png",
+      "Hello Mala – Chalo Indira Park! Malala Maha Dharna (Dec 27, 2026 | Sunday) — Allocate 2 Points in First 20 Roster Points!",
+    image: SITE_ASSETS.heroBannerPrimaryEn,
     href: "/#news-bulletins",
-    region: "telangana",
+    region: "central",
   },
   {
-    id: "banner-maha-dharna",
+    id: "banner-maha-dharna-leaders",
     title:
-      "Maha Dharna (Dec 27, 2026 | Indira Park, Hyderabad) — Correct the Injustice Done to Malas in Roster Point Allocation! Allocate 2 Points in First 20 Roster Points!",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162586/malamahanadu/site-assets/hero-banner-en-maha-dharna.png",
-    href: "/#news-bulletins",
-    region: "telangana",
-  },
-  {
-    id: "banner-maha-dharna-demands",
-    title:
-      "We Demand Our Rights… We Reject Injustice! — 5 Key Demands & Dec 27 Indira Park Maha Dharna Call",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162584/malamahanadu/site-assets/hero-banner-en-demands-campaign.png",
+      "Mala Maha Dharna Demanding 2 Roster Points in First 20 — G. Chennaiah, Burugula Venkateswarlu & Dr. Manda Ranjith Kumar",
+    image: SITE_ASSETS.heroBannerLeadersWideEn,
     href: "/#social-campaign-kit",
-    region: "telangana",
+    region: "central",
   },
   {
-    id: "banner-1",
-    title: "Mala Mahanadu — Digital ID Membership Drive (2026–2028)",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162562/malamahanadu/site-assets/hero-banner-en-1.png",
+    id: "banner-maha-dharna-credentials",
+    title:
+      "Hello Mala – Chalo Indira Park! All Are Invited — Dec 27, 2026 at Indira Park, Hyderabad",
+    image: SITE_ASSETS.posterCredentialsEn,
+    href: "/#dec27-poll",
+    region: "central",
+  },
+  {
+    id: "banner-maha-dharna-emblem",
+    title:
+      "Malala Maha Dharna — Jai Bhim! Jai Mala! Two Points in First 20 Roster Points",
+    image: SITE_ASSETS.heroBannerEmblemEn,
+    href: "/#news-bulletins",
+    region: "central",
+  },
+  {
+    id: "banner-maha-dharna-golden-crowd",
+    title:
+      "Hello Mala – Chalo Indira Park! Jai Bhim! Jai Mala! — Malala Maha Dharna Campaign Poster",
+    image: SITE_ASSETS.posterGoldenCrowdEn,
+    href: "/#social-campaign-kit",
+    region: "central",
+  },
+  {
+    id: "banner-maha-dharna-tricolor-rally",
+    title:
+      "Jai Bhim! Jai Mala! — Dec 27, 2026 Indira Park, Hyderabad Maha Dharna Call",
+    image: SITE_ASSETS.posterTricolorRallyEn,
     href: "/membership",
     region: "central",
   },
   {
-    id: "banner-ts",
-    title: "Telangana Mala Mahanadu — 33 Districts Unity & Welfare Drive",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162589/malamahanadu/site-assets/hero-banner-en-ts.png",
-    href: "/district-persons",
-    region: "telangana",
+    id: "banner-maha-dharna-chalo-indira",
+    title:
+      "Chalo Indira Park! Malala Maha Dharna — With the Primary Demand of 2 Points in First 20 Roster Points",
+    image: SITE_ASSETS.posterChaloIndiraParkEn,
+    href: "/#dec27-upcoming-event",
+    region: "central",
   },
   {
-    id: "banner-ap",
-    title: "Andhra Pradesh Mala Mahanadu — Coastal & Rayalaseema Conclave",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162568/malamahanadu/site-assets/hero-banner-en-ap.png",
-    href: "/district-persons",
-    region: "andhra_pradesh",
-  },
-  {
-    id: "banner-2",
-    title: "Dalit Unity, Equal Rights & Constitutional Safeguards",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162565/malamahanadu/site-assets/hero-banner-en-2.png",
+    id: "banner-maha-dharna-brushstroke",
+    title:
+      "Organized by Mala Mahanadu — Dec 27, 2026 (Sunday) Indira Park, Hyderabad Maha Dharna",
+    image: SITE_ASSETS.posterBrushstrokeEn,
     href: "/key-persons",
     region: "central",
   },
   {
-    id: "banner-3",
-    title: "Education, Agriculture, Women's Dignity & Youth Jobs",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162566/malamahanadu/site-assets/hero-banner-en-3.png",
+    id: "banner-maha-dharna-royal-blue",
+    title:
+      "Hello Mala – Chalo Indira Park! Malala Maha Dharna — Dec 27, 2026 | Mala Mahanadu",
+    image: SITE_ASSETS.posterRoyalBlueEn,
     href: "/about",
-    region: "central",
-  },
-  {
-    id: "banner-4",
-    title: "Founder Legacy P.V. Rao — Donations, Grievances & QR Verification",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162567/malamahanadu/site-assets/hero-banner-en-4.png",
-    href: "/donations",
     region: "central",
   },
 ];
@@ -283,8 +289,8 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "Maha Dharna • Main Headline",
     categoryColor: "red",
     date: "Dec 27, 2026 | Sunday",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162588/malamahanadu/site-assets/hero-banner-en-roster-campaign.png",
-    posterImage: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162701/malamahanadu/site-assets/maha-dharna-roster-facts-en.png",
+    image: SITE_ASSETS.heroBannerPrimaryEn,
+    posterImage: SITE_ASSETS.posterCredentialsEn,
     excerpt:
       "Point 7 Gr-I, Points 2 & 16 Gr-II, Point 22 Gr-III — ZERO roster points for Group-III in the first 20 despite 5% reservation! Join Mala Maha Dharna on Dec 27, 2026 at Indira Park, Hyderabad.",
     body: [
@@ -307,8 +313,8 @@ export const NEWS_ARTICLES_EN: NewsArticle[] = [
     category: "5 Key Demands",
     categoryColor: "gold",
     date: "Dec 27, 2026 | Sunday",
-    image: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162584/malamahanadu/site-assets/hero-banner-en-demands-campaign.png",
-    posterImage: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162691/malamahanadu/site-assets/maha-dharna-demands-en.png",
+    image: SITE_ASSETS.heroBannerLeadersWideEn,
+    posterImage: SITE_ASSETS.posterGoldenCrowdEn,
     excerpt:
       "For Mala self-respect, students' future, and unemployed youth jobs — charter of 4 problems & 5 core demands for Dec 27 Maha Dharna.",
     body: [
@@ -1261,8 +1267,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     title:
       "Roster Point Injustice Campaign Poster (G. Chennaiah & Dr. Ranjith Kumar) — Zero Group-III Points in First 20!",
     category: "Rallies",
-    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162588/malamahanadu/site-assets/hero-banner-en-roster-campaign.png",
-    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162701/malamahanadu/site-assets/maha-dharna-roster-facts-en.png",
+    thumbnail: SITE_ASSETS.posterGoldenCrowdEn,
+    src: SITE_ASSETS.posterGoldenCrowdEn,
     date: "Dec 27, 2026 | Sunday",
     description:
       "Point 7 Gr-I, Points 2 & 16 Gr-II, Point 22 Gr-III — official social campaign poster demanding 2 roster points for Malas in first 20.",
@@ -1272,13 +1278,13 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     id: "gal-roster-demands-poster-2026",
     type: "image",
     title:
-      "Mala Maha Dharna 4 Problems & 5 Key Demands Poster — Dec 27, 2026 | Indira Park, Hyderabad",
+      "Mala Maha Dharna Jai Bhim! Jai Mala! Rally Poster — Dec 27, 2026 | Indira Park, Hyderabad",
     category: "Rallies",
-    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162584/malamahanadu/site-assets/hero-banner-en-demands-campaign.png",
-    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162691/malamahanadu/site-assets/maha-dharna-demands-en.png",
+    thumbnail: SITE_ASSETS.posterTricolorRallyEn,
+    src: SITE_ASSETS.posterTricolorRallyEn,
     date: "Dec 27, 2026 | Sunday",
     description:
-      "We Demand Our Rights… We Reject Injustice! Charter of 5 key demands for students, unemployed youth, and Mala self-respect.",
+      "We Demand Our Rights… We Reject Injustice! Official mobilization poster for students, unemployed youth, and Mala self-respect.",
     region: "central",
   },
   {
@@ -1300,8 +1306,8 @@ export const INITIAL_GALLERY_ITEMS_EN: GalleryMediaItem[] = [
     title:
       "Maha Dharna Official Poster (27 Dec 2026 • Indira Park, Hyderabad) — Allocate 2 Roster Points to Malas in First 20!",
     category: "Rallies",
-    thumbnail: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162586/malamahanadu/site-assets/hero-banner-en-maha-dharna.png",
-    src: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162695/malamahanadu/site-assets/maha-dharna-poster-en.png",
+    thumbnail: SITE_ASSETS.posterCredentialsEn,
+    src: SITE_ASSETS.posterCredentialsEn,
     date: "27 Dec 2026 | Sunday",
     description:
       "Correct the injustice in roster point allocation! Our Rights – Our Share – Our Self-Respect!",

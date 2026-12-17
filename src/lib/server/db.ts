@@ -910,6 +910,129 @@ async function seedDatabase(client: PoolClient): Promise<void> {
       );
     }
 
+    const newBannersCheck = await client.query<{ value: string }>(
+      `SELECT value::text FROM site_metrics WHERE key = 'maha_dharna_new_banners_v3'`,
+    );
+    if (newBannersCheck.rowCount === 0) {
+      await client.query(
+        `INSERT INTO site_content (locale, section, payload_json, updated_at)
+         VALUES
+           ('te', 'heroSlides', $1, $3),
+           ('en', 'heroSlides', $2, $3)
+         ON CONFLICT (locale, section)
+         DO UPDATE SET payload_json = EXCLUDED.payload_json, updated_at = EXCLUDED.updated_at`,
+        [JSON.stringify(HERO_SLIDES), JSON.stringify(HERO_SLIDES_EN), seedTs],
+      );
+
+      const newsByLocale: Array<{
+        locale: "te" | "en";
+        articles: typeof NEWS_ARTICLES;
+      }> = [
+        { locale: "te", articles: NEWS_ARTICLES },
+        { locale: "en", articles: NEWS_ARTICLES_EN },
+      ];
+      for (const entry of newsByLocale) {
+        const canonicalMap = new Map(
+          entry.articles
+            .filter(
+              (a) =>
+                a.id === "maha-dharna-roster-points-2026" ||
+                a.id === "maha-dharna-demands-charter-2026",
+            )
+            .map((a) => [a.id, a]),
+        );
+        const rowRes = await client.query<{ payload_json: string }>(
+          `SELECT payload_json FROM site_content WHERE locale = $1 AND section = 'newsArticles'`,
+          [entry.locale],
+        );
+        if ((rowRes.rowCount ?? 0) > 0) {
+          try {
+            const parsed = JSON.parse(rowRes.rows[0].payload_json) as Array<{
+              id?: string;
+              image?: string;
+              posterImage?: string;
+            }>;
+            if (Array.isArray(parsed)) {
+              let changed = false;
+              const updated = parsed.map((item) => {
+                const canonical = item.id ? canonicalMap.get(item.id) : undefined;
+                if (!canonical) return item;
+                if (
+                  item.image !== canonical.image ||
+                  item.posterImage !== canonical.posterImage
+                ) {
+                  changed = true;
+                  return {
+                    ...item,
+                    image: canonical.image,
+                    ...(canonical.posterImage
+                      ? { posterImage: canonical.posterImage }
+                      : {}),
+                  };
+                }
+                return item;
+              });
+              if (changed) {
+                await client.query(
+                  `UPDATE site_content SET payload_json = $1, updated_at = $2 WHERE locale = $3 AND section = 'newsArticles'`,
+                  [JSON.stringify(updated), seedTs, entry.locale],
+                );
+              }
+            }
+          } catch {
+            // Keep existing malformed row untouched
+          }
+        }
+      }
+
+      const targetPosterIds = new Set([
+        "gal-roster-facts-poster-2026",
+        "gal-roster-demands-poster-2026",
+        "gal-maha-dharna-poster-2026",
+      ]);
+      const updatedGalleryItems = INITIAL_GALLERY_ITEMS.filter((item) =>
+        targetPosterIds.has(item.id),
+      );
+      for (let idx = 0; idx < updatedGalleryItems.length; idx += 1) {
+        const item = updatedGalleryItems[idx];
+        const createdAt = new Date(
+          Date.UTC(2026, 11, 27, 12, Math.max(0, 30 - idx)),
+        ).toISOString();
+        await client.query(
+          `INSERT INTO gallery_items (
+            id, title, category, type, src, thumbnail, date, description, region, updated_at, created_at
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, '', $10)
+          ON CONFLICT (id) DO UPDATE SET
+            title = EXCLUDED.title,
+            category = EXCLUDED.category,
+            type = EXCLUDED.type,
+            src = EXCLUDED.src,
+            thumbnail = EXCLUDED.thumbnail,
+            date = EXCLUDED.date,
+            description = EXCLUDED.description,
+            region = EXCLUDED.region,
+            updated_at = ''`,
+          [
+            item.id,
+            item.title,
+            item.category,
+            item.type,
+            item.src,
+            item.thumbnail,
+            item.date,
+            item.description,
+            item.region ?? "central",
+            createdAt,
+          ],
+        );
+      }
+
+      await client.query(
+        `INSERT INTO site_metrics (key, value) VALUES ('maha_dharna_new_banners_v3', 1)
+         ON CONFLICT (key) DO UPDATE SET value = 1`,
+      );
+    }
+
     await client.query("COMMIT");
   } catch (err) {
     await client.query("ROLLBACK");
@@ -927,9 +1050,9 @@ export async function getDb(): Promise<Pool> {
     globalThis.__mmPgInitPromise = (async () => {
       try {
         const fastReady = await pool.query<{ count: string }>(
-          "SELECT COUNT(*)::text AS count FROM site_metrics WHERE key IN ('cloudinary_assets_and_text_v1', 'admin_users_schema_v1', 'social_media_schema_v1', 'bhaindla_srinivas_bio_v1', 'important_persons_v1') AND value = 1",
+          "SELECT COUNT(*)::text AS count FROM site_metrics WHERE key IN ('cloudinary_assets_and_text_v1', 'admin_users_schema_v1', 'social_media_schema_v1', 'bhaindla_srinivas_bio_v1', 'important_persons_v1', 'maha_dharna_new_banners_v3') AND value = 1",
         );
-        if (Number(fastReady.rows[0]?.count ?? 0) >= 5) {
+        if (Number(fastReady.rows[0]?.count ?? 0) >= 6) {
           return;
         }
       } catch {
@@ -967,6 +1090,9 @@ export async function queryFast<R extends QueryResultRow>(
   sql: string,
   params: unknown[] = [],
 ): Promise<R[]> {
+  if (!globalThis.__mmPgInitPromise) {
+    await getDb();
+  }
   const pool = getPoolInstance();
   try {
     const res = await pool.query<R>(sql, params);

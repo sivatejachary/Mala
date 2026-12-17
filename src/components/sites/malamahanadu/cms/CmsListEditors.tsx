@@ -1297,7 +1297,7 @@ export function BannersAndTickerEditor({
                 setEditingBanner({
                   id: `banner-${Date.now()}`,
                   title: "",
-                  image: SITE_ASSETS.heroBanner1,
+                  image: SITE_ASSETS.heroBannerPrimary,
                   href: "/membership",
                   region: "central",
                 });
@@ -1321,7 +1321,7 @@ export function BannersAndTickerEditor({
                 alt={slide.title}
                 width={640}
                 height={240}
-                className="w-full h-36 object-cover bg-slate-100"
+                className="w-full h-36 object-contain bg-[#071530]"
               />
               <div className="p-3.5 flex items-center justify-between gap-2">
                 <div className="min-w-0">

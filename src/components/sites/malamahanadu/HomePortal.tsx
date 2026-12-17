@@ -465,40 +465,40 @@ export function HomePortal() {
           : "తొలి 20లో 0 — జి. చెన్నయ్య & డా. రంజిత్",
       src:
         locale === "en"
-          ? SITE_ASSETS.posterRosterFactsEn
-          : SITE_ASSETS.posterRosterFactsTe,
+          ? SITE_ASSETS.posterGoldenCrowdEn
+          : SITE_ASSETS.posterGoldenCrowd,
     },
     {
       id: "poster-demands",
       galleryId: "gal-roster-demands-poster-2026",
       title:
         locale === "en"
-          ? "2. 4 Problems & 5 Demands"
-          : "2. 4 సమస్యలు & 5 డిమాండ్ల పోస్టర్",
+          ? "2. Jai Bhim! Jai Mala! Rally"
+          : "2. జై భీమ్! జై మాల! ర్యాలీ పోస్టర్",
       sub:
         locale === "en"
-          ? "Complete Youth & Student Charter"
-          : "నిరుద్యోగ యువత & విద్యార్థుల డిమాండ్లు",
+          ? "2 Roster Points in First 20 • Rally Call"
+          : "మొదటి 20 రోస్టర్ పాయింట్లలో 2 పాయింట్లు",
       src:
         locale === "en"
-          ? SITE_ASSETS.posterRosterDemandsEn
-          : SITE_ASSETS.posterRosterDemandsTe,
+          ? SITE_ASSETS.posterTricolorRallyEn
+          : SITE_ASSETS.posterTricolorRally,
     },
     {
       id: "poster-maha-dharna",
       galleryId: "gal-maha-dharna-poster-2026",
       title:
         locale === "en"
-          ? "3. Dec 27 Maha Dharna Call"
-          : "3. డిసెంబర్ 27 మహా ధర్నా పోస్టర్",
+          ? "3. Dec 27 Maha Dharna Official Poster"
+          : "3. డిసెంబర్ 27 మహా ధర్నా అధికారిక పోస్టర్",
       sub:
         locale === "en"
           ? "Indira Park • Sunday Rally Call"
           : "ఇందిరా పార్క్ • ఆదివారం ప్రచార పోస్టర్",
       src:
         locale === "en"
-          ? SITE_ASSETS.posterMahaDharnaEn
-          : SITE_ASSETS.posterMahaDharnaTe,
+          ? SITE_ASSETS.posterCredentialsEn
+          : SITE_ASSETS.posterCredentials,
     },
     {
       id: "photo-leaders",
@@ -617,22 +617,9 @@ export function HomePortal() {
       >
         <div className="relative w-full overflow-hidden">
           <div
-            className="relative w-full z-10"
+            className="relative w-full h-[320px] sm:h-[440px] md:h-[500px] lg:h-[540px] xl:h-[580px] z-10"
             style={{ perspective: "1600px", transformStyle: "preserve-3d" }}
           >
-            {/* Invisible aspect-ratio sizer locking height with zero layout shift */}
-            {scopedHeroSlides[0] && (
-              <Image
-                src={optimizeCloudinaryImageUrl(scopedHeroSlides[0].image, 1280)}
-                alt=""
-                aria-hidden="true"
-                width={1280}
-                height={720}
-                loading="eager"
-                className="w-full h-auto block opacity-0 pointer-events-none select-none"
-              />
-            )}
-
             {scopedHeroSlides.map((slide, idx) => {
               let rel = idx - safeHeroIdx;
               if (slideCount > 2) {
@@ -669,21 +656,38 @@ export function HomePortal() {
                     transitionDuration: "850ms",
                   }}
                   className={cn(
-                    "absolute inset-0 w-full h-full block focus:outline-none transition-all ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform",
+                    "absolute inset-0 w-full h-full block overflow-hidden focus:outline-none transition-all ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform",
                     isActive ? "pointer-events-auto" : "pointer-events-none",
                   )}
                 >
                   {shouldMountSlideImg && (
-                    <Image
-                      src={optimizeCloudinaryImageUrl(slide.image, 1280)}
-                      alt={slide.title}
-                      width={1280}
-                      height={720}
-                      loading="eager"
-                      preload={isActive && idx === 0}
-                      decoding={isActive ? "sync" : "async"}
-                      className="w-full h-full object-contain block select-none"
-                    />
+                    <>
+                      <Image
+                        src={optimizeCloudinaryImageUrl(slide.image, 1280)}
+                        alt=""
+                        aria-hidden="true"
+                        width={640}
+                        height={360}
+                        loading={isActive ? "eager" : "lazy"}
+                        decoding="async"
+                        className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-40 pointer-events-none select-none"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-black/25 pointer-events-none"
+                      />
+                      <Image
+                        src={optimizeCloudinaryImageUrl(slide.image, 1280)}
+                        alt={slide.title}
+                        width={1280}
+                        height={720}
+                        loading={isActive ? "eager" : "lazy"}
+                        fetchPriority={isActive ? "high" : "low"}
+                        preload={isActive}
+                        decoding={isActive ? "sync" : "async"}
+                        className="relative z-10 w-full h-full object-contain block select-none drop-shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
+                      />
+                    </>
                   )}
                 </Link>
               );
@@ -863,13 +867,15 @@ export function HomePortal() {
             >
               <Image
                 src={optimizeCloudinaryImageUrl(
-                  locale === "en" ? SITE_ASSETS.posterMahaDharnaEn : SITE_ASSETS.posterMahaDharnaTe,
+                  locale === "en"
+                    ? SITE_ASSETS.posterCredentialsEn
+                    : SITE_ASSETS.posterCredentials,
                   400,
                 )}
                 alt={locale === "en" ? "Dec 27 Maha Dharna Invitation Poster" : "డిసెంబర్ 27 మహా ధర్నా ఆహ్వాన పోస్టర్"}
                 width={400}
-                height={500}
-                loading="lazy"
+                height={533}
+                loading="eager"
                 decoding="async"
                 className="w-full h-auto block"
               />
@@ -1328,10 +1334,10 @@ export function HomePortal() {
                 key={card.id}
                 className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs flex flex-col justify-between"
               >
-                <button
+                  <button
                   type="button"
                   onClick={() => setLightboxItemId(card.galleryId)}
-                  className="block relative h-44 bg-[#071530] overflow-hidden cursor-pointer group"
+                  className="block relative h-56 sm:h-60 bg-[#071530] overflow-hidden cursor-pointer group"
                 >
                   <Image
                     src={optimizeCloudinaryImageUrl(card.src, 560)}
@@ -2023,7 +2029,14 @@ export function HomePortal() {
                   onClick={() => setLightboxItemId(item.id)}
                   className="group text-left rounded-lg border border-slate-200 overflow-hidden bg-slate-50 hover:border-[#0747a6] transition-colors cursor-pointer"
                 >
-                  <div className="relative h-44 bg-slate-200 overflow-hidden">
+                  <div
+                    className={cn(
+                      "relative h-44 overflow-hidden",
+                      item.id.includes("poster-2026")
+                        ? "bg-[#071530]"
+                        : "bg-slate-200",
+                    )}
+                  >
                     <Image
                       src={optimizeCloudinaryImageUrl(item.thumbnail, 560)}
                       alt={item.title}
@@ -2031,7 +2044,12 @@ export function HomePortal() {
                       height={352}
                       loading="lazy"
                       decoding="async"
-                      className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className={cn(
+                        "size-full group-hover:scale-105 transition-transform duration-300",
+                        item.id.includes("poster-2026")
+                          ? "object-contain"
+                          : "object-cover",
+                      )}
                     />
                     {item.type === "video" && (
                       <div className="absolute inset-0 bg-black/30 flex items-center justify-center">

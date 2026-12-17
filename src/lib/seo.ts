@@ -126,10 +126,16 @@ export function buildRouteMetadata({
       type: "website",
       images: [
         {
-          url: SITE_ASSETS.heroBanner1,
-          width: 1200,
-          height: 630,
+          url: toAbsoluteAssetUrl(SITE_ASSETS.heroBannerPrimary),
+          width: 1024,
+          height: 576,
           alt: "మాల మహానాడు — Mala Mahanadu Official Portal",
+        },
+        {
+          url: toAbsoluteAssetUrl("/icon-512.png"),
+          width: 512,
+          height: 512,
+          alt: "Mala Mahanadu (మాల మహానాడు) Official Logo",
         },
       ],
     },
@@ -137,7 +143,7 @@ export function buildRouteMetadata({
       card: "summary_large_image",
       title: `${title} | Mala Mahanadu`,
       description,
-      images: [SITE_ASSETS.heroBanner1],
+      images: [toAbsoluteAssetUrl(SITE_ASSETS.heroBannerPrimary)],
     },
     robots: noIndex
       ? {
@@ -441,7 +447,7 @@ export function buildStructuredDataJsonLd() {
           width: 512,
           height: 512,
         },
-        image: toAbsoluteAssetUrl(SITE_ASSETS.heroBanner1, siteUrl),
+        image: toAbsoluteAssetUrl(SITE_ASSETS.heroBannerPrimary, siteUrl),
         description:
           "Official Mala Mahanadu (మాల మహానాడు / MalaMahanadu, Regd. No. 2377/1997) community organization led by National President G. Chennaiah & State General Secretary Dr. Ranjith Kumar Manda across Telangana and Andhra Pradesh for Mala community constitutional rights, SC welfare, education, Digital Membership ID, and 24/7 public support.",
         knowsAbout: [

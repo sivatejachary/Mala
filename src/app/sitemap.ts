@@ -4,7 +4,7 @@ import {
   REGIONAL_INITIATIVES,
   SITE_ASSETS,
 } from "@/lib/malamahanadu-data";
-import { getSiteUrl } from "@/lib/seo";
+import { getSiteUrl, toAbsoluteAssetUrl } from "@/lib/seo";
 import { getCmsOverrides } from "@/lib/server/repositories";
 
 export const dynamic = "force-dynamic";
@@ -25,9 +25,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
       images: [
         `${siteUrl}/icon-512.png`,
-        SITE_ASSETS.heroBanner1,
-        SITE_ASSETS.heroBannerMahaDharna,
-        SITE_ASSETS.posterMahaDharnaTe,
+        SITE_ASSETS.heroBannerPrimary,
+        SITE_ASSETS.heroBannerLeadersWide,
+        SITE_ASSETS.posterCredentials,
       ],
     },
     {
@@ -67,8 +67,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.85,
       images: [
-        SITE_ASSETS.posterMahaDharnaTe,
-        SITE_ASSETS.posterMahaDharnaEn,
+        SITE_ASSETS.posterCredentials,
+        SITE_ASSETS.posterGoldenCrowd,
+        SITE_ASSETS.posterTricolorRally,
         SITE_ASSETS.chennaiahRanjithRoster,
         SITE_ASSETS.gathering2,
       ],
@@ -87,7 +88,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
-    ...(route.images ? { images: route.images } : {}),
+    ...(route.images
+      ? {
+          images: route.images.map((img) => toAbsoluteAssetUrl(img, siteUrl)),
+        }
+      : {}),
   }));
 
   let initiatives = REGIONAL_INITIATIVES;

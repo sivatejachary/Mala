@@ -15,7 +15,7 @@ const SENSITIVE_PATH_PATTERNS: RegExp[] = [
 ];
 
 const ALLOWLISTED_CRAWLER_RE =
-  /(googlebot|google-inspectiontool|google-favicon|adsbot-google|mediapartners-google|bingbot|duckduckbot|applebot|slurp|yandex|facebookexternalhit|whatsapp|twitterbot|linkedinbot|telegrambot)/i;
+  /(googlebot|google-inspectiontool|google-favicon|adsbot-google|mediapartners-google|bingbot|duckduckbot|applebot|slurp|yandex|facebookexternalhit|whatsapp|twitterbot|linkedinbot|telegrambot|discordbot|slackbot)/i;
 
 const AI_CRAWLER_UA_RE =
   /(gptbot|chatgpt-user|ccbot|google-extended|claudebot|anthropic-ai|bytespider|amazonbot|omgilibot|perplexitybot|meta-externalagent|diffbot)/i;
@@ -383,6 +383,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|icon-16\\.png|icon-32\\.png|icon-48\\.png|icon-96\\.png|icon-144\\.png|icon-192\\.png|icon-512\\.png|icon-maskable-512\\.png|apple-touch-icon\\.png|manifest\\.webmanifest).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|favicon\\.png|icon\\.png|icon-16\\.png|icon-32\\.png|icon-48\\.png|icon-96\\.png|icon-144\\.png|icon-192\\.png|icon-512\\.png|icon-maskable-512\\.png|favicon-16x16\\.png|favicon-32x32\\.png|favicon-48x48\\.png|android-chrome-192x192\\.png|android-chrome-512x512\\.png|apple-touch-icon\\.png|apple-touch-icon-precomposed\\.png|apple-touch-icon-180x180\\.png|apple-touch-icon-180x180-precomposed\\.png|browserconfig\\.xml|manifest\\.webmanifest|manifest\\.json|sites/malamahanadu/favicon\\.png|sites/malamahanadu/logo\\.png).*)",
   ],
 };

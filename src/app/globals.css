@@ -64,7 +64,7 @@
   --ring: #0747a6;
   --radius: 0.5rem;
 
-  /* Synthesized Brand Tokens (TDP + YSRCP + Mala Mahanadu) */
+  /* Mala Mahanadu Official Brand Tokens */
   --mm-blue: #0747a6;
   --mm-blue-deep: #0b4fa2;
   --mm-navy: #1a1f37;
@@ -103,7 +103,7 @@
   }
 }
 
-/* YSRCP-inspired brand scrollbar */
+/* Mala Mahanadu brand scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;

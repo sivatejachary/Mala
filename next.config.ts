@@ -68,6 +68,10 @@ const PUBLIC_ICON_HEADERS = [
     value: "cross-origin",
   },
   {
+    key: "Access-Control-Allow-Origin",
+    value: "*",
+  },
+  {
     key: "Cache-Control",
     value: "public, max-age=86400, stale-while-revalidate=604800",
   },
@@ -75,6 +79,8 @@ const PUBLIC_ICON_HEADERS = [
 
 const PUBLIC_ICON_PATHS = [
   "/favicon.ico",
+  "/favicon.png",
+  "/icon.png",
   "/icon-16.png",
   "/icon-32.png",
   "/icon-48.png",
@@ -83,10 +89,34 @@ const PUBLIC_ICON_PATHS = [
   "/icon-192.png",
   "/icon-512.png",
   "/icon-maskable-512.png",
+  "/favicon-16x16.png",
+  "/favicon-32x32.png",
+  "/favicon-48x48.png",
+  "/android-chrome-192x192.png",
+  "/android-chrome-512x512.png",
   "/apple-touch-icon.png",
+  "/apple-touch-icon-precomposed.png",
+  "/apple-touch-icon-180x180.png",
+  "/apple-touch-icon-180x180-precomposed.png",
+  "/browserconfig.xml",
   "/manifest.webmanifest",
+  "/manifest.json",
   "/sites/malamahanadu/favicon.png",
   "/sites/malamahanadu/logo.png",
+];
+
+const ICON_FALLBACK_REWRITES = [
+  { source: "/favicon.png", destination: "/icon-192.png" },
+  { source: "/icon.png", destination: "/icon-192.png" },
+  { source: "/apple-touch-icon-precomposed.png", destination: "/apple-touch-icon.png" },
+  { source: "/apple-touch-icon-180x180.png", destination: "/apple-touch-icon.png" },
+  { source: "/apple-touch-icon-180x180-precomposed.png", destination: "/apple-touch-icon.png" },
+  { source: "/favicon-16x16.png", destination: "/icon-16.png" },
+  { source: "/favicon-32x32.png", destination: "/icon-32.png" },
+  { source: "/favicon-48x48.png", destination: "/icon-48.png" },
+  { source: "/android-chrome-192x192.png", destination: "/icon-192.png" },
+  { source: "/android-chrome-512x512.png", destination: "/icon-512.png" },
+  { source: "/manifest.json", destination: "/manifest.webmanifest" },
 ];
 
 const nextConfig: NextConfig = {
@@ -102,6 +132,11 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async rewrites() {
+    return {
+      afterFiles: ICON_FALLBACK_REWRITES,
+    };
+  },
   async headers() {
     return [
       {
@@ -112,6 +147,15 @@ const nextConfig: NextConfig = {
         source,
         headers: PUBLIC_ICON_HEADERS,
       })),
+      {
+        source: "/sites/malamahanadu/:file*.webp",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
       {
         source: "/api/uploads/:path*",
         headers: NON_CSP_SECURITY_HEADERS,

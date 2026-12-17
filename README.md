@@ -1,64 +1,59 @@
-# Mala
+# Mala Mahanadu (`malamahanadu`)
 
-Mala Mahanadu (మాల మహానాడు) bilingual civic portal (Telugu default with dynamic English toggle) powered by Next.js 16 (App Router, React 19, TypeScript) and a Node.js backend using native `node:sqlite` and `node:crypto`.
+Official bilingual civic portal for **Mala Mahanadu (మాల మహానాడు)** across **Telangana & Andhra Pradesh** (`https://www.malamahanadu.org/`), built with Next.js 16 (App Router, React 19, TypeScript strict), Tailwind CSS v4, PostgreSQL, and Cloudinary.
 
 ## Features
 
-- **Bilingual UI (Telugu / English):** Defaults to Telugu with live switching to English across banners, navigation, forms, and document titles.
-- **Public Portal Pages:** Home slider & community poll, About, Key Persons, District Persons (33 Telangana districts), Media Gallery, Online Membership & QR Digital ID verification (`/verify/[memberId]`), Grievance Redressal (`/complaints`), and Donations (`/donations`).
-- **Node.js Backend (`node:sqlite` + `node:crypto`):**
-  - Persistent SQLite database (`data/malamahanadu.sqlite`) with idempotent seeding inside transactions (`src/lib/server/db.ts`).
-  - Stateless HMAC-SHA256 `HttpOnly` cookie sessions (`mm_admin_session`) and cookie-tracked poll voting (`mm_poll_voted`) in `src/lib/server/auth.ts`.
-- **Admin Dashboard (`/admin-login` → `/admin/*`):** Protected review workflows for Members, Donations, Complaints, and Gallery items.
+- **Bilingual UI (Telugu / English):** Defaults to Telugu with live switching to English across banners, navigation, district/mandal directories, notices, forms, SEO metadata, and titles.
+- **Public Civic Portal Pages:**
+  - Home portal with hero sliders, notices ticker, government schemes, regional initiatives, community poll, sidebar social showcase, and membership spotlight (`/`)
+  - About & Ideology (`/about`), Knowledge Centre (`/knowledge-centre`), Leadership & District Presidents (`/key-persons`, `/district-persons`), Gallery (`/gallery`), and Official Social Media Feeds (`/social-media`)
+  - Online Membership Registration & QR Digital ID verification (`/membership`, `/verify`, `/verify/[memberId]`)
+  - Grievance Redressal (`/complaints`), Application Tracker (`/track`), and Donations (`/donations`)
+- **Official Social Media Synchronization (`/social-media` & `/admin/social-media`):**
+  - Connects Instagram (`@malamahanadu_org`), Facebook (`@malamahanadu.org`), YouTube (`@Malamahanadu-l5d`), and X (`@malamahanadu5`) with PostgreSQL persistence, 15-minute cron/auto sync (`/api/social-sync/cron`), and manual URL embed curation.
+- **PostgreSQL & Cloudinary Backend:**
+  - Parameterized `pg` connection pool (`src/lib/server/db.ts`) with idempotent schema initialization and advisory lock protection.
+  - Server-side Cloudinary image optimization and upload handling (`src/lib/server/cloudinary.ts`).
+  - Hardened admin authentication using scrypt password verification, optional TOTP 2FA + single-use recovery codes, HMAC-SHA256 `HttpOnly` sessions (`mm_admin_session`), CSRF Origin verification, DB rate limiting, and security audit logging.
+- **Admin Dashboard (`/admin-login` -> `/admin/*`):**
+  - Protected dashboards for `/admin/dashboard`, `/admin/members`, `/admin/complaints`, `/admin/donations`, `/admin/gallery`, `/admin/content`, and `/admin/social-media`.
 
 ## Backend API Endpoints
 
-- `GET /api/health` — Database connectivity, Node runtime info, and entity counts
-- `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session` — Admin session authentication
-- `GET /api/members` *(admin)*, `POST /api/members` *(public)*
-- `PATCH /api/members/[id]` *(admin)*, `DELETE /api/members/[id]` *(admin)*
-- `GET /api/members/verify/[memberId]` — Public Digital ID verification lookup (masked Aadhaar)
-- `GET /api/donations` *(admin)*, `POST /api/donations` *(public)*, `PATCH|DELETE /api/donations/[id]` *(admin)*
-- `GET /api/complaints` *(admin)*, `POST /api/complaints` *(public)*, `PATCH|DELETE /api/complaints/[id]` *(admin)*
+- `GET /api/health` — Database connectivity and runtime check
+- `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session` — Admin session & 2FA authentication
+- `GET /api/bootstrap`, `GET /api/public-bootstrap`, `GET /api/stats`, `POST /api/stats/visit` — Portal state and visitor telemetry
+- `GET /api/members` *(admin)*, `POST /api/members` *(public)*, `PATCH|DELETE /api/members/[id]` *(admin)*, `GET /api/members/verify/[memberId]`
+- `GET /api/donations` *(admin)*, `POST /api/donations` *(public)*, `PATCH|DELETE /api/donations/[id]` *(admin)*, `POST /api/donations/webhook`
+- `GET /api/complaints` *(admin)*, `POST /api/complaints` *(public)*, `PATCH|DELETE /api/complaints/[id]` *(admin)*, `GET /api/track`
 - `GET /api/gallery` *(public)*, `POST /api/gallery` *(admin)*, `DELETE /api/gallery/[id]` *(admin)*
-- `GET /api/poll` *(public)*, `POST /api/poll` *(public, cookie-limited)*
-- `GET /api/stats`, `POST /api/stats/visit` — Visitor counter and portal totals
+- `GET /api/content` *(public)*, `POST /api/content` *(admin)*, `GET|POST /api/poll`
+- `GET /api/social-media`, `GET /api/social-feeds`, `GET|POST /api/social-sync/cron`, `GET|POST /api/admin/social-media`, `PATCH|DELETE /api/admin/social-media/[id]`
+- `POST /api/upload`, `GET /api/uploads/[filename]`, `GET /api/admin/security` *(admin)*
 
-## Prerequisites
+## Project Structure
 
-- Node.js `24+` (built and verified on Node.js with native `node:sqlite`)
+```text
+src/
+  app/                            # Next.js App Router pages, sitemaps & API routes
+  components/sites/malamahanadu/  # Mala Mahanadu portal UI, ID cards, modals & admin shell
+  components/ui/                  # Reusable UI primitives
+  lib/                            # Bilingual data, i18n, SEO, Cloudinary & server modules (`src/lib/server/`)
+  types/malamahanadu.ts           # TypeScript domain models
+public/                           # Logos, icons, site imagery & static assets
+scripts/                          # Admin secret setup, PostgreSQL backup & Cloudinary asset scripts
+```
 
-## Running Locally
+## Prerequisites & Commands
+
+- Node.js `24+` and PostgreSQL (`DATABASE_URL`)
 
 ```bash
 npm install
-npm run build
-npm run start
+npm run check   # ESLint + TypeScript + Next.js production build
+npm run dev     # Local development server
+npm run start   # Local production server
 ```
 
-For development mode:
-
-```bash
-npm run dev
-```
-
-Verification commands:
-
-```bash
-npm run typecheck
-npx eslint src
-npm run build
-```
-
-## Environment Variables (Required in Production)
-
-Generate strong credentials locally or for Vercel deployment with `node scripts/setup-admin-secrets.mjs`:
-
-| Variable | Purpose | Default |
-| --- | --- | --- |
-| `ADMIN_USERNAME` | Admin login username | `admin` |
-| `ADMIN_PASSWORD_HASH` | Scrypt password hash (`scrypt$<salt>$<hash>`) | Required (no default password) |
-| `SESSION_SECRET` | HMAC-SHA256 cookie & proxy signing key (`>= 32` chars) | Generated CSPRNG runtime key if omitted |
-| `ADMIN_TOTP_SECRET` | Optional RFC 6238 Base32 TOTP secret for admin 2FA | Disabled unless set |
-| `ADMIN_SESSION_VERSION` | Bump to immediately invalidate all active sessions | `1` |
-| `MALAMAHANADU_DB_PATH` | SQLite database file path | `data/malamahanadu.sqlite` |
+See [`.env.example`](.env.example) for required environment variables (`DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `ADMIN_TOTP_SECRET`, `CLOUDINARY_*`, `CRON_SECRET`, and optional social API keys).

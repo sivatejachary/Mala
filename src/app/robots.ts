@@ -31,7 +31,22 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/admin/", "/admin-login", "/data/"],
       },
       {
+        userAgent: "Googlebot-Image",
+        allow: "/",
+        disallow: ["/api/", "/admin/", "/admin-login", "/data/"],
+      },
+      {
+        userAgent: "Google-Favicon",
+        allow: "/",
+        disallow: ["/api/", "/admin/", "/admin-login", "/data/"],
+      },
+      {
         userAgent: "Bingbot",
+        allow: "/",
+        disallow: ["/api/", "/admin/", "/admin-login", "/data/"],
+      },
+      {
+        userAgent: "Applebot",
         allow: "/",
         disallow: ["/api/", "/admin/", "/admin-login", "/data/"],
       },
