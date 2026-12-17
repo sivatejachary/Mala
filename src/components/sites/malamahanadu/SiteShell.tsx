@@ -29,6 +29,7 @@ import {
 } from "@/components/sites/malamahanadu/SocialIcons";
 import { LanguageSwitchButton } from "@/components/sites/malamahanadu/LanguageSwitchButton";
 import { RegionSwitcher } from "@/components/sites/malamahanadu/RegionSwitcher";
+import { WelcomeBannerOverlay } from "@/components/sites/malamahanadu/WelcomeBannerOverlay";
 import { optimizeCloudinaryImageUrl } from "@/lib/cloudinary-url";
 import { SITE_ASSETS } from "@/lib/malamahanadu-data";
 import { filterByRegion, getUiCopy, syncDocumentLocale } from "@/lib/malamahanadu-i18n";
@@ -44,9 +45,14 @@ import { cn } from "@/lib/utils";
 interface SiteShellProps {
   children: React.ReactNode;
   showFloatingToast?: boolean;
+  showWelcomeOverlay?: boolean;
 }
 
-export function SiteShell({ children, showFloatingToast = true }: SiteShellProps) {
+export function SiteShell({
+  children,
+  showFloatingToast = true,
+  showWelcomeOverlay = showFloatingToast,
+}: SiteShellProps) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -1015,6 +1021,9 @@ export function SiteShell({ children, showFloatingToast = true }: SiteShellProps
           <ChevronUp className="size-5" />
         </button>
       )}
+
+      {/* First-Load Welcome Poster Overlay */}
+      <WelcomeBannerOverlay enabled={showWelcomeOverlay} pathname={pathname} />
     </div>
   );
 }

@@ -74,6 +74,8 @@ export const SITE_ASSETS = {
   posterChaloIndiraParkEn: "/sites/malamahanadu/maha-dharna-poster-chalo-indira-park-en.webp",
   posterBrushstrokeEn: "/sites/malamahanadu/maha-dharna-poster-brushstroke-en.webp",
   posterRoyalBlueEn: "/sites/malamahanadu/maha-dharna-poster-royal-blue-en.webp",
+  welcomePopupFire: "/sites/malamahanadu/maha-dharna-poster-fire.webp",
+  welcomePopupFireEn: "/sites/malamahanadu/maha-dharna-poster-fire-en.webp",
   chennaiahRanjithRoster: "https://res.cloudinary.com/mxfoboyl/image/upload/f_auto,q_auto/v1797162707/malamahanadu/site-assets/media/chennaiah-ranjith-roster-call.jpg",
 } as const;
 
