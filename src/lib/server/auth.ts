@@ -19,6 +19,10 @@ function isProductionRuntime(): boolean {
   return process.env.NODE_ENV === "production";
 }
 
+function isMfaEnforcedByEnv(): boolean {
+  return process.env.ADMIN_REQUIRE_MFA?.trim().toLowerCase() === "true";
+}
+
 const SCRYPT_HASH_RE = /^scrypt[$:]([0-9a-f]{32})[$:]([0-9a-f]{128})$/i;
 
 function isValidScryptHash(encodedHash: string | undefined): boolean {
@@ -157,7 +161,10 @@ export function isAdminAuthConfigured(): boolean {
     const hash = process.env.ADMIN_PASSWORD_HASH?.trim();
     const secret = process.env.SESSION_SECRET?.trim() || "";
     const totp = process.env.ADMIN_TOTP_SECRET?.trim();
-    return isValidScryptHash(hash) && secret.length >= 32 && isValidTotpSecret(totp);
+    if (!isValidScryptHash(hash) || secret.length < 32) {
+      return false;
+    }
+    return !isMfaEnforcedByEnv() || isValidTotpSecret(totp);
   }
   return Boolean(
     process.env.ADMIN_PASSWORD_HASH?.trim() || process.env.ADMIN_PASSWORD?.trim(),
@@ -193,7 +200,9 @@ export function getProductionSecurityPostureFlags(): {
     mfaConfigured,
     recoveryCodesConfigured,
     mandatoryProductionConfigReady:
-      passwordHashConfigured && sessionSecretConfigured && mfaConfigured,
+      passwordHashConfigured &&
+      sessionSecretConfigured &&
+      (!isMfaEnforcedByEnv() || mfaConfigured),
   };
 }
 
@@ -497,7 +506,10 @@ function checkBaseAdminCredentials(
   if (isProductionRuntime()) {
     const secret = process.env.SESSION_SECRET?.trim() || "";
     const totp = process.env.ADMIN_TOTP_SECRET?.trim();
-    if (!isValidScryptHash(configuredHash) || secret.length < 32 || !isValidTotpSecret(totp)) {
+    if (!isValidScryptHash(configuredHash) || secret.length < 32) {
+      return { configured: false, baseValid: false };
+    }
+    if (isMfaEnforcedByEnv() && !isValidTotpSecret(totp)) {
       return { configured: false, baseValid: false };
     }
   } else if (!configuredHash && !configuredPlain) {
@@ -533,7 +545,7 @@ async function verifyMfaStep(
 ): Promise<AdminCredentialCheckResult> {
   const totpSecret = totpSecretRaw?.trim();
   if (!isValidTotpSecret(totpSecret)) {
-    if (isProductionRuntime()) {
+    if (isProductionRuntime() && isMfaEnforcedByEnv()) {
       return { configured: false, valid: false };
     }
     return { configured: true, valid: true };
@@ -551,7 +563,7 @@ async function verifyMfaStep(
   return { configured: true, valid: false, mfaRequired: true };
 }
 
-/** Validates admin username, scrypt-verified password (database first, env fallback), and mandatory production TOTP MFA or single-use recovery code. */
+/** Validates admin username, scrypt-verified password (database first, env fallback), and TOTP MFA when configured or required by policy. */
 export async function verifyAdminCredentialsWithRecovery(
   username: string,
   password: string,
@@ -579,7 +591,7 @@ export async function verifyAdminCredentialsWithRecovery(
       return { configured: true, valid: false };
     }
     const resolvedTotp = dbUser.totp_secret?.trim() || process.env.ADMIN_TOTP_SECRET;
-    if (isProductionRuntime() && !isValidTotpSecret(resolvedTotp)) {
+    if (isProductionRuntime() && isMfaEnforcedByEnv() && !isValidTotpSecret(resolvedTotp)) {
       return { configured: false, valid: false };
     }
     const passwordMatches = verifyPasswordScrypt(password, dbUser.password_hash);
@@ -593,7 +605,7 @@ export async function verifyAdminCredentialsWithRecovery(
   if (!base.configured) {
     const hasDbAdmins = dbReachable ? (await countActiveDatabaseAdmins()) > 0 : false;
     return {
-      configured: !isProductionRuntime() && hasDbAdmins,
+      configured: hasDbAdmins,
       valid: false,
     };
   }
